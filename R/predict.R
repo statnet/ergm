@@ -8,8 +8,8 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 #' ERGM-based tie probabilities
-#' 
-#' @description 
+#'
+#' @description
 #' Calculate model-predicted **conditional** and **unconditional** tie
 #' probabilities for dyads in the given network. Conditional probabilities of a
 #' dyad given the state of all the remaining dyads in the graph are computed
@@ -20,8 +20,8 @@
 #' (2) a vector of corresponding parameter values.
 #' - Method for `ergm` objects, as returned by [ergm()], takes both the formula
 #' and parameter values from the fitted model object.
-#' 
-#' @description 
+#'
+#' @description
 #' Both methods can limit calculations to specific set of dyads of interest.
 #'
 #' @param object a formula or a fitted ERGM model object
@@ -42,44 +42,53 @@
 #' @param theta deprecated name for the parameter vector, renamed to
 #'   `eta` since the canonical parameters are expected.
 #'
-#' @return 
+#' @return
 #' Type of object returned depends on the argument `output`. If
 #' `output="data.frame"` the function will return a data frame with columns:
-#' 
+#'
 #' - `tail`, `head` -- indices of nodes identifying a dyad
 #' - `p` -- predicted conditional tie probability
-#' 
+#'
 #' If `output="matrix"` the function will return an "adjacency matrix" with the
 #' predicted probabilities. Diagonal values are 0s.
-#' 
-#' @examples 
+#'
+#' @examples
 #' # A three-node empty directed network
 #' net <- network.initialize(3, directed=TRUE)
-#' 
+#'
 #' # In homogeneous Bernoulli model with odds of a tie of 1/5 all ties are
 #' # equally likely
 #' predict(net ~ edges, log(1/5))
-#' 
+#'
 #' # Let's add a tie so that `net` has 1 tie out of possible 6 (so odds of 1/5)
 #' net[1,2] <- 1
-#' 
+#'
 #' # Fit the model
 #' fit <- ergm(net ~ edges)
-#' 
+#'
 #' # The p's should be identical
 #' predict(fit)
 #' @export
-predict.formula <- function(object, eta,
-                            conditional = TRUE,
-                            type=c("response", "link"),
-                            nsim = 100,
-                            output = c("data.frame", "matrix"), ...,
-                            basis = ergm.getnetwork(object), theta = NULL) {
+predict.formula <- function(
+  object,
+  eta,
+  conditional = TRUE,
+  type = c("response", "link"),
+  nsim = 100,
+  output = c("data.frame", "matrix"),
+  ...,
+  basis = ergm.getnetwork(object),
+  theta = NULL
+) {
   ## TODO: Remove the following after May 2026 and ergm 4.10.
   if (!is.null(theta)) {
     .Deprecate_once(
-      msg = paste0(sQuote("predict.formula()"), "'s parameter argument is now ",
-                   sQuote("eta"), ".")
+      msg = paste0(
+        sQuote("predict.formula()"),
+        "'s parameter argument is now ",
+        sQuote("eta"),
+        "."
+      )
     )
     eta <- theta
   }
@@ -91,15 +100,18 @@ predict.formula <- function(object, eta,
   stopifnot(nsim >= 2)
 
   # Simulated unconditional Ps
-  if(!conditional) {
-    if(type != "response") 
+  if (!conditional) {
+    if (type != "response") {
       stop("type='link' for unconditional probabilities is not supported")
+    }
     predm <- predict_ergm_unconditional(object, eta, nsim, ..., basis = basis)
     return(
       switch(
         output,
-        data.frame = with(arr_to_coo(predm, FALSE, na.rm = TRUE),
-                          data.frame(coord, x)) |>
+        data.frame = with(
+          arr_to_coo(predm, FALSE, na.rm = TRUE),
+          data.frame(coord, x)
+        ) |>
           setNames(c("tail", "head", "p")) |>
           subset(tail != head),
         matrix = predm
@@ -111,8 +123,10 @@ predict.formula <- function(object, eta,
   predmat <- ergmMPLE(object, output = "dyadlist", ..., basis = basis)$predictor
   stopifnot(length(eta) == (ncol(predmat) - 2))
   link <- drop(predmat[, -(1:2), drop = FALSE] %*% eta)
-  pred <- data.frame(predmat[, 1:2, drop = FALSE],
-                     p = switch(type, link = link, response = expit(link)))
+  pred <- data.frame(
+    predmat[, 1:2, drop = FALSE],
+    p = switch(type, link = link, response = expit(link))
+  )
   # Format output
   switch(
     output,
@@ -130,9 +144,15 @@ predict_ergm_unconditional <- function(object, coef, nsim = 100, ...) {
     vn <- s$nw0 %v% "vertex.names"
     arr_from_coo(TRUE, s$el, x0 = FALSE, dimnames = list(vn, vn))
   }
-  simulate_formula(object = object, coef = coef, nsim = nsim,
-                   output = output, ...) |>
-    Reduce(`+`, x = _) / nsim
+  simulate_formula(
+    object = object,
+    coef = coef,
+    nsim = nsim,
+    output = output,
+    ...
+  ) |>
+    Reduce(`+`, x = _) /
+    nsim
 }
 
 
@@ -141,7 +161,9 @@ predict_ergm_unconditional <- function(object, coef, nsim = 100, ...) {
 predict.ergm <- function(object, ...) {
   ergm_check_version(object, "Predicting from")
 
-  if(is.valued(object)) stop("Prediction for valued ERGMs is not implemented at this time.")
+  if (is.valued(object)) {
+    stop("Prediction for valued ERGMs is not implemented at this time.")
+  }
   predict.formula(
     object = object$formula,
     eta = ergm.eta(coef(object), object$etamap),

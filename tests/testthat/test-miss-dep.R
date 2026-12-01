@@ -13,16 +13,27 @@ data(florentine)
 
 test_that("Missing data MLE with edge observational constraint", {
   n.active <- network.dyadcount(flomarriage) - network.edgecount(flobusiness)
-  e.active <- network.edgecount(flomarriage) - network.edgecount(flomarriage&flobusiness)
-  p.active <- e.active/n.active
+  e.active <- network.edgecount(flomarriage) -
+    network.edgecount(flomarriage & flobusiness)
+  p.active <- e.active / n.active
   theta <- logit(p.active)
-  mcmcfit <- suppressWarnings(ergm(flomarriage~edges, constraints = ~fixedas(flobusiness), obs.constraints = ~edges))
+  mcmcfit <- suppressWarnings(ergm(
+    flomarriage ~ edges,
+    constraints = ~ fixedas(flobusiness),
+    obs.constraints = ~edges
+  ))
 
   ## Point estimate
   expect_within_mc_err(mcmcfit, theta)
 
   ## Likelihood
   # Relative to NULL model, whose likelihood is defined to be 0.
-  llk <- log(p.active)*e.active+log(1-p.active)*(n.active-e.active) - log(.5)*n.active
-  expect_lt(abs(llk-logLik(mcmcfit))/sqrt(attr(logLik(mcmcfit), "vcov")), tolerance) 
+  llk <- log(p.active) *
+    e.active +
+    log(1 - p.active) * (n.active - e.active) -
+    log(.5) * n.active
+  expect_lt(
+    abs(llk - logLik(mcmcfit)) / sqrt(attr(logLik(mcmcfit), "vcov")),
+    tolerance
+  )
 })

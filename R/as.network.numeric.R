@@ -9,15 +9,15 @@
 ################################################################################
 
 #' Create a Simple Random network of a Given Size
-#' 
+#'
 #' [as.network.numeric()] creates a random Bernoulli network of the
 #' given size as an object of class [`network`].
-#' 
+#'
 #' The network will not have vertex, edge or network attributes.  These
 #' can be added with operators such as \code{\%v\%}, \code{\%n\%}, \code{\%e\%}.
 #'
 #' \insertNoCite{Bu02m}{ergm}
-#' 
+#'
 #' @param x count; the number of nodes in the network
 #' @param directed logical; should edges be interpreted as directed?
 #' @param hyper logical; are hyperedges allowed? Currently ignored.
@@ -60,75 +60,106 @@
 #' g <- network(25, numedges=50)
 #' @importFrom network as.network
 #' @export
-as.network.numeric<-function(x,
-    directed = TRUE,
-    hyper = FALSE, loops = FALSE, multiple = FALSE, bipartite = FALSE,
-    ignore.eval = TRUE, names.eval = NULL,
-    edge.check = FALSE,
-    density=NULL, init=NULL, numedges=NULL, ...){
+as.network.numeric <- function(
+  x,
+  directed = TRUE,
+  hyper = FALSE,
+  loops = FALSE,
+  multiple = FALSE,
+  bipartite = FALSE,
+  ignore.eval = TRUE,
+  names.eval = NULL,
+  edge.check = FALSE,
+  density = NULL,
+  init = NULL,
+  numedges = NULL,
+  ...
+) {
   # Producing an informative error for each of the following invalid or unsupported inputs
-  if(loops || multiple || hyper)
-    stop("Generating multigraphs, or networks with self-loops or hyperedges is not supported at this time.")
-  if(NVL3(density, .<0 || .>1, FALSE))
+  if (loops || multiple || hyper) {
+    stop(
+      "Generating multigraphs, or networks with self-loops or hyperedges is not supported at this time."
+    )
+  }
+  if (NVL3(density, . < 0 || . > 1, FALSE)) {
     stop("Density of graph cannot be either negative or greater then 1")
-  if(NVL3(numedges, round(.)!=., FALSE))
+  }
+  if (NVL3(numedges, round(.) != ., FALSE)) {
     stop("The number of edges must be an integer")
+  }
   ## # TODO: After network() with match.call() is on CRAN, enable this.
   ## if(!missing(directed) && directed && bipartite != FALSE)
   ##   stop("Generating directed bipartite networks is not supported at this time.")
   ## if(bipartite!=FALSE && missing(directed)){
-  if(bipartite!=FALSE && directed){
+  if (bipartite != FALSE && directed) {
     directed <- FALSE
-    warning_once("Bipartite network specified: assuming undirected. Pass ", sQuote("directed=FALSE")," to silence this warning. This behavior may change in the future.")
+    warning_once(
+      "Bipartite network specified: assuming undirected. Pass ",
+      sQuote("directed=FALSE"),
+      " to silence this warning. This behavior may change in the future."
+    )
   }
   #returns a bernouli network.
-  if(bipartite){
-   nb2 <- x - bipartite
-   nb1 <- bipartite
-   directed <- FALSE
-  }else{                                                        
-   nb2 <- x
-   nb1 <- x
+  if (bipartite) {
+    nb2 <- x - bipartite
+    nb1 <- bipartite
+    directed <- FALSE
+  } else {
+    nb2 <- x
+    nb1 <- x
   }
-  if(directed)
-    ndyads <- nb1*(nb1-1)
-  else if(bipartite)
-    ndyads <- nb1*nb2
-  else
-    ndyads <- nb1*(nb1-1)/2
+  if (directed) {
+    ndyads <- nb1 * (nb1 - 1)
+  } else if (bipartite) {
+    ndyads <- nb1 * nb2
+  } else {
+    ndyads <- nb1 * (nb1 - 1) / 2
+  }
 
-  if(ndyads > 2^(53-4))
+  if (ndyads > 2^(53 - 4)) {
     stop("The number of possible edges cannot be greater than 2^49.")
+  }
 
-  if(NVL(numedges, 0) > ndyads)
-    stop("The number of edges cannot be greater than the number of possible edges.")
+  if (NVL(numedges, 0) > ndyads) {
+    stop(
+      "The number of edges cannot be greater than the number of possible edges."
+    )
+  }
 
   if (missing(density)) {
-    density <- if (missing(init)) nb1 / ndyads  # E(# ties) == # nodes
-               else expit(init)
+    density <- if (missing(init)) {
+      # E(# ties) == # nodes
+      nb1 / ndyads
+    } else {
+      expit(init)
+    }
   }
 
-  if(is.null(numedges))
-    numedges <- rbinom(1,ndyads,density)
+  if (is.null(numedges)) {
+    numedges <- rbinom(1, ndyads, density)
+  }
 
   index <- sample.int(ndyads, numedges)
 
-  if(directed){
-    tails <- (index %/% (nb2-1L)) + 1L - (index%%(nb2-1)==0L)
-    heads <- index - (tails-1L)*(nb2-1L)
-    heads <- heads + (heads>=tails)
-  }else if(bipartite){
+  if (directed) {
+    tails <- (index %/% (nb2 - 1L)) + 1L - (index %% (nb2 - 1) == 0L)
+    heads <- index - (tails - 1L) * (nb2 - 1L)
+    heads <- heads + (heads >= tails)
+  } else if (bipartite) {
     heads <- index %% nb2
-    heads[heads==0L] <- nb2
-    tails <- 1L + ((index - heads)/nb2)
+    heads[heads == 0L] <- nb2
+    tails <- 1L + ((index - heads) / nb2)
     heads <- heads + nb1
-  }else{
-    difvi <- ceiling(sqrt(8L*(ndyads - index)+9L))
-    tails <- nb2 - (difvi + (difvi%%2L==0L) - 1L)/2L
-    heads <- index + tails*(tails+1L)/2L - (tails-1L)*nb2
+  } else {
+    difvi <- ceiling(sqrt(8L * (ndyads - index) + 9L))
+    tails <- nb2 - (difvi + (difvi %% 2L == 0L) - 1L) / 2L
+    heads <- index + tails * (tails + 1L) / 2L - (tails - 1L) * nb2
   }
 
-  el <- structure(cbind(as.integer(tails), as.integer(heads)),
-                  n = as.integer(x), bipartite = if(bipartite) as.integer(bipartite))
+  el <- structure(
+    cbind(as.integer(tails), as.integer(heads)),
+    n = as.integer(x),
+    bipartite = if (bipartite) as.integer(bipartite)
+  )
   as.network(el, directed = directed, matrix.type = "edgelist")
 }

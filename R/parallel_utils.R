@@ -10,11 +10,12 @@
 # Save the cluster we are in charge of.
 ergm.cluster.started <- local({
   started <- NULL
-  function(new){
-    if(!missing(new))
+  function(new) {
+    if (!missing(new)) {
       started <<- new
-    else
+    } else {
       started
+    }
   }
 })
 
@@ -34,19 +35,23 @@ ergm.cluster.started <- local({
 ergm.MCMC.packagenames <- local({
   pending.packages <- c("ergm") # It has to include itself.
   loaded.packages <- c()
-  function(pending, loaded, reset=FALSE){
-    if(!missing(pending)){
-      if(is.character(pending))
-        pending.packages <<- setdiff(unique(c(pending.packages,pending)),loaded.packages)
+  function(pending, loaded, reset = FALSE) {
+    if (!missing(pending)) {
+      if (is.character(pending)) {
+        pending.packages <<- setdiff(
+          unique(c(pending.packages, pending)),
+          loaded.packages
+        )
+      }
       pending.packages
-    }else if(!missing(loaded)){
-      if(is.character(loaded)){
-        loaded.packages <<- unique(c(loaded.packages,loaded))
-        pending.packages <<- setdiff(pending.packages,loaded.packages)
+    } else if (!missing(loaded)) {
+      if (is.character(loaded)) {
+        loaded.packages <<- unique(c(loaded.packages, loaded))
+        pending.packages <<- setdiff(pending.packages, loaded.packages)
       }
       loaded.packages
-    }else if(reset){
-      pending.packages <<- unique(c(pending.packages,loaded.packages))
+    } else if (reset) {
+      pending.packages <<- unique(c(pending.packages, loaded.packages))
       loaded.packages <<- c()
       pending.packages
     }
@@ -67,19 +72,19 @@ ergm.MCMC.packagenames <- local({
 #' \describe{\item{Running MCMC chains in parallel}{ Packages
 #' `parallel` and `snow` are used to to facilitate this, all cluster
 #' types that they support are supported.
-#' 
+#'
 #' The number of nodes used and the parallel API are controlled using
 #' the `parallel` and `parallel.type` arguments passed to the control
 #' functions, such as [control.ergm()].
-#'   
+#'
 #' The [ergm.getCluster()] function is usually called internally by
 #' the ergm process (in [ergm_MCMC_sample()]) and will attempt to
 #' start the appropriate type of cluster indicated by the
 #' [control.ergm()] settings. The [ergm.stopCluster()] is helpful if
 #' the user has directly created a cluster.
-#'     
+#'
 #' Further details on the various cluster types are included below.}
-#' 
+#'
 #' \item{Multithreaded evaluation of model terms}{ Rather than running
 #' multiple MCMC chains, it is possible to attempt to accelerate
 #' sampling by evaluating qualified terms' change statistics in
@@ -101,23 +106,23 @@ ergm.MCMC.packagenames <- local({
 #'
 #' * Parallel MCMC chains produce several independent chains;
 #'   multithreading still only produces one.
-#' 
+#'
 #' * Multithreading terms actually accellerates sampling, including
 #'   the burn-in phase; parallel MCMC's multiple burn-in runs are
 #'   effectively \dQuote{wasted}.
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' @section Different types of clusters:
 #'
 #' \describe{\item{PSOCK clusters}{ The `parallel` package is used with PSOCK clusters
 #' by default, to utilize multiple cores on a system. The number of
 #' cores on a system can be determined with the [detectCores()]
 #' function.
-#'   
+#'
 #' This method works with the base installation of R on all platforms,
 #' and does not require additional software.
-#'   
+#'
 #' For more advanced applications, such as clusters that span multiple
 #' machines on a network, the clusters can be initialized manually,
 #' and passed into [ergm()] and others using the `parallel` control
@@ -127,15 +132,15 @@ ergm.MCMC.packagenames <- local({
 #' pass the control parameter `parallel.type="MPI"`.
 #' [ergm][ergm-package] requires the \CRANpkg{snow} and \CRANpkg{Rmpi} packages to
 #' communicate with an MPI cluster.
-#'   
+#'
 #' Using MPI clusters requires the system to have an existing MPI
 #' installation.  See the MPI documentation for your particular
 #' platform for instructions.
-#' 
+#'
 #' To use [ergm()] across multiple machines in a high performance
 #' computing environment, see the section "User initiated clusters"
 #' below.}
-#' 
+#'
 #' \item{User initiated clusters}{ A cluster can be passed into [ergm()]
 #' with the `parallel` control parameter. [ergm()] will detect the
 #' number of nodes in the cluster, and use all of them for MCMC
@@ -148,10 +153,10 @@ ergm.MCMC.packagenames <- local({
 #' }}
 #'
 #' @section When is multithreading terms worthwhile?:
-#' 
+#'
 #' * The more terms with statistics the model has, the more
 #'   benefit from parallel execution.
-#' 
+#'
 #' * The more expensive the terms in the model are, the more benefit
 #'   from parallel execution. For example, models with terms like
 #'   [`gwdsp`][gwdsp-ergmTerm] will generally get more benefit than models where all
@@ -173,19 +178,19 @@ ergm.MCMC.packagenames <- local({
 #'   unacceptable amounts of overhead, so it is disabled for Windows
 #'   at compile time. To enable, *delete* `src/Makevars.win` and
 #'   recompile from scratch.
-#' 
-#' 
-#' 
+#'
+#'
+#'
 #' @examples
 #'
 #' \donttest{
 #' # Uses 2 SOCK clusters for MCMLE estimation
 #' data(faux.mesa.high)
 #' nw <- faux.mesa.high
-#' fauxmodel.01 <- ergm(nw ~ edges + isolates + gwesp(0.2, fixed=TRUE), 
+#' fauxmodel.01 <- ergm(nw ~ edges + isolates + gwesp(0.2, fixed=TRUE),
 #'                      control=control.ergm(parallel=2, parallel.type="PSOCK"))
 #' summary(fauxmodel.01)
-#' 
+#'
 #' }
 #'
 #' @name ergm-parallel
@@ -209,79 +214,118 @@ NULL
 #'   `environment`, defaulting to that of the calling function, the
 #'   cluster will be stopped when the calling the frame in question
 #'   exits.
-#' 
+#'
 #' @export ergm.getCluster
-ergm.getCluster <- function(control=NULL, verbose=FALSE, stop_on_exit=parent.frame()){
+ergm.getCluster <- function(
+  control = NULL,
+  verbose = FALSE,
+  stop_on_exit = parent.frame()
+) {
   # If we don't want a cluster, just return NULL.
-  if (is.numeric(control$parallel) && control$parallel==0) return(NULL)
-
-  if(ERRVL2(get.MT_terms(), FALSE) && control$parallel.inherit.MT==FALSE) warning("Using term multithreading in combination with parallel MCMC is generally not advised. See help('ergm-parallel') for more information.")
-  
-  if(inherits(control$parallel,"cluster")){
-    # Control argument *is* a cluster. Overrides everything.
-    if(verbose) message("Cluster passed by user.")
-    cl <- control$parallel
-  }else if(!is.null(ergm.cluster.started())){
-    if(verbose) message("Reusing the running cluster.")
-    cl <- ergm.cluster.started()
-  }else if(is.null(control)){
+  if (is.numeric(control$parallel) && control$parallel == 0) {
     return(NULL)
-  }else{
-    if(verbose) message("Starting a new cluster.")
-    if (!is.numeric(control$parallel))
+  }
+
+  if (ERRVL2(get.MT_terms(), FALSE) && control$parallel.inherit.MT == FALSE) {
+    warning(
+      "Using term multithreading in combination with parallel MCMC is generally not advised. See help('ergm-parallel') for more information."
+    )
+  }
+
+  if (inherits(control$parallel, "cluster")) {
+    # Control argument *is* a cluster. Overrides everything.
+    if (verbose) {
+      message("Cluster passed by user.")
+    }
+    cl <- control$parallel
+  } else if (!is.null(ergm.cluster.started())) {
+    if (verbose) {
+      message("Reusing the running cluster.")
+    }
+    cl <- ergm.cluster.started()
+  } else if (is.null(control)) {
+    return(NULL)
+  } else {
+    if (verbose) {
+      message("Starting a new cluster.")
+    }
+    if (!is.numeric(control$parallel)) {
       warning("Unrecognized value passed to parallel= control parameter.")
+    }
 
     #type <- if(is.null(control$parallel.type)) getClusterOption("type") else control$parallel.type
     type <- NVL(control$parallel.type, "PSOCK")
-    
-    if(verbose) message("Using ",type,".")
-    
+
+    if (verbose) {
+      message("Using ", type, ".")
+    }
+
     #   Start Cluster
     #' @importFrom parallel makeCluster
-    cl <- makeCluster(control$parallel, type=type)
+    cl <- makeCluster(control$parallel, type = type)
     ergm.cluster.started(cl)
 
     # Based on https://yihui.name/en/2017/12/on-exit-parent/ .
-    if(!is.null(stop_on_exit)) do.call(on.exit, list(substitute(ergm.stopCluster(verbose=verbose)), add=TRUE),envir=stop_on_exit)
+    if (!is.null(stop_on_exit)) {
+      do.call(
+        on.exit,
+        list(substitute(ergm.stopCluster(verbose = verbose)), add = TRUE),
+        envir = stop_on_exit
+      )
+    }
 
     # Set RNG up.
     #' @importFrom parallel clusterSetRNGStream
     clusterSetRNGStream(cl)
 
     # Set all packages to reload.
-    ergm.MCMC.packagenames(reset=TRUE)
+    ergm.MCMC.packagenames(reset = TRUE)
   }
 
-  ergm.MCMC.packagenames(pending=control$MCMC.packagenames)
-  
-  # On the off chance that user wants to load extra packages which we don't know about already.
-  for(pkg in ergm.MCMC.packagenames(pending=TRUE)){
+  ergm.MCMC.packagenames(pending = control$MCMC.packagenames)
 
+  # On the off chance that user wants to load extra packages which we don't know about already.
+  for (pkg in ergm.MCMC.packagenames(pending = TRUE)) {
     # Try loading from the same location as the master.
     #' @importFrom parallel clusterCall
-    attached <- unlist(clusterCall(cl, require,
-                                   package=pkg,
-                                   character.only=TRUE,
-                                   lib.loc=.libPaths()))
+    attached <- unlist(clusterCall(
+      cl,
+      require,
+      package = pkg,
+      character.only = TRUE,
+      lib.loc = .libPaths()
+    ))
     # If something failed, warn and try loading from anywhere.
-    if(!all(attached)){
-      stop("Failed to attach package ", sQuote(pkg), " on one or more slave nodes. Make sure it's installed on or accessible from all of them and is in the library path.")
+    if (!all(attached)) {
+      stop(
+        "Failed to attach package ",
+        sQuote(pkg),
+        " on one or more slave nodes. Make sure it's installed on or accessible from all of them and is in the library path."
+      )
     }
 
-    if(control$parallel.version.check){
+    if (control$parallel.version.check) {
       slave.versions <- clusterCall(cl, statnet.common::namespaceVersion, pkg)
       master.version <- namespaceVersion(pkg)
 
-      wrong <- !sapply(slave.versions,identical,master.version)
-      if(any(wrong))
-        stop("The version of ", sQuote(pkg), " (", paste(slave.versions[wrong], collapse=", "), ") attached on one or more slave nodes is different from that on the (this) master node (", master.version,"). Make sure that the same version is installed on all nodes. If you are absolutely certain that this message is in error, override with the parallel.version.check=FALSE control parameter.")
+      wrong <- !sapply(slave.versions, identical, master.version)
+      if (any(wrong)) {
+        stop(
+          "The version of ",
+          sQuote(pkg),
+          " (",
+          paste(slave.versions[wrong], collapse = ", "),
+          ") attached on one or more slave nodes is different from that on the (this) master node (",
+          master.version,
+          "). Make sure that the same version is installed on all nodes. If you are absolutely certain that this message is in error, override with the parallel.version.check=FALSE control parameter."
+        )
+      }
     }
 
-    if(control$parallel.inherit.MT && ERRVL2(get.MT_terms(), 0)!=0){
-      clusterCall(cl, set.MT_terms,
-                  get.MT_terms())
+    if (control$parallel.inherit.MT && ERRVL2(get.MT_terms(), 0) != 0) {
+      clusterCall(cl, set.MT_terms, get.MT_terms())
     }
-    ergm.MCMC.packagenames(loaded=pkg)
+    ergm.MCMC.packagenames(loaded = pkg)
   }
 
   cl
@@ -295,15 +339,21 @@ ergm.getCluster <- function(control=NULL, verbose=FALSE, stop_on_exit=parent.fra
 #'
 #' @param \dots not currently used
 #' @export ergm.stopCluster
-ergm.stopCluster <- function(..., verbose=FALSE){
-  if(...length()) warning("Arguments to ergm.stopCluster() have been deprecated.")
-  if(!is.null(ergm.cluster.started())){
+ergm.stopCluster <- function(..., verbose = FALSE) {
+  if (...length()) {
+    warning("Arguments to ergm.stopCluster() have been deprecated.")
+  }
+  if (!is.null(ergm.cluster.started())) {
     #' @importFrom parallel stopCluster
-    if(verbose) message("Stopping the running cluster.")
+    if (verbose) {
+      message("Stopping the running cluster.")
+    }
     stopCluster(ergm.cluster.started())
-    ergm.MCMC.packagenames(reset=TRUE)
+    ergm.MCMC.packagenames(reset = TRUE)
     ergm.cluster.started(NULL)
-  }else if(verbose>1) message("No cluster to stop.")
+  } else if (verbose > 1) {
+    message("No cluster to stop.")
+  }
 }
 
 #' @rdname ergm-parallel
@@ -311,12 +361,16 @@ ergm.stopCluster <- function(..., verbose=FALSE){
 #'   but only if `ergm.getCluster` was responsible for starting it.
 #'
 #' @export ergm.restartCluster
-ergm.restartCluster <- function(control=NULL, verbose=FALSE){
-  if(!is.null(ergm.cluster.started())){
-    if(verbose) message("Restarting the running cluster:")
-    ergm.stopCluster(verbose=verbose)
-  }else if(verbose>1) message("No cluster to restart.")
-  ergm.getCluster(control, verbose=verbose, stop_on_exit=NULL) # stop_on_exit is already set by the initial cluster construction.
+ergm.restartCluster <- function(control = NULL, verbose = FALSE) {
+  if (!is.null(ergm.cluster.started())) {
+    if (verbose) {
+      message("Restarting the running cluster:")
+    }
+    ergm.stopCluster(verbose = verbose)
+  } else if (verbose > 1) {
+    message("No cluster to restart.")
+  }
+  ergm.getCluster(control, verbose = verbose, stop_on_exit = NULL) # stop_on_exit is already set by the initial cluster construction.
 }
 
 
@@ -325,7 +379,7 @@ ergm.restartCluster <- function(control=NULL, verbose=FALSE){
 #' @param n an integer specifying the number of threads to use; 0 (the
 #'   starting value) disables multithreading, and \eqn{-1} or
 #'   \code{NA} sets it to the number of CPUs detected.
-#' 
+#'
 #' @return [set.MT_terms()] returns the previous setting, invisibly.
 #'
 #' @note The this is a setting global to the `ergm` package and all of
@@ -334,11 +388,13 @@ ergm.restartCluster <- function(control=NULL, verbose=FALSE){
 #'
 #' @rdname ergm-parallel
 #' @export
-set.MT_terms <- function(n){
+set.MT_terms <- function(n) {
   old <- get.MT_terms()
   n <- as.integer(n)
-  if(is.na(n) || n < -1) n <- -1L
-  .Call("set_ergm_omp_terms", n, PACKAGE="ergm")
+  if (is.na(n) || n < -1) {
+    n <- -1L
+  }
+  .Call("set_ergm_omp_terms", n, PACKAGE = "ergm")
   invisible(old)
 }
 
@@ -349,8 +405,8 @@ set.MT_terms <- function(n){
 #'
 #' @rdname ergm-parallel
 #' @export
-get.MT_terms <- function(){
-  .Call("get_ergm_omp_terms", PACKAGE="ergm")
+get.MT_terms <- function() {
+  .Call("get_ergm_omp_terms", PACKAGE = "ergm")
 }
 
 #' @rdname ergm-parallel
@@ -361,27 +417,29 @@ get.MT_terms <- function(){
 #'
 #' @param clinfo a [`cluster`][parallel::makeCluster] or another object.
 #' @export
-nthreads <- function(clinfo=NULL, ...){
+nthreads <- function(clinfo = NULL, ...) {
   UseMethod("nthreads")
 }
 
 #' @rdname ergm-parallel
 #' @export
-nthreads.cluster <- function(clinfo=NULL, ...){
+nthreads.cluster <- function(clinfo = NULL, ...) {
   length(clinfo)
 }
 
 #' @rdname ergm-parallel
 #' @export
-nthreads.NULL <- function(clinfo=NULL, ...){
+nthreads.NULL <- function(clinfo = NULL, ...) {
   NVL3(ergm.cluster.started(), nthreads(.), 1)
 }
 
 #' @rdname ergm-parallel
 #' @method nthreads control.list
 #' @export
-nthreads.control.list <- function(clinfo=NULL, ...){
-  if(is.numeric(clinfo$parallel)) return(max(1, clinfo$parallel))
+nthreads.control.list <- function(clinfo = NULL, ...) {
+  if (is.numeric(clinfo$parallel)) {
+    return(max(1, clinfo$parallel))
+  }
   clinfo <- clinfo$parallel
   nthreads(clinfo, ...)
 }
@@ -444,29 +502,44 @@ ergm_state_cache <- local({
   size <- 4
   objects <- list()
 
-  function(comm = c("pass", "all", "clear", "insert", "get", "check", "list"),
-           key, object){
+  function(
+    comm = c("pass", "all", "clear", "insert", "get", "check", "list"),
+    key,
+    object
+  ) {
     comm <- match.arg(comm)
 
-    if(comm == "all") objects
-    else if(comm == "clear") objects <<- list()
-    else if(comm == "insert"){
+    if (comm == "all") {
+      objects
+    } else if (comm == "clear") {
+      objects <<- list()
+    } else if (comm == "insert") {
       objects[[key]] <<- object # Add object to cache.
-      if(length(objects) > size){
+      if (length(objects) > size) {
         objects <<- objects[-1] # If too many, clear the oldest.
         gc()
       }
       invisible(NULL)
+    } else if (comm == "get") {
+      objects[[key]]
+    } else if (comm == "check") {
+      key %in% names(objects)
+    } else if (comm == "pass") {
+      invisible(NULL)
+    } else if (comm == "list") {
+      names(objects)
+    } else {
+      stop("Unknown command.")
     }
-    else if(comm == "get") objects[[key]]
-    else if(comm == "check") key %in% names(objects)
-    else if(comm == "pass") invisible(NULL)
-    else if(comm == "list") names(objects)
-    else stop("Unknown command.")
   }
 })
 
 .GUID <- local({
   counter <- -.Machine$integer.max
-  function() paste(c(unclass(Sys.time()), Sys.getpid(), (counter<<-counter+1)), collapse="-")
+  function() {
+    paste(
+      c(unclass(Sys.time()), Sys.getpid(), (counter <<- counter + 1)),
+      collapse = "-"
+    )
+  }
 })

@@ -16,13 +16,13 @@
 #' \describe{
 #'
 #' \item{ergm.eval.loglik = TRUE}{Whether [ergm()] and similar functions will evaluate the likelihood of the fitted model. Can be overridden for a specific call by passing `eval.loglik` argument directly.}
-#' 
+#'
 #' \item{`ergm.loglik.warn_dyads = TRUE`}{Whether log-likelihood evaluation should issue a warning when the effective number of dyads that can vary in the sample space is poorly defined, such as if the degree sequence is constrained.}
-#' 
+#'
 #' \item{`ergm.cluster.retries = 5`}{\CRANpkg{ergm}'s parallel routines implement rudimentary fault-tolerance. This option controls the number of retries for a cluster call before giving up.}
 #'
 #' \item{`ergm.warn_loops = TRUE`}{Whether to issue a warning if the network contains self-loops.}
-#' 
+#'
 #' \item{`ergm.term = list()`}{The default term options below.}
 #'
 #' \item{`ergm.ABI.action = "stop"`}{What to do when \pkg{ergm} detects that one of its extension packages had been compiled with a different version of \pkg{ergm} from the current one that makes changes at the C level that can cause problems. Other choices include \describe{
@@ -38,9 +38,9 @@
 #' \item{`"disable"`}{skip the check, always returning `TRUE`}
 #' }
 #' Partial matching is supported. }
-#' 
+#'
 #' }
-#' 
+#'
 #' @section Term options:
 #'
 #' Term options can be set in three places, in the order of precedence from high to low:
@@ -55,7 +55,7 @@
 #' \describe{
 #'
 #' \item{`version`}{A string that can be interpreted as an \R package version. If set, the term will attempt to emulate its behavior as it was that version of `ergm`. Not all past version behaviors are available.}
-#' 
+#'
 #' \item{`gw.cutoff`}{In geometrically weighted terms (`gwesp`, `gwdegree`, etc.) the highest number of shared partners, degrees, etc. for which to compute the statistic. This usually defaults to 30.}
 #'
 #' \item{`cache.sp`}{Whether the \ergmTerm{ergm}{gwesp}{}, \ergmTerm{ergm}{dgwesp}{}, and similar terms need should use a cache for the dyadwise number of shared partners. This usually improves performance significantly at a modest memory cost, and therefore defaults to `TRUE`, but it can be disabled.}

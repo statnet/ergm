@@ -9,12 +9,12 @@
 ################################################################################
 
 #' Operations to map curved [ergm()] parameters onto canonical parameters
-#' 
+#'
 #' This family of functions concerns mapping model parameter
 #' \eqn{q}-vector \eqn{\theta} using to the canonical parameter
 #' \eqn{p}-vector \eqn{\eta} based on the `etamap` object, usually
 #' attached as the `$etamap` element of an [`ergm_model`] object.
-#' 
+#'
 #' These functions are mainly important in the case of curved exponential family
 #' models, i.e., those in which the parameter of interest (\eqn{\theta}) is not a
 #' linear function of the natural parameters (\eqn{\eta}) in the exponential-family
@@ -25,7 +25,7 @@
 #' given by equation (5) of \insertCite{Hu07c;textual}{ergm}.  See \insertCite{HuHa06i;textual}{ergm} and
 #' \insertCite{Hu07c;textual}{ergm} for further details about how eta and its derivatives are used
 #' in the estimation process.
-#' 
+#'
 #' @param theta a curved model parameter \eqn{q}-vector
 #' @param etamap the list of values that describes the \eqn{\theta\to\eta}{theta -> eta}
 #'   mapping, usually attached as `$etamap` element of an [`ergm_model`]
@@ -58,8 +58,8 @@ NULL
 #' @describeIn ergm.eta Evaluate \eqn{\eta(\theta):
 #'   \mathbb{R}^q\to\mathbb{R}^p}{eta(theta): R^q -> R^p}.
 #' @export ergm.eta
-ergm.eta <- function(theta, etamap){
-  .Call("ergm_eta_wrapper", as.numeric(theta), etamap, PACKAGE="ergm")
+ergm.eta <- function(theta, etamap) {
+  .Call("ergm_eta_wrapper", as.numeric(theta), etamap, PACKAGE = "ergm")
 }
 
 #' @describeIn ergm.eta Evaluate \eqn{\eta'(\theta):
@@ -68,8 +68,8 @@ ergm.eta <- function(theta, etamap){
 #'   some vector or matrix, the more efficient \code{ergm.etagradmult}
 #'   is recommended.
 #' @export ergm.etagrad
-ergm.etagrad <- function(theta, etamap){
-  .Call("ergm_etagrad_wrapper", as.numeric(theta), etamap, PACKAGE="ergm")
+ergm.etagrad <- function(theta, etamap) {
+  .Call("ergm_etagrad_wrapper", as.numeric(theta), etamap, PACKAGE = "ergm")
 }
 
 #' @describeIn ergm.eta Evaluate \eqn{\eta'(\theta) V: \mathbb{R}^q \times \mathbb{R}^{p\times r}\to\mathbb{R}^{q\times
@@ -77,9 +77,15 @@ ergm.etagrad <- function(theta, etamap){
 #' @param v a \eqn{p}-vector the vector or a \eqn{p\times r}{p*r}
 #'   matrix
 #' @export ergm.etagradmult
-ergm.etagradmult <- function(theta, v, etamap){
+ergm.etagradmult <- function(theta, v, etamap) {
   storage.mode(v) <- "double"
-  .Call("ergm_etagradmult_wrapper", as.numeric(theta), v,  etamap, PACKAGE="ergm")
+  .Call(
+    "ergm_etagradmult_wrapper",
+    as.numeric(theta),
+    v,
+    etamap,
+    PACKAGE = "ergm"
+  )
 }
 
 #' @describeIn ergm.eta A convenience function to evaluate
@@ -91,5 +97,11 @@ ergm.etagradmult <- function(theta, v, etamap){
 ergm.etagradmultt <- function(theta, s, etamap) {
   storage.mode(s) <- "double"
   ## TODO: Write a C-side version to avoid transposes.
-  t(.Call("ergm_etagradmult_wrapper", as.numeric(theta), t(s),  etamap, PACKAGE = "ergm"))
+  t(.Call(
+    "ergm_etagradmult_wrapper",
+    as.numeric(theta),
+    t(s),
+    etamap,
+    PACKAGE = "ergm"
+  ))
 }

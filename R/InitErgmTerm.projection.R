@@ -25,35 +25,49 @@
 #'
 #' @concept operator
 #' @concept bipartite
-InitErgmTerm.Project <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, bipartite = TRUE,
-                      varnames = c("formula", "mode"),
-                      vartypes = c("formula", "numeric"))
+InitErgmTerm.Project <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    bipartite = TRUE,
+    varnames = c("formula", "mode"),
+    vartypes = c("formula", "numeric")
+  )
 
   bip <- as.integer(b1.size(nw))
   n <- as.integer(network.size(nw))
 
   mode <- a$mode
-  if(! mode %in% 1:2) ergm_Init_stop(sQuote("mode"), " must be 1 or 2.")
+  if (!mode %in% 1:2) {
+    ergm_Init_stop(sQuote("mode"), " must be 1 or 2.")
+  }
 
   ### Construct an empty network with the correct structure.
   pnw <- nw
   pnw %n% "bipartite" <- FALSE
   pnw[,] <- 0
-  pnw <- switch(mode,
-                get.inducedSubgraph(pnw, seq_len(bip)),
-                get.inducedSubgraph(pnw, bip + seq_len(n-bip)))
+  pnw <- switch(
+    mode,
+    get.inducedSubgraph(pnw, seq_len(bip)),
+    get.inducedSubgraph(pnw, bip + seq_len(n - bip))
+  )
   pnw %ergmlhs% "response" <- structure("w", valued = TRUE)
 
-  m <- ergm_model(a$formula, pnw, ..., offset.decorate=FALSE)
+  m <- ergm_model(a$formula, pnw, ..., offset.decorate = FALSE)
   ergm_no_ext.encode(m)
 
-  auxiliaries <- trim_env(~.project.net(mode), "mode")
+  auxiliaries <- trim_env(~ .project.net(mode), "mode")
 
-  c(list(name="on_proj_net", iinputs = mode,
-         submodel = m, dependence = TRUE,
-         auxiliaries=auxiliaries),
-    wrap.ergm_model(m, pnw, ergm_mk_std_op_namewrap(paste0('Proj', mode))))
+  c(
+    list(
+      name = "on_proj_net",
+      iinputs = mode,
+      submodel = m,
+      dependence = TRUE,
+      auxiliaries = auxiliaries
+    ),
+    wrap.ergm_model(m, pnw, ergm_mk_std_op_namewrap(paste0('Proj', mode)))
+  )
 }
 
 #' @templateVar name Project
@@ -61,7 +75,7 @@ InitErgmTerm.Project <- function(nw, arglist, ...){
 #' @aliases Proj1-ergmTerm
 #' @usage
 #' # binary: Proj1(formula)
-InitErgmTerm.Proj1 <- function(nw, arglist, ...){
+InitErgmTerm.Proj1 <- function(nw, arglist, ...) {
   arglist[["mode"]] <- 1L
   f <- InitErgmTerm.Project
   f(nw, arglist, ...)
@@ -72,18 +86,29 @@ InitErgmTerm.Proj1 <- function(nw, arglist, ...){
 #' @aliases Proj2-ergmTerm
 #' @usage
 #' # binary: Proj2(formula)
-InitErgmTerm.Proj2 <- function(nw, arglist, ...){
+InitErgmTerm.Proj2 <- function(nw, arglist, ...) {
   arglist[["mode"]] <- 2L
   f <- InitErgmTerm.Project
   f(nw, arglist, ...)
 }
 
-InitErgmTerm..project.net <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, bipartite = TRUE,
-                      varnames = c("mode"),
-                      vartypes = c("numeric"))
+InitErgmTerm..project.net <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    bipartite = TRUE,
+    varnames = c("mode"),
+    vartypes = c("numeric")
+  )
 
   mode <- a$mode
-  if(! mode %in% 1:2) ergm_Init_stop(sQuote("mode"), " must be 1 or 2.")
-  list(name=paste0("_proj_net"), iinputs = mode, coef.names = c(), dependence=TRUE)
+  if (!mode %in% 1:2) {
+    ergm_Init_stop(sQuote("mode"), " must be 1 or 2.")
+  }
+  list(
+    name = paste0("_proj_net"),
+    iinputs = mode,
+    coef.names = c(),
+    dependence = TRUE
+  )
 }

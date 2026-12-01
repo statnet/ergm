@@ -12,7 +12,7 @@
 ## manipulating ERGM formulas.                                   ##
 ###################################################################
 
-model.transform.formula <- function(object, theta, recipes, ...){
+model.transform.formula <- function(object, theta, recipes, ...) {
   ## Recipe syntax:
   ##
   ## Recipes are a named list with the names representing a map from
@@ -66,66 +66,96 @@ model.transform.formula <- function(object, theta, recipes, ...){
   ## returned a constant value.
 
   m <- ergm_model(object, ergm.getnetwork(object), ...)
-  theta.inds<-cumsum(c(1,nparam(m, byterm=TRUE)))
-  terms<-list_rhs.formula(object)
-  form<-object
+  theta.inds <- cumsum(c(1, nparam(m, byterm = TRUE)))
+  terms <- list_rhs.formula(object)
+  form <- object
   ## This deletes the formula's RHS, and LHS becomes RHS (for the moment).
-  form[[3]]<-NULL
-  newtheta<-c()
-  for(i in seq_along(terms)){
-    if(!is.call(terms[[i]]) ||
-       !(as.character(terms[[i]][[1]]) %in% names(recipes)) ||
-       (!is.null(recipes[[as.character(terms[[i]][[1]])]]$filter) &&
-        !recipes[[as.character(terms[[i]][[1]])]]$filter(as.list(terms[[i]])))){
+  form[[3]] <- NULL
+  newtheta <- c()
+  for (i in seq_along(terms)) {
+    if (
+      !is.call(terms[[i]]) ||
+        !(as.character(terms[[i]][[1]]) %in% names(recipes)) ||
+        (!is.null(recipes[[as.character(terms[[i]][[1]])]]$filter) &&
+          !recipes[[as.character(terms[[i]][[1]])]]$filter(as.list(terms[[i]])))
+    ) {
       ## If it's not a call OR is a call but does not have a recipe OR
       ## does have a recipe, but the filter function says it should be
       ## skipped (e.g. it's already fixed), then just append it.
-      form<-append_rhs.formula(form,list(terms[[i]]))
-      newtheta<-c(newtheta,theta[theta.inds[i]:(theta.inds[i+1]-1)])
-    }else{
+      form <- append_rhs.formula(form, list(terms[[i]]))
+      newtheta <- c(newtheta, theta[theta.inds[i]:(theta.inds[i + 1] - 1)])
+    } else {
       ## Otherwise, it gets complicated...
-      recipe<-recipes[[as.character(terms[[i]][[1]])]]
-      orig.list<-call.list<-as.list(terms[[i]])
+      recipe <- recipes[[as.character(terms[[i]][[1]])]]
+      orig.list <- call.list <- as.list(terms[[i]])
 
-      if(!is.null(recipe$custom)){
+      if (!is.null(recipe$custom)) {
         ## Custom recipe
-        out<-recipe$custom(orig.list,theta[theta.inds[i]:(theta.inds[i+1]-1)])
-        newtheta<-c(newtheta,out$theta)
-        form<-append_rhs.formula(form,
-                                 if(is.call(out$term)) list(out$term)
-                                 else as.call(c(as.name(out$term[[1]]),out$term[-1])))
-      }else{
+        out <- recipe$custom(
+          orig.list,
+          theta[theta.inds[i]:(theta.inds[i + 1] - 1)]
+        )
+        newtheta <- c(newtheta, out$theta)
+        form <- append_rhs.formula(
+          form,
+          if (is.call(out$term)) {
+            list(out$term)
+          } else {
+            as.call(c(as.name(out$term[[1]]), out$term[-1]))
+          }
+        )
+      } else {
+        if ("" %in% names(call.list)[-1]) {
+          stop("Curved terms must have all their arguments passed by name.")
+        }
 
-        if("" %in% names(call.list)[-1]) stop("Curved terms must have all their arguments passed by name.")
-        
         ## Rename the term.
-        if(!is.null(recipe$name)){
-          call.list[[1]]<-
-            if(is.function(recipe$name)) as.name(recipe$name(as.character(orig.list[[1]]),orig.list))
-            else as.name(recipe$name)
+        if (!is.null(recipe$name)) {
+          call.list[[1]] <-
+            if (is.function(recipe$name)) {
+              as.name(recipe$name(as.character(orig.list[[1]]), orig.list))
+            } else {
+              as.name(recipe$name)
+            }
         }
         ## Now, go through the arguments to be replaced:
         ## The constants:
-        for(name in names(recipe$constant))
-          call.list[[name]]<-recipe$constant[[name]]
-        
+        for (name in names(recipe$constant)) {
+          call.list[[name]] <- recipe$constant[[name]]
+        }
+
         ## The elements of theta:
-        for(name in names(recipe$toarg))
-          call.list[[name]]<-
-            if(is.function(recipe$toarg[[name]])) recipe$toarg[[name]](theta[theta.inds[i]:(theta.inds[i+1]-1)],orig.list)
-            else theta[theta.inds[i]+recipe$toarg[[name]]-1]
-        
+        for (name in names(recipe$toarg)) {
+          call.list[[name]] <-
+            if (is.function(recipe$toarg[[name]])) {
+              recipe$toarg[[name]](
+                theta[theta.inds[i]:(theta.inds[i + 1] - 1)],
+                orig.list
+              )
+            } else {
+              theta[theta.inds[i] + recipe$toarg[[name]] - 1]
+            }
+        }
+
         ## Now, add the newly rewritten call to the formula.
-        form<-append_rhs.formula(form,list(as.call(call.list)))
-        
+        form <- append_rhs.formula(form, list(as.call(call.list)))
+
         ## The parts that remain in theta:
-        newtheta<-c(newtheta,
-                    if(is.function(recipe$tocoef)) recipe$tocoef[[name]](theta[theta.inds[i]:(theta.inds[i+1]-1)],orig.list)
-                    else theta[theta.inds[i]+recipe$tocoef-1])
+        newtheta <- c(
+          newtheta,
+          if (is.function(recipe$tocoef)) {
+            recipe$tocoef[[name]](
+              theta[theta.inds[i]:(theta.inds[i + 1] - 1)],
+              orig.list
+            )
+          } else {
+            theta[theta.inds[i] + recipe$tocoef - 1]
+          }
+        )
       }
     }
   }
-  list(formula=form,theta=newtheta)
+  list(formula = form, theta = newtheta)
 }
 
 
@@ -134,15 +164,13 @@ model.transform.formula <- function(object, theta, recipes, ...){
 ## into the formula according to a set of recipes. Returns the new
 ## formula and the appropriate parameter vector.
 
-
-
 #' Convert a curved ERGM into a corresponding "fixed" ERGM.
-#' 
+#'
 #' The generic \code{fix.curved} converts an [`ergm`] object or
 #' formula of a model with curved terms to the variant in which the curved
 #' parameters are fixed. Note that each term has to be treated as a special
 #' case.
-#' 
+#'
 #' Some ERGM terms such as [`gwesp`][gwesp-ergmTerm] and [`gwdegree`][gwdegree-ergmTerm] have
 #' two forms: a curved form, for which their decay or similar parameters are to
 #' be estimated, and whose canonical statistics is a vector of the term's
@@ -151,12 +179,12 @@ model.transform.formula <- function(object, theta, recipes, ...){
 #' a "fixed" form where the decay or similar parameters are fixed, and whose
 #' canonical statistic is just the term itself. It is often desirable to fit a
 #' model estimating the curved parameters but simulate the "fixed" statistic.
-#' 
+#'
 #' This function thus takes in a fit or a formula and performs this mapping,
 #' returning a "fixed" model and parameter specification.  It only works for
 #' curved ERGM terms included with the \CRANpkg{ergm}
 #' package. It does not work with curved terms not included in ergm.
-#' 
+#'
 #' @param object An [`ergm`] object or an ERGM formula. The curved
 #' terms of the given formula (or the formula used in the fit) must have all of
 #' their arguments passed by name.
@@ -166,7 +194,7 @@ model.transform.formula <- function(object, theta, recipes, ...){
 #' @seealso [ergm()], [simulate.ergm()]
 #' @keywords model
 #' @examples
-#' 
+#'
 #' \donttest{
 #' \dontshow{
 #' options(ergm.eval.loglik=FALSE)
@@ -177,34 +205,49 @@ model.transform.formula <- function(object, theta, recipes, ...){
 #' summary(gest)
 #' # A statistic for esp(1),...,esp(16)
 #' simulate(gest,output="stats")
-#' 
+#'
 #' tmp<-fix.curved(gest)
 #' tmp
 #' # A gwesp() statistic only
-#' simulate(tmp$formula, coef=tmp$theta, output="stats") 
+#' simulate(tmp$formula, coef=tmp$theta, output="stats")
 #' }
-#' 
+#'
 #' @export fix.curved
 fix.curved <- function(object, ...) UseMethod("fix.curved")
 
 #' @rdname fix.curved
 #' @export
-fix.curved.ergm <- function(object,...){
+fix.curved.ergm <- function(object, ...) {
   fix.curved.formula(object$formula, coef(object), ...)
 }
 
 #' @rdname fix.curved
 #' @param theta Curved model parameter configuration.
 #' @export
-fix.curved.formula <- function(object, theta, ...){
-  recipes<-list()
-  is.fixed.1<-function(a) is.null(a$fixed) || a$fixed==FALSE
-  recipes$dgwdsp<-recipes$dgwesp<-recipes$dgwnsp<-recipes$gwdsp<-recipes$gwesp<-recipes$gwnsp<-recipes$gwb1dsp<-recipes$gwb2dsp<-
-    list(filter=is.fixed.1, tocoef=1, toarg=list(decay=2), constant=list(fixed=TRUE))
-  recipes$altkstar<-
-    list(filter=is.fixed.1, tocoef=1, toarg=list(lambda=2), constant=list(fixed=TRUE))
-  recipes$gwb1degree<-recipes$gwb2degree<-recipes$gwdegree<-recipes$gwidegree<-recipes$gwodegree<-
-    list(filter=is.fixed.1, tocoef=1, toarg=list(decay=2), constant=list(fixed=TRUE))
+fix.curved.formula <- function(object, theta, ...) {
+  recipes <- list()
+  is.fixed.1 <- function(a) is.null(a$fixed) || a$fixed == FALSE
+  recipes$dgwdsp <- recipes$dgwesp <- recipes$dgwnsp <- recipes$gwdsp <- recipes$gwesp <- recipes$gwnsp <- recipes$gwb1dsp <- recipes$gwb2dsp <-
+    list(
+      filter = is.fixed.1,
+      tocoef = 1,
+      toarg = list(decay = 2),
+      constant = list(fixed = TRUE)
+    )
+  recipes$altkstar <-
+    list(
+      filter = is.fixed.1,
+      tocoef = 1,
+      toarg = list(lambda = 2),
+      constant = list(fixed = TRUE)
+    )
+  recipes$gwb1degree <- recipes$gwb2degree <- recipes$gwdegree <- recipes$gwidegree <- recipes$gwodegree <-
+    list(
+      filter = is.fixed.1,
+      tocoef = 1,
+      toarg = list(decay = 2),
+      constant = list(fixed = TRUE)
+    )
 
   model.transform.formula(object, theta, recipes, ...)
 }
@@ -213,4 +256,8 @@ fix.curved.formula <- function(object, theta, ...){
 # TODO: Delete in ergm 4.14
 #' @rdname ergm-defunct
 #' @export enformulate.curved
-enformulate.curved <- function(...) .Defunct(msg = "No longer useful after {ergm} 4.0; use fix.curved() if you really need to.")
+enformulate.curved <- function(...) {
+  .Defunct(
+    msg = "No longer useful after {ergm} 4.0; use fix.curved() if you really need to."
+  )
+}

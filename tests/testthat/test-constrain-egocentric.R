@@ -14,39 +14,71 @@ m <- 7
 propw <- "TNT"
 #propw <- "random"
 
-repeat{
+repeat {
   a <- as.logical(rbinom(n, 1, .5))
-  Mb <- Mi <- Mo <- matrix(0L,n,n)
+  Mb <- Mi <- Mo <- matrix(0L, n, n)
 
-  Mo[!a,] <- 1L
-  Mi[,!a] <- 1L
+  Mo[!a, ] <- 1L
+  Mi[, !a] <- 1L
   Mb <- Mo * Mi
 
-  diag(Mo) <- diag(Mi) <- diag(Mb) <-0L
+  diag(Mo) <- diag(Mi) <- diag(Mb) <- 0L
 
-  if(any(Mo) && any(Mi) && any(Mb)) break
+  if (any(Mo) && any(Mi) && any(Mb)) break
 }
 
 test_that("egocentric constraint, directed", {
-  y0 <- network.initialize(n, directed=TRUE)
+  y0 <- network.initialize(n, directed = TRUE)
   y0 %v% "a" <- a
 
-  y <- simulate(y0~edges, coef=100, constraints=~egocentric("a", dir="o"), control=control.simulate.formula(MCMC.burnin=10000,MCMC.prop.weight=propw))
-  expect_equal(as.matrix(y), Mo, ignore_attr=TRUE)
+  y <- simulate(
+    y0 ~ edges,
+    coef = 100,
+    constraints = ~ egocentric("a", dir = "o"),
+    control = control.simulate.formula(
+      MCMC.burnin = 10000,
+      MCMC.prop.weight = propw
+    )
+  )
+  expect_equal(as.matrix(y), Mo, ignore_attr = TRUE)
 
-  y <- simulate(y0~edges, coef=100, constraints=~egocentric("a", dir="i"), control=control.simulate.formula(MCMC.burnin=10000,MCMC.prop.weight=propw))
-  expect_equal(as.matrix(y), Mi, ignore_attr=TRUE)
+  y <- simulate(
+    y0 ~ edges,
+    coef = 100,
+    constraints = ~ egocentric("a", dir = "i"),
+    control = control.simulate.formula(
+      MCMC.burnin = 10000,
+      MCMC.prop.weight = propw
+    )
+  )
+  expect_equal(as.matrix(y), Mi, ignore_attr = TRUE)
 
-  y <- simulate(y0~edges, coef=100, constraints=~egocentric("a"), control=control.simulate.formula(MCMC.burnin=10000,MCMC.prop.weight=propw))
-  expect_equal(as.matrix(y), Mb, ignore_attr=TRUE)
+  y <- simulate(
+    y0 ~ edges,
+    coef = 100,
+    constraints = ~ egocentric("a"),
+    control = control.simulate.formula(
+      MCMC.burnin = 10000,
+      MCMC.prop.weight = propw
+    )
+  )
+  expect_equal(as.matrix(y), Mb, ignore_attr = TRUE)
 })
 
 test_that("egocentric constraint, undirected", {
-  y0 <- network.initialize(n, directed=FALSE)
+  y0 <- network.initialize(n, directed = FALSE)
   y0 %v% "a" <- a
 
-  y <- simulate(y0~edges, coef=100, constraints=~egocentric("a"), control=control.simulate.formula(MCMC.burnin=10000,MCMC.prop.weight=propw))
-  expect_equal(as.matrix(y), Mb, ignore_attr=TRUE)
+  y <- simulate(
+    y0 ~ edges,
+    coef = 100,
+    constraints = ~ egocentric("a"),
+    control = control.simulate.formula(
+      MCMC.burnin = 10000,
+      MCMC.prop.weight = propw
+    )
+  )
+  expect_equal(as.matrix(y), Mb, ignore_attr = TRUE)
 })
 
 ## #### Unobserved ####
@@ -65,26 +97,34 @@ test_that("egocentric constraint, undirected", {
 
 #### Bipartite ####
 
-y0 <- network.initialize(n, directed=FALSE, bipartite=m)
+y0 <- network.initialize(n, directed = FALSE, bipartite = m)
 
-repeat{
+repeat {
   a <- as.logical(rbinom(n, 1L, .5))
   ae <- a[seq_len(m)]
-  aa <- a[m+seq_len(n-m)]
+  aa <- a[m + seq_len(n - m)]
 
-  M <- matrix(1L,m,n-m)
+  M <- matrix(1L, m, n - m)
 
-  M[ae,] <- 0L
-  M[,aa] <- 0L
+  M[ae, ] <- 0L
+  M[, aa] <- 0L
 
-  if(any(M)) break
+  if (any(M)) break
 }
 
 y0 %v% "a" <- a
 
 test_that("egocentric constraint, bipartite undirected", {
-  y <- simulate(y0~edges, coef=100, constraints=~egocentric("a"), control=control.simulate.formula(MCMC.burnin=10000,MCMC.prop.weight=propw))
-  expect_equal(as.matrix(y), M, ignore_attr=TRUE)
+  y <- simulate(
+    y0 ~ edges,
+    coef = 100,
+    constraints = ~ egocentric("a"),
+    control = control.simulate.formula(
+      MCMC.burnin = 10000,
+      MCMC.prop.weight = propw
+    )
+  )
+  expect_equal(as.matrix(y), M, ignore_attr = TRUE)
 })
 
 ## #### Bipartite Unobserved ####

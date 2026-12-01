@@ -9,22 +9,25 @@
 ################################################################################
 
 # Meta-constraint for a dot placeholder
-InitErgmConstraint.. <- function(nw, arglist, ...){
+InitErgmConstraint.. <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
   list(dependence = FALSE)
 }
 
 # Meta-constraint selecting a specific proposal.
-InitErgmConstraint..select <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("proposal"),
-                      vartypes = c("character"))
+InitErgmConstraint..select <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("proposal"),
+    vartypes = c("character")
+  )
   list(dependence = TRUE, proposal = a$proposal)
 }
 
 # Baseline constraint incorporating network attributes such as
 # directedness, bipartitedness, and self-loops.
-InitErgmConstraint..attributes <- function(nw, arglist, ...){
+InitErgmConstraint..attributes <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
 
   n <- network.size(nw)
@@ -35,44 +38,60 @@ InitErgmConstraint..attributes <- function(nw, arglist, ...){
   rm(nw, arglist, "...") # All needed information has now been extracted.
 
   list(
-    free_dyads = function(){
+    free_dyads = function() {
       ## NB: Free dyad RLE matrix is stored in a column-major order for
       ## consistency with R.
       d <-
-        if(dir){
-          if(loops){
-            compress(structure(list(lengths=rep(n,n), values=rep(TRUE,n)), class="rle"))
-          }else{
-            structure(list(lengths=c(1L,rep(c(n,1L),n-1L)), values=c(rep(c(FALSE, TRUE),n-1L),FALSE)), class="rle")
+        if (dir) {
+          if (loops) {
+            compress(structure(
+              list(lengths = rep(n, n), values = rep(TRUE, n)),
+              class = "rle"
+            ))
+          } else {
+            structure(
+              list(
+                lengths = c(1L, rep(c(n, 1L), n - 1L)),
+                values = c(rep(c(FALSE, TRUE), n - 1L), FALSE)
+              ),
+              class = "rle"
+            )
           }
-        }else if(bip){
+        } else if (bip) {
           b1 <- as.integer(bip)
           b2 <- n - b1
-          compress(structure(list(lengths=c(rep(n,b1), rep(c(b1,b2),b2)), values=c(rep(FALSE, b1), rep(c(TRUE,FALSE),b2))),class="rle"))
-        }else{
-          if(loops){
-            vals <- c(rep(c(TRUE,FALSE),n-1L),TRUE)
-            lens <- integer(2L*(n-1L)+1L)
-            for(i in seq_len(n-1L)){
-              lens[2L*i-1L] <- i
-              lens[2L*i] <- n-i
+          compress(structure(
+            list(
+              lengths = c(rep(n, b1), rep(c(b1, b2), b2)),
+              values = c(rep(FALSE, b1), rep(c(TRUE, FALSE), b2))
+            ),
+            class = "rle"
+          ))
+        } else {
+          if (loops) {
+            vals <- c(rep(c(TRUE, FALSE), n - 1L), TRUE)
+            lens <- integer(2L * (n - 1L) + 1L)
+            for (i in seq_len(n - 1L)) {
+              lens[2L * i - 1L] <- i
+              lens[2L * i] <- n - i
             }
-            lens[2L*n-1L] <- n
-          }else{
-            vals <- c(rep(c(FALSE,TRUE),n-1L),FALSE)
-            lens <- integer(2L*(n-1L)+1L)
-            for(i in seq_len(n-1L)){
-              lens[2L*i-1L] <- n-i+1L
-              lens[2L*i] <- i
+            lens[2L * n - 1L] <- n
+          } else {
+            vals <- c(rep(c(FALSE, TRUE), n - 1L), FALSE)
+            lens <- integer(2L * (n - 1L) + 1L)
+            for (i in seq_len(n - 1L)) {
+              lens[2L * i - 1L] <- n - i + 1L
+              lens[2L * i] <- i
             }
-            lens[2L*n-1L] <- 1L
+            lens[2L * n - 1L] <- 1L
           }
-          structure(list(lengths=lens,values=vals), class="rle")
+          structure(list(lengths = lens, values = vals), class = "rle")
         }
       rlebdm(d, n)
     },
     implies = ".attributes",
-    dependence = FALSE)
+    dependence = FALSE
+  )
 }
 
 
@@ -86,7 +105,7 @@ InitErgmConstraint..attributes <- function(nw, arglist, ...){
 #' # edges
 #'
 #' @template ergmConstraint-general
-InitErgmConstraint.edges<-function(nw, arglist, ...){
+InitErgmConstraint.edges <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
   list(dependence = TRUE, implies = "edges")
 }
@@ -106,9 +125,22 @@ InitErgmConstraint.edges<-function(nw, arglist, ...){
 #'
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.degrees<-function(nw, arglist, ...){
+InitErgmConstraint.degrees <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-  list(dependence = TRUE, constrain = "degrees", implies = c("degrees", "edges", "idegrees", "odegrees", "idegreedist", "odegreedist", "degreedist", "bd"))
+  list(
+    dependence = TRUE,
+    constrain = "degrees",
+    implies = c(
+      "degrees",
+      "edges",
+      "idegrees",
+      "odegrees",
+      "idegreedist",
+      "odegreedist",
+      "degreedist",
+      "bd"
+    )
+  )
 }
 
 #' @templateVar name degrees
@@ -116,7 +148,7 @@ InitErgmConstraint.degrees<-function(nw, arglist, ...){
 #' @aliases nodedegrees-ergmConstraint
 #' @usage
 #' # nodedegrees
-InitErgmConstraint.nodedegrees<-InitErgmConstraint.degrees
+InitErgmConstraint.nodedegrees <- InitErgmConstraint.degrees
 
 #' @templateVar name odegrees
 #' @title Preserve outdegree for directed networks
@@ -129,8 +161,8 @@ InitErgmConstraint.nodedegrees<-InitErgmConstraint.degrees
 #' @template ergmConstraint-general
 #'
 #' @concept directed
-InitErgmConstraint.odegrees<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE)
+InitErgmConstraint.odegrees <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, directed = TRUE)
   list(dependence = TRUE, implies = c("odegrees", "edges", "odegreedist"))
 }
 
@@ -145,8 +177,8 @@ InitErgmConstraint.odegrees<-function(nw, arglist, ...){
 #' @template ergmConstraint-general
 #'
 #' @concept directed
-InitErgmConstraint.idegrees<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE)
+InitErgmConstraint.idegrees <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, directed = TRUE)
   list(dependence = TRUE, implies = c("idegrees", "edges", "idegreedist"))
 }
 
@@ -161,8 +193,8 @@ InitErgmConstraint.idegrees<-function(nw, arglist, ...){
 #' @template ergmConstraint-general
 #'
 #' @concept bipartite
-InitErgmConstraint.b1degrees<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, bipartite=TRUE)
+InitErgmConstraint.b1degrees <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, bipartite = TRUE)
   list(dependence = TRUE, implies = c("b1degrees", "edges"))
 }
 
@@ -177,8 +209,8 @@ InitErgmConstraint.b1degrees<-function(nw, arglist, ...){
 #' @template ergmConstraint-general
 #'
 #' @concept bipartite
-InitErgmConstraint.b2degrees<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, bipartite=TRUE)
+InitErgmConstraint.b2degrees <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, bipartite = TRUE)
   list(dependence = TRUE, implies = c("b2degrees", "edges"))
 }
 
@@ -195,9 +227,12 @@ InitErgmConstraint.b2degrees<-function(nw, arglist, ...){
 #'
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.degreedist<-function(nw, arglist, ...){
+InitErgmConstraint.degreedist <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-  list(dependence = TRUE, implies = c("degreedist", "edges", "idegreedist", "odegreedist"))
+  list(
+    dependence = TRUE,
+    implies = c("degreedist", "edges", "idegreedist", "odegreedist")
+  )
 }
 
 #' @templateVar name idegreedist
@@ -210,8 +245,8 @@ InitErgmConstraint.degreedist<-function(nw, arglist, ...){
 #' @template ergmConstraint-general
 #'
 #' @concept directed
-InitErgmConstraint.idegreedist<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE)
+InitErgmConstraint.idegreedist <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, directed = TRUE)
   list(dependence = TRUE, implies = c("idegreedist", "edges"))
 }
 
@@ -225,8 +260,8 @@ InitErgmConstraint.idegreedist<-function(nw, arglist, ...){
 #' @template ergmConstraint-general
 #'
 #' @concept directed
-InitErgmConstraint.odegreedist<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE)
+InitErgmConstraint.odegreedist <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, directed = TRUE)
   list(dependence = TRUE, implies = c("odegreedist", "edges"))
 }
 
@@ -248,22 +283,51 @@ InitErgmConstraint.odegreedist<-function(nw, arglist, ...){
 #'
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.bd<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attribs", "maxout", "maxin", "minout", "minin"),
-                      vartypes = c("matrix", "numeric,matrix", "numeric,matrix", "numeric,matrix", "numeric,matrix"),
-                      defaultvalues = list(NULL, NA_integer_, NA_integer_, NA_integer_, NA_integer_),
-                      required = c(FALSE, FALSE, FALSE, FALSE, FALSE))
+InitErgmConstraint.bd <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attribs", "maxout", "maxin", "minout", "minin"),
+    vartypes = c(
+      "matrix",
+      "numeric,matrix",
+      "numeric,matrix",
+      "numeric,matrix",
+      "numeric,matrix"
+    ),
+    defaultvalues = list(
+      NULL,
+      NA_integer_,
+      NA_integer_,
+      NA_integer_,
+      NA_integer_
+    ),
+    required = c(FALSE, FALSE, FALSE, FALSE, FALSE)
+  )
 
-  if(!is.directed(nw) && (!all(is.na(a$minin)) || !all(is.na(a$maxin)))) ergm_Init_stop(sQuote("minin"), " and ", sQuote("maxin"), " cannot be used with undirected networks.")
+  if (!is.directed(nw) && (!all(is.na(a$minin)) || !all(is.na(a$maxin)))) {
+    ergm_Init_stop(
+      sQuote("minin"),
+      " and ",
+      sQuote("maxin"),
+      " cannot be used with undirected networks."
+    )
+  }
 
-   if(all(is.na(a$minout)) && all(is.na(a$minin))) {
-     constrain <- c("bd","bdmax")
-   } else {
-     constrain <- "bd"
-   }
+  if (all(is.na(a$minout)) && all(is.na(a$minin))) {
+    constrain <- c("bd", "bdmax")
+  } else {
+    constrain <- "bd"
+  }
 
-   list(constrain=constrain, attribs=a$attribs, maxout=a$maxout, maxin=a$maxin, minout=a$minout, minin=a$minin)
+  list(
+    constrain = constrain,
+    attribs = a$attribs,
+    maxout = a$maxout,
+    maxin = a$maxin,
+    minout = a$minout,
+    minin = a$minin
+  )
 }
 
 #' @templateVar name blocks
@@ -287,55 +351,93 @@ InitErgmConstraint.bd<-function(nw, arglist, ...){
 #' @concept directed
 #' @concept undirected
 InitErgmConstraint.blocks <- function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "b1levels", "b2levels", "levels", "levels2"),
-                      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC,
-                                   ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                      defaultvalues = list(NULL, NULL, NULL, NULL, FALSE),
-                      required = c(TRUE, FALSE, FALSE, FALSE, FALSE))
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "b1levels", "b2levels", "levels", "levels2"),
+    vartypes = c(
+      ERGM_VATTR_SPEC,
+      ERGM_LEVELS_SPEC,
+      ERGM_LEVELS_SPEC,
+      ERGM_LEVELS_SPEC,
+      ERGM_LEVELS_SPEC
+    ),
+    defaultvalues = list(NULL, NULL, NULL, NULL, FALSE),
+    required = c(TRUE, FALSE, FALSE, FALSE, FALSE)
+  )
 
-  if(is.bipartite(nw)) {
+  if (is.bipartite(nw)) {
     row_nodecov <- ergm_get_vattr(a$attr, nw, bip = "b1")
     col_nodecov <- ergm_get_vattr(a$attr, nw, bip = "b2")
 
-    row_levels <- ergm_attr_levels(a$b1levels, row_nodecov, nw, sort(unique(row_nodecov)))
-    col_levels <- ergm_attr_levels(a$b2levels, col_nodecov, nw, sort(unique(col_nodecov)))
+    row_levels <- ergm_attr_levels(
+      a$b1levels,
+      row_nodecov,
+      nw,
+      sort(unique(row_nodecov))
+    )
+    col_levels <- ergm_attr_levels(
+      a$b2levels,
+      col_nodecov,
+      nw,
+      sort(unique(col_nodecov))
+    )
 
     offset <- length(row_levels) + 1L
   } else {
     all_nodecov <- ergm_get_vattr(a$attr, nw)
     row_nodecov <- col_nodecov <- all_nodecov
 
-    all_levels <- ergm_attr_levels(a$levels, all_nodecov, nw, sort(unique(all_nodecov)))
+    all_levels <- ergm_attr_levels(
+      a$levels,
+      all_nodecov,
+      nw,
+      sort(unique(all_nodecov))
+    )
     row_levels <- col_levels <- all_levels
 
     offset <- 0L
   }
 
-  levels2_list <- transpose(expand.grid(row = row_levels,
-                                        col = col_levels, stringsAsFactors = FALSE))
-  indices2_grid <- expand.grid(row = seq_along(row_levels),
-                               col = offset + seq_along(col_levels))
+  levels2_list <- transpose(expand.grid(
+    row = row_levels,
+    col = col_levels,
+    stringsAsFactors = FALSE
+  ))
+  indices2_grid <- expand.grid(
+    row = seq_along(row_levels),
+    col = offset + seq_along(col_levels)
+  )
 
-  if(!is.directed(nw) && !is.bipartite(nw)) {
+  if (!is.directed(nw) && !is.bipartite(nw)) {
     rows_leq_cols <- indices2_grid$row <= indices2_grid$col
     levels2_list <- levels2_list[rows_leq_cols]
-    indices2_grid <- indices2_grid[rows_leq_cols,]
+    indices2_grid <- indices2_grid[rows_leq_cols, ]
   }
 
-  levels2_selected <- ergm_attr_levels(a$levels2,
-                                       list(row = row_nodecov, col = col_nodecov),
-                                       nw,
-                                       levels2_list)
+  levels2_selected <- ergm_attr_levels(
+    a$levels2,
+    list(row = row_nodecov, col = col_nodecov),
+    nw,
+    levels2_list
+  )
 
   rows_to_keep <- match(levels2_selected, levels2_list, nomatch = NA)
   rows_to_keep <- rows_to_keep %[!f]% is.na
 
-  pairs_to_fix <- indices2_grid[rows_to_keep,]
+  pairs_to_fix <- indices2_grid[rows_to_keep, ]
 
-  if(is.bipartite(nw)) {
-    row_nodecov <- match(row_nodecov, row_levels, nomatch = length(row_levels) + 1)
-    col_nodecov <- match(col_nodecov, col_levels, nomatch = length(col_levels) + 1)
+  if (is.bipartite(nw)) {
+    row_nodecov <- match(
+      row_nodecov,
+      row_levels,
+      nomatch = length(row_levels) + 1
+    )
+    col_nodecov <- match(
+      col_nodecov,
+      col_levels,
+      nomatch = length(col_levels) + 1
+    )
 
     nodecov <- c(row_nodecov, col_nodecov + offset)
   } else {
@@ -346,10 +448,10 @@ InitErgmConstraint.blocks <- function(nw, arglist, ...) {
   amat <- matrix(TRUE, nrow = size, ncol = size)
   amat[as.matrix(pairs_to_fix)] <- FALSE
 
-  if(is.bipartite(nw)) {
-    amat[,seq_len(offset)] <- FALSE
-    amat[-seq_len(offset),] <- FALSE
-  } else if(!is.directed(nw)) {
+  if (is.bipartite(nw)) {
+    amat[, seq_len(offset)] <- FALSE
+    amat[-seq_len(offset), ] <- FALSE
+  } else if (!is.directed(nw)) {
     amat <- amat & t(amat)
   }
 
@@ -358,18 +460,27 @@ InitErgmConstraint.blocks <- function(nw, arglist, ...) {
   rm(nw, arglist, "...") # All needed information has now been extracted.
 
   free_dyads <- function() {
-    rle_list <- lapply(seq_len(NCOL(amat)), function(i) rle(c(amat[nodecov,i])))
+    rle_list <- lapply(seq_len(NCOL(amat)), function(i) {
+      rle(c(amat[nodecov, i]))
+    })
     lens <- lapply(seq_len(n), function(i) rle_list[[nodecov[i]]]$lengths)
     vals <- lapply(seq_len(n), function(i) rle_list[[nodecov[i]]]$values)
-    rlebdm(compress(structure(list(lengths = unlist(lens),
-                                   values = unlist(vals)), class = "rle")), n)
+    rlebdm(
+      compress(structure(
+        list(lengths = unlist(lens), values = unlist(vals)),
+        class = "rle"
+      )),
+      n
+    )
   }
 
-  list(constrain = "blocks",
-       dependence = FALSE,
-       free_dyads = free_dyads,
-       nodecov = nodecov,
-       amat = amat)
+  list(
+    constrain = "blocks",
+    dependence = FALSE,
+    free_dyads = free_dyads,
+    nodecov = nodecov,
+    amat = amat
+  )
 }
 
 
@@ -383,8 +494,12 @@ InitErgmConstraint.blocks <- function(nw, arglist, ...) {
 #' @template ergmConstraint-general
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.hamming<-function(nw, arglist, ...){
-  stop("Constraint ", sQuote("hamming"), " is currently broken and will hopefully be fixed in a future release.")
+InitErgmConstraint.hamming <- function(nw, arglist, ...) {
+  stop(
+    "Constraint ",
+    sQuote("hamming"),
+    " is currently broken and will hopefully be fixed in a future release."
+  )
   a <- check.ErgmTerm(nw, arglist)
   list(dependence = TRUE)
 }
@@ -401,16 +516,27 @@ InitErgmConstraint.hamming<-function(nw, arglist, ...){
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.observed <- function(nw, arglist, ...){
+InitErgmConstraint.observed <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-  list(free_dyads = as.rlebdm(as.edgelist(is.na(nw))),
-       dependence = FALSE, implies = c("observed"))
+  list(
+    free_dyads = as.rlebdm(as.edgelist(is.na(nw))),
+    dependence = FALSE,
+    implies = c("observed")
+  )
 }
 
-warn_netsize <- function(.n, ...){
-  mismatch <- map_lgl(list(...), function(x) (is.network(x) && network.size(x) != .n) || (is(x, "rlebdm") && nrow(x) != .n))
-  if(any(mismatch))
-    ergm_Init_warning("Network size of argument(s) ", paste.and(sQuote(...names()[mismatch])), " differs from that of the response network.")
+warn_netsize <- function(.n, ...) {
+  mismatch <- map_lgl(list(...), function(x) {
+    (is.network(x) && network.size(x) != .n) ||
+      (is(x, "rlebdm") && nrow(x) != .n)
+  })
+  if (any(mismatch)) {
+    ergm_Init_warning(
+      "Network size of argument(s) ",
+      paste.and(sQuote(...names()[mismatch])),
+      " differs from that of the response network."
+    )
+  }
 }
 
 #' @templateVar name fixedas
@@ -430,30 +556,60 @@ warn_netsize <- function(.n, ...){
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.fixedas<-function(nw, arglist,...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("fixed.dyads", "present", "absent"),
-                      vartypes = c("network,matrix", "network,matrix", "network,matrix"),
-                      required = c(FALSE, FALSE, FALSE))
-  fixed <- a$fixed.dyads; present <- a$present; absent <- a$absent
+InitErgmConstraint.fixedas <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("fixed.dyads", "present", "absent"),
+    vartypes = c("network,matrix", "network,matrix", "network,matrix"),
+    required = c(FALSE, FALSE, FALSE)
+  )
+  fixed <- a$fixed.dyads
+  present <- a$present
+  absent <- a$absent
 
-  if(is.null(fixed) && is.null(present) && is.null(absent))
-    ergm_Init_stop(sQuote("fixedas()"), " constraint requires at least one argument.")
+  if (is.null(fixed) && is.null(present) && is.null(absent)) {
+    ergm_Init_stop(
+      sQuote("fixedas()"),
+      " constraint requires at least one argument."
+    )
+  }
 
-  warn_netsize(network.size(nw), fixed.dyads = fixed, present = present, absent = absent)
+  warn_netsize(
+    network.size(nw),
+    fixed.dyads = fixed,
+    present = present,
+    absent = absent
+  )
 
-  if(is.network(fixed)) fixed <- as.edgelist(fixed)
-  if(is.network(present)) present <- as.edgelist(present)
-  if(is.network(absent)) absent <- as.edgelist(absent)
+  if (is.network(fixed)) {
+    fixed <- as.edgelist(fixed)
+  }
+  if (is.network(present)) {
+    present <- as.edgelist(present)
+  }
+  if (is.network(absent)) {
+    absent <- as.edgelist(absent)
+  }
 
-  if(!is.null(present) && any(nw[present] == 0)) ergm_Init_stop("Edges constrained to be present are absent in the LHS network.")
-  if(!is.null(absent) && any(nw[absent] != 0)) ergm_Init_stop("Edges constrained to be absent are present in the LHS network.")
+  if (!is.null(present) && any(nw[present] == 0)) {
+    ergm_Init_stop(
+      "Edges constrained to be present are absent in the LHS network."
+    )
+  }
+  if (!is.null(absent) && any(nw[absent] != 0)) {
+    ergm_Init_stop(
+      "Edges constrained to be absent are present in the LHS network."
+    )
+  }
 
-  fixed <- as.edgelist(unique(rbind(fixed, present, absent)),
-                       n = nw%n%"n",
-                       directed = nw%n%"directed",
-                       bipartite = b1.size(nw),
-                       loops = nw%n%"loops")
+  fixed <- as.edgelist(
+    unique(rbind(fixed, present, absent)),
+    n = nw %n% "n",
+    directed = nw %n% "directed",
+    bipartite = b1.size(nw),
+    loops = nw %n% "loops"
+  )
 
   rm(nw, a, present, absent, arglist, "...")
 
@@ -476,26 +632,39 @@ InitErgmConstraint.fixedas<-function(nw, arglist,...){
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.fixallbut<-function(nw, arglist,...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("free.dyads"),
-                      vartypes = c("network,matrix,rlebdm"))
+InitErgmConstraint.fixallbut <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("free.dyads"),
+    vartypes = c("network,matrix,rlebdm")
+  )
   free.dyads <- a$free.dyads
 
   warn_netsize(network.size(nw), free.dyads = free.dyads)
 
   list(
-    free_dyads =
-      if(is(free.dyads, "rlebdm")) free.dyads
-      else function()
-        as.rlebdm(if(is.network(free.dyads)) as.edgelist(free.dyads)
-                  else as.edgelist(free.dyads,
-                                   n=nw%n%"n",
-                                   directed=nw%n%"directed",
-                                   bipartite=b1.size(nw),
-                                   loops=nw%n%"loops")
-                  ),
-    dependence = FALSE)
+    free_dyads = if (is(free.dyads, "rlebdm")) {
+      free.dyads
+    } else {
+      function() {
+        as.rlebdm(
+          if (is.network(free.dyads)) {
+            as.edgelist(free.dyads)
+          } else {
+            as.edgelist(
+              free.dyads,
+              n = nw %n% "n",
+              directed = nw %n% "directed",
+              bipartite = b1.size(nw),
+              loops = nw %n% "loops"
+            )
+          }
+        )
+      }
+    },
+    dependence = FALSE
+  )
 }
 
 #' @templateVar name dyadnoise
@@ -519,17 +688,29 @@ InitErgmConstraint.fixallbut<-function(nw, arglist,...){
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.dyadnoise<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("p01", "p10"),
-                      vartypes = c("numeric,matrix", "numeric,matrix"))
-  p01 <- a$p01; p10 <- a$p10
+InitErgmConstraint.dyadnoise <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("p01", "p10"),
+    vartypes = c("numeric,matrix", "numeric,matrix")
+  )
+  p01 <- a$p01
+  p10 <- a$p10
 
-  if(((length(p01) != 1 || length(p10) != 1) &&
-      any(dim(as.matrix(nw, matrix.type="adjacency")) != c(dim(p01),dim(p10))))) # FIXME: Don't create an adjacency matrix unnecessarily.
-    stop("p01 and p10 must be either scalars or matrices of the same dimension as the adjacency matrices of the LHS network.")
+  if (
+    ((length(p01) != 1 || length(p10) != 1) &&
+      any(
+        dim(as.matrix(nw, matrix.type = "adjacency")) != c(dim(p01), dim(p10))
+      ))
+  ) {
+    # FIXME: Don't create an adjacency matrix unnecessarily.
+    stop(
+      "p01 and p10 must be either scalars or matrices of the same dimension as the adjacency matrices of the LHS network."
+    )
+  }
 
-  list(p01=p01, p10=p10)
+  list(p01 = p01, p10 = p10)
 }
 
 #' @templateVar name egocentric
@@ -546,35 +727,51 @@ InitErgmConstraint.dyadnoise<-function(nw, arglist, ...){
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.egocentric <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "direction"),
-                      vartypes = c(ERGM_VATTR_SPEC, "character"),
-                      defaultvalues = list(NULL, "both"),
-                      required = c(FALSE, FALSE))
-  attr <- a$attr; direction <- a$direction
+InitErgmConstraint.egocentric <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "direction"),
+    vartypes = c(ERGM_VATTR_SPEC, "character"),
+    defaultvalues = list(NULL, "both"),
+    required = c(FALSE, FALSE)
+  )
+  attr <- a$attr
+  direction <- a$direction
 
   direction <- match.arg(direction, c("both", "out", "in"))
-  if(!is.directed(nw) && direction!="both")
-    stop("Directed egocentric constraint cannot be used for an undirected network.")
+  if (!is.directed(nw) && direction != "both") {
+    stop(
+      "Directed egocentric constraint cannot be used for an undirected network."
+    )
+  }
 
   list(
-    free_dyads = function(){
+    free_dyads = function() {
       n <- network.size(nw)
-      a <- ( # Are that node's dyads toggleable?
-        if(is.null(attr)) get.vertex.attribute(nw, "na")
-        else !as.vector(ergm_get_vattr(attr, nw, accept="logical"))
-      )
+      a <- (# Are that node's dyads toggleable?
+      if (is.null(attr)) {
+        get.vertex.attribute(nw, "na")
+      } else {
+        !as.vector(ergm_get_vattr(attr, nw, accept = "logical"))
+      })
 
       # Remember: column-major order.
 
       rlea <- rle(a)
 
-      fd <- rlebdm(switch(direction,
-                          `out` = rep(rlea, n),
-                          `in` = rep(rlea, rep(n, length(rlea$lengths)), scale="run"),
-                          `both` = compress(rep(rlea, n) & rep(rlea, rep(n, length(rlea$lengths)), scale="run"))), # The others are already compressed by rep().
-                   n)
+      fd <- rlebdm(
+        switch(
+          direction,
+          `out` = rep(rlea, n),
+          `in` = rep(rlea, rep(n, length(rlea$lengths)), scale = "run"),
+          `both` = compress(
+            rep(rlea, n) &
+              rep(rlea, rep(n, length(rlea$lengths)), scale = "run")
+          )
+        ), # The others are already compressed by rep().
+        n
+      )
     },
     dependence = FALSE
   )

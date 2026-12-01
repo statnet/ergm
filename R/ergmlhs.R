@@ -37,19 +37,29 @@
 #'
 #' @keywords internal
 #' @export
-`%ergmlhs%` <- function(lhs, setting){
+`%ergmlhs%` <- function(lhs, setting) {
   UseMethod("%ergmlhs%")
 }
 
 #' @rdname ergmlhs
 #' @export
-`%ergmlhs%.network` <- function(lhs, setting){
+`%ergmlhs%.network` <- function(lhs, setting) {
   out <- (lhs %n% "ergm")[[setting]]
-  if(!is.null(out)) return(out)
+  if (!is.null(out)) {
+    return(out)
+  }
 
   out <- lhs %n% setting
-  if(!is.null(out)) warn(paste(sQuote(deparse(substitute(lhs))), "setting", dQuote(setting),
-                               "is stored the old way. Convert the object with",sQuote("convert_ergmlhs"),"."))
+  if (!is.null(out)) {
+    warn(paste(
+      sQuote(deparse(substitute(lhs))),
+      "setting",
+      dQuote(setting),
+      "is stored the old way. Convert the object with",
+      sQuote("convert_ergmlhs"),
+      "."
+    ))
+  }
 
   out
 }
@@ -60,27 +70,32 @@
 #'
 #' @param value value with which to overwrite the setting.
 #' @export
-`%ergmlhs%<-` <- function(lhs, setting, value){
+`%ergmlhs%<-` <- function(lhs, setting, value) {
   UseMethod("%ergmlhs%<-")
 }
 
 #' @rdname ergmlhs
 #' @export
-`%ergmlhs%<-.network` <- function(lhs, setting, value){
-  settings <- NVL(lhs %n% "ergm", structure(list(), class="ergm_lhs"))
+`%ergmlhs%<-.network` <- function(lhs, setting, value) {
+  settings <- NVL(lhs %n% "ergm", structure(list(), class = "ergm_lhs"))
   settings[[setting]] <- value
-  if (length(compact(settings))) lhs %n% "ergm" <- settings
-  else delete.network.attribute(lhs, "ergm")
+  if (length(compact(settings))) {
+    lhs %n% "ergm" <- settings
+  } else {
+    delete.network.attribute(lhs, "ergm")
+  }
   lhs
 }
 
 #' @describeIn ergm-deprecated `convert_ergmlhs` converts old-style settings to new-style settings.
 #' @export
-convert_ergmlhs <- function(lhs){
+convert_ergmlhs <- function(lhs) {
   ## TODO: Remove in ergm 4.13.
-  .Deprecated(msg = "It is unlikely that any more of the old-style objects remain in the wild, so this will be removed soon.")
-  for(attr in c("response","constraints","obs.constraints")){
-    NVL(lhs%ergmlhs%attr) <- lhs %n% attr
+  .Deprecated(
+    msg = "It is unlikely that any more of the old-style objects remain in the wild, so this will be removed soon."
+  )
+  for (attr in c("response", "constraints", "obs.constraints")) {
+    NVL(lhs %ergmlhs% attr) <- lhs %n% attr
     lhs %n% attr <- NULL
   }
   lhs
@@ -88,21 +103,21 @@ convert_ergmlhs <- function(lhs){
 
 #' @describeIn ergmlhs a print method.
 #' @export
-print.ergm_lhs <- function(x, ...){
-  for(name in names(x)){
-    cat("    ", name, ": ", sep="")
-    cat(paste(deparse(x[[name]]), collapse=" "),"\n", sep="")
+print.ergm_lhs <- function(x, ...) {
+  for (name in names(x)) {
+    cat("    ", name, ": ", sep = "")
+    cat(paste(deparse(x[[name]]), collapse = " "), "\n", sep = "")
   }
 }
 
 #' @describeIn ergmlhs helper method for printing summary.
 #' @export
-summary.ergm_lhs <- function(object, ...){
-  structure(object, class="summary.ergm_lhs")
+summary.ergm_lhs <- function(object, ...) {
+  structure(object, class = "summary.ergm_lhs")
 }
 
 #' @describeIn ergmlhs helper method for printing summary.
 #' @export
-print.summary.ergm_lhs <- function(x, ...){
+print.summary.ergm_lhs <- function(x, ...) {
   print.ergm_lhs(x)
 }

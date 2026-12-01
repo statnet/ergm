@@ -27,7 +27,7 @@
 #' }
 #' @import stats
 #' @export
-vcov.ergm <- function(object, sources=c("all","model","estimation"), ...){
+vcov.ergm <- function(object, sources = c("all", "model", "estimation"), ...) {
   ergm_check_version(object, "Extracting information from")
 
   sources <- match.arg(sources)
@@ -36,26 +36,26 @@ vcov.ergm <- function(object, sources=c("all","model","estimation"), ...){
   src.est <- sources %in% c("all", "estimation")
 
   p <- nparam(object)
-  
-  if(src.mod){
-    if(is.null(object$hessian) && is.null(object$covar)){
+
+  if (src.mod) {
+    if (is.null(object$hessian) && is.null(object$covar)) {
       object$covar <- matrix(NA, p, p)
     }
-    v.mod <- NVL(object$covar, sginv(-object$hessian, tol=.Machine$double.eps^(3/4)))
+    v.mod <- NVL(
+      object$covar,
+      sginv(-object$hessian, tol = .Machine$double.eps^(3 / 4))
+    )
     v.mod %[.|.]% ((diag(.) < 0) %|% TRUE | is.infinite(coef(object))) <- NA
     v.mod %[.|.]% object$offset <- 0
     rowcolnames(v.mod) <- param_names(object)
   }
 
-  if(src.est){
-    v.est<- NVL(object$est.cov, matrix(0, p, p))
+  if (src.est) {
+    v.est <- NVL(object$est.cov, matrix(0, p, p))
     v.est %[.|.]% (diag(.) < 0) <- NA
     v.est %[.|.]% object$offset <- 0
     rowcolnames(v.est) <- param_names(object)
   }
 
-  switch(sources,
-         all = v.mod + v.est,
-         model = v.mod,
-         estimation = v.est)  
+  switch(sources, all = v.mod + v.est, model = v.mod, estimation = v.est)
 }

@@ -8,7 +8,13 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS <- list('name'=20, 'short'=8, 'description'=30, 'popular'=8, 'package'=8)
+DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS <- list(
+  'name' = 20,
+  'short' = 8,
+  'description' = 30,
+  'popular' = 8,
+  'package' = 8
+)
 DISPLAY_LATEX_KW_INDEX_PCT_WIDTHS <- c(0.15, 0.10, 0.6, 0.05, 0.10)
 
 #' Dynamic ERGM keyword registry
@@ -30,24 +36,65 @@ DISPLAY_LATEX_KW_INDEX_PCT_WIDTHS <- c(0.15, 0.10, 0.6, 0.05, 0.10)
 #' @keywords models internal
 #' @export
 ergm_keyword <- local({
-  cache <- data.frame(name=c(), short=c(), description=c(), popular=c(), package=c())
+  cache <- data.frame(
+    name = c(),
+    short = c(),
+    description = c(),
+    popular = c(),
+    package = c()
+  )
 
-  function(name=NULL, short=NULL, description=NULL, popular=NULL, package=NULL) {
-    if (all(is.null(name), is.null(short), is.null(description), is.null(popular), is.null(package))) {
+  function(
+    name = NULL,
+    short = NULL,
+    description = NULL,
+    popular = NULL,
+    package = NULL
+  ) {
+    if (
+      all(
+        is.null(name),
+        is.null(short),
+        is.null(description),
+        is.null(popular),
+        is.null(package)
+      )
+    ) {
       return(cache)
-    } else if (any(is.null(name), is.null(short), is.null(description), is.null(popular), is.null(package))) {
+    } else if (
+      any(
+        is.null(name),
+        is.null(short),
+        is.null(description),
+        is.null(popular),
+        is.null(package)
+      )
+    ) {
       stop("All arguments are needed to register ", sQuote("ergm"), " keyword")
     } else if (!is.logical(popular)) {
       stop("Logical value expected for argument 'popular'")
     } else {
-      cache <<- rbind.data.frame(cache, data.frame(name=name, short=short, description=description, popular=popular, package=package, stringsAsFactors=FALSE))
+      cache <<- rbind.data.frame(
+        cache,
+        data.frame(
+          name = name,
+          short = short,
+          description = description,
+          popular = popular,
+          package = package,
+          stringsAsFactors = FALSE
+        )
+      )
     }
   }
 })
 
 .formatKeywordsText <- function(df) {
   line_wrap <- function(lines, max_width) {
-    lines <- unlist(strsplit(sapply(strsplit(lines, '\n'), stringr::str_wrap, max_width), '\n'))
+    lines <- unlist(strsplit(
+      sapply(strsplit(lines, '\n'), stringr::str_wrap, max_width),
+      '\n'
+    ))
 
     out <- c()
     for (line in lines) {
@@ -64,15 +111,39 @@ ergm_keyword <- local({
     c(lines, rep('', max_lines - length(lines)))
   }
 
-  df[, 'popular'] = ifelse(df[, 'popular'], 'o', '')
-  out <- sprintf('|%s|\n', paste(stringr::str_pad(names(DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS), DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS, side='right', pad='-'), collapse='|'))
-  empty_row <- sprintf('|%s|\n', paste(stringr::str_pad(rep('', length(DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS)), DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS), collapse='|'))
+  df[, 'popular'] <- ifelse(df[, 'popular'], 'o', '')
+  out <- sprintf(
+    '|%s|\n',
+    paste(
+      stringr::str_pad(
+        names(DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS),
+        DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS,
+        side = 'right',
+        pad = '-'
+      ),
+      collapse = '|'
+    )
+  )
+  empty_row <- sprintf(
+    '|%s|\n',
+    paste(
+      stringr::str_pad(
+        rep('', length(DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS)),
+        DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS
+      ),
+      collapse = '|'
+    )
+  )
 
   r <- list()
   for (i in seq_len(dim(df)[1])) {
     print(df[i, ])
     for (c in names(DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS)) {
-      r[[c]] <- if (df[i, c] != '') line_wrap(df[i, c], DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS[[c]]) else character(0)
+      r[[c]] <- if (df[i, c] != '') {
+        line_wrap(df[i, c], DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS[[c]])
+      } else {
+        character(0)
+      }
     }
 
     max_lines <- max(sapply(r, length))
@@ -81,23 +152,46 @@ ergm_keyword <- local({
     }
 
     for (j in seq_len(max_lines)) {
-      out <- sprintf('%s|%s|\n', out, paste(stringr::str_pad(sapply(r, "[[", j), DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS, side='right'), collapse='|'))
+      out <- sprintf(
+        '%s|%s|\n',
+        out,
+        paste(
+          stringr::str_pad(
+            sapply(r, "[[", j),
+            DISPLAY_TEXT_KW_INDEX_MAX_WIDTHS,
+            side = 'right'
+          ),
+          collapse = '|'
+        )
+      )
     }
-    out <- paste(out, empty_row, sep='')
+    out <- paste(out, empty_row, sep = '')
   }
 
   sprintf('\\preformatted{%s}', out)
 }
 
 .formatKeywordsLatex <- function(df) {
-  sprintf('\\out{%s}',
-    knitr::kable(df, 'latex', escape=FALSE, longtable=TRUE, align=sprintf('p{%.1f\\textwidth}', DISPLAY_LATEX_KW_INDEX_PCT_WIDTHS), vline="") %>%
+  sprintf(
+    '\\out{%s}',
+    knitr::kable(
+      df,
+      'latex',
+      escape = FALSE,
+      longtable = TRUE,
+      align = sprintf('p{%.1f\\textwidth}', DISPLAY_LATEX_KW_INDEX_PCT_WIDTHS),
+      vline = ""
+    ) %>%
       gsub(' *\n *', ' ', .) %>%
-      gsub('\\\\ ', '\\\\\\\\ ', .))
+      gsub('\\\\ ', '\\\\\\\\ ', .)
+  )
 }
 
 .formatKeywordsHtml <- function(df) {
-  sprintf('\\out{%s}', knitr::kable(df, 'html', escape=FALSE, table.attr='class="termtable"'))
+  sprintf(
+    '\\out{%s}',
+    knitr::kable(df, 'html', escape = FALSE, table.attr = 'class="termtable"')
+  )
 }
 
 #' Keywords defined for Exponential-Family Random Graph Models

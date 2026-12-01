@@ -7,20 +7,24 @@
 #
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
-.dtsq <- function(x, param, df, log = FALSE){
-  fx <- x*(df - param + 1)/(param*df)
-  p <- df(fx, param, df - param + 1, log=log)
-  if(log) p + log((df - param + 1)/(param*df)) else p*((df - param + 1)/(param*df))
+.dtsq <- function(x, param, df, log = FALSE) {
+  fx <- x * (df - param + 1) / (param * df)
+  p <- df(fx, param, df - param + 1, log = log)
+  if (log) {
+    p + log((df - param + 1) / (param * df))
+  } else {
+    p * ((df - param + 1) / (param * df))
+  }
 }
 
-.ptsq <- function (q, param, df, lower.tail = TRUE, log.p = FALSE){
-  fq <- q*(df - param + 1)/(param*df)
-  pf(fq, param, df - param + 1, lower.tail=lower.tail, log.p=log.p)
+.ptsq <- function(q, param, df, lower.tail = TRUE, log.p = FALSE) {
+  fq <- q * (df - param + 1) / (param * df)
+  pf(fq, param, df - param + 1, lower.tail = lower.tail, log.p = log.p)
 }
 
-.qtsq <- function(p, param, df, lower.tail = TRUE, log.p = FALSE){
-  fq <- qf(p, param, df - param + 1, lower.tail=lower.tail, log.p=log.p)
-  fq / ((df - param + 1)/(param*df))
+.qtsq <- function(p, param, df, lower.tail = TRUE, log.p = FALSE) {
+  fq <- qf(p, param, df - param + 1, lower.tail = lower.tail, log.p = log.p)
+  fq / ((df - param + 1) / (param * df))
 }
 
 
@@ -43,11 +47,14 @@
 hotelling_t2_df <- function(n, v) {
   NANVL <- function(z, ifNAN) ifelse(is.nan(z), ifNAN, z)
 
-  if (length(n) == 1) { # one-sample
+  if (length(n) == 1) {
+    # one-sample
     NANVL(n[[1]], 1) - 1
-  } else if (is.null(v)) { # 2-sample pooled
+  } else if (is.null(v)) {
+    # 2-sample pooled
     NANVL(n[[1L]], 1) + NANVL(n[[2L]], 1) - 2
-  } else { # 2-sample unpooled
+  } else {
+    # 2-sample unpooled
     tr <- function(x) sum(diag(as.matrix(x)))
 
     d1 <- qrssolve(v[[1L]] + v[[2L]], v[[1]], snnd = TRUE)
@@ -55,10 +62,9 @@ hotelling_t2_df <- function(n, v) {
 
     p <- attr(d1, "rank")
 
-    (p + p^2) / (
-      NANVL((tr(d1 %*% d1) + tr(d1)^2) / n[[1L]], 0) +
-      NANVL((tr(d2 %*% d2) + tr(d2)^2) / n[[2L]], 0)
-    )
+    (p + p^2) /
+      (NANVL((tr(d1 %*% d1) + tr(d1)^2) / n[[1L]], 0) +
+        NANVL((tr(d2 %*% d2) + tr(d2)^2) / n[[2L]], 0))
   }
 }
 
@@ -99,7 +105,7 @@ hotelling_t2_df <- function(n, v) {
 #' \item{covariance}{Estimated variance-covariance matrix of the estimate of the difference.}
 #' \item{covariance.x}{Estimated variance-covariance matrix of the estimate of the mean of `x`.}
 #' \item{covariance.y}{Estimated variance-covariance matrix of the estimate of the mean of `y`.}
-#' 
+#'
 #' It has a print method [print.htest()].
 #'
 #' @seealso [t.test()], [spectrum0.mvar()]
@@ -108,16 +114,29 @@ hotelling_t2_df <- function(n, v) {
 #' @references \insertAllCited{}
 #'
 #' @export approx.hotelling.diff.test
-approx.hotelling.diff.test<-function(x,y=NULL, mu0=0, assume.indep=FALSE, var.equal=FALSE, ...){
-  if(!is.mcmc.list(x))
+approx.hotelling.diff.test <- function(
+  x,
+  y = NULL,
+  mu0 = 0,
+  assume.indep = FALSE,
+  var.equal = FALSE,
+  ...
+) {
+  if (!is.mcmc.list(x)) {
     x <- mcmc.list(mcmc(as.matrix(x)))
-  if(!is.null(y) && !is.mcmc.list(y))
+  }
+  if (!is.null(y) && !is.mcmc.list(y)) {
     y <- mcmc.list(mcmc(as.matrix(y)))
+  }
 
-  if(is.null(mu0)) mu0 <- rep(0,nvar(x))
+  if (is.null(mu0)) {
+    mu0 <- rep(0, nvar(x))
+  }
   mu0 <- rep(mu0, length.out = nvar(x))
 
-  if(is.null(y)) var.equal <- FALSE
+  if (is.null(y)) {
+    var.equal <- FALSE
+  }
 
   data <- compact(list(x = x, y = y))
 
@@ -127,32 +146,32 @@ approx.hotelling.diff.test<-function(x,y=NULL, mu0=0, assume.indep=FALSE, var.eq
   NO_AR_ERR <- "Unable to compute autocorrelation-adjusted standard errors."
 
   v <- if (var.equal) {
-         if (assume.indep) {
-           map(data, var.mcmc.list) |>
-             map2(n - 1L, `*`) |>
-             reduce(`+`) |>
-             (`/`)(sum(n) - 2) |>
-             list() |>
-             rep.int(2L) |>
-             setNames(c("x", "y"))
-         } else {
-           # If we are pooling variances *and* estimating
-           # autocorrelation.
-           map2(data, m, sweep.mcmc.list) |> # Center each around mean.
-             unlist(recursive = FALSE) |> # Combine.
-             spectrum0.mvar(...) |> # Estimate.
-             ERRVL2(stop(NO_AR_ERR)) |> # Handle error.
-             list() |> # Enclose in list.
-             rep.int(2L) |> # Make 2 copies.
-             setNames(c("x", "y"))
-         }
-       } else {
-         if (assume.indep) {
-           map(data, var.mcmc.list)
-         } else {
-           map(data, spectrum0.mvar, ...) |> ERRVL2(stop(NO_AR_ERR))
-         }
-       }
+    if (assume.indep) {
+      map(data, var.mcmc.list) |>
+        map2(n - 1L, `*`) |>
+        reduce(`+`) |>
+        (`/`)(sum(n) - 2) |>
+        list() |>
+        rep.int(2L) |>
+        setNames(c("x", "y"))
+    } else {
+      # If we are pooling variances *and* estimating
+      # autocorrelation.
+      map2(data, m, sweep.mcmc.list) |> # Center each around mean.
+        unlist(recursive = FALSE) |> # Combine.
+        spectrum0.mvar(...) |> # Estimate.
+        ERRVL2(stop(NO_AR_ERR)) |> # Handle error.
+        list() |> # Enclose in list.
+        rep.int(2L) |> # Make 2 copies.
+        setNames(c("x", "y"))
+    }
+  } else {
+    if (assume.indep) {
+      map(data, var.mcmc.list)
+    } else {
+      map(data, spectrum0.mvar, ...) |> ERRVL2(stop(NO_AR_ERR))
+    }
+  }
 
   infl <- map(v, attr, "infl") |> map_dbl(`%||%`, 1)
   v <- map(v, as.matrix) # Ensure v is always a matrix.
@@ -172,43 +191,78 @@ approx.hotelling.diff.test<-function(x,y=NULL, mu0=0, assume.indep=FALSE, var.eq
   d[nv] <- 0
 
   names(mu0) <- varnames(x)
-  
-  method <- paste0("Hotelling's ", NVL2(y, "Two", "One"), "-Sample",
-                   if (var.equal) " Pooled"," T^2-Test",
-                   if (!assume.indep) " with correction for autocorrelation")
+
+  method <- paste0(
+    "Hotelling's ",
+    NVL2(y, "Two", "One"),
+    "-Sample",
+    if (var.equal) " Pooled",
+    " T^2-Test",
+    if (!assume.indep) " with correction for autocorrelation"
+  )
 
   T2 <- try(xTAx_seigen((d - mu0), vcov.d), silent = TRUE)
 
   # If a statistic doesn't vary and doesn't match, return a 0 p-value:
   if (is(T2, "try-error")) {
     if (grepl("x is not in the span of A", T2, fixed = TRUE)) {
-      warning("Observed differences are not in the span of the variation of the variables; not possible under the null, so p-value = 0.")
+      warning(
+        "Observed differences are not in the span of the variation of the variables; not possible under the null, so p-value = 0."
+      )
       T2 <- structure(+Inf, rank = attr(xTAx_seigen((d - d), vcov.d), "rank"))
-    } else stop(attr(T2, "condition"))
+    } else {
+      stop(attr(T2, "condition"))
+    }
   }
 
   p <- attr(T2, "rank")
-  if (p == 0) stop("data are essentially constant")
-  else if (p < nvar(x)) message("Data are not full-rank (", nvar(x),
-                                " variables total, ", p,
-                                " linearly independent).")
- 
+  if (p == 0) {
+    stop("data are essentially constant")
+  } else if (p < nvar(x)) {
+    message(
+      "Data are not full-rank (",
+      nvar(x),
+      " variables total, ",
+      p,
+      " linearly independent)."
+    )
+  }
+
   names(T2) <- "T^2"
   pars <- c(param = p, df = hotelling_t2_df(neff, if (!var.equal) vcov.m))
 
-  if (pars[1] >= pars[2]) warning("Effective degrees of freedom (", pars[2],
-                                  ") must exceed the number of varying parameters (",
-                                  pars[1], "). P-value will not be computed.")
+  if (pars[1] >= pars[2]) {
+    warning(
+      "Effective degrees of freedom (",
+      pars[2],
+      ") must exceed the number of varying parameters (",
+      pars[1],
+      "). P-value will not be computed."
+    )
+  }
   structure(
-    list(statistic = T2, parameter = pars, method = method, null.value = mu0,
-         p.value = if (pars[1] < pars[2]) .ptsq(T2, pars[1], pars[2], lower.tail = FALSE) else NA,
-         alternative = "two.sided", estimate = d, covariance = vcov.d,
-         covariance.x = vcov.m$x, covariance.y = vcov.m$y),
-    class = "htest")
+    list(
+      statistic = T2,
+      parameter = pars,
+      method = method,
+      null.value = mu0,
+      p.value = if (pars[1] < pars[2]) {
+        .ptsq(T2, pars[1], pars[2], lower.tail = FALSE)
+      } else {
+        NA
+      },
+      alternative = "two.sided",
+      estimate = d,
+      covariance = vcov.d,
+      covariance.x = vcov.m$x,
+      covariance.y = vcov.m$y
+    ),
+    class = "htest"
+  )
 }
 
 #' Multivariate version of `coda`'s [coda::geweke.diag()].
-#' 
+#'
 #' Rather than comparing each mean independently, compares them
 #' jointly. Note that it returns an `htest` object, not a `geweke.diag`
 #' object.
@@ -232,32 +286,45 @@ approx.hotelling.diff.test<-function(x,y=NULL, mu0=0, assume.indep=FALSE, var.eq
 #'
 #' @seealso [coda::geweke.diag()], [approx.hotelling.diff.test()]
 #' @export
-geweke.diag.mv <- function(x, frac1 = 0.1, frac2 = 0.5, split.mcmc.list = FALSE, ...){
+geweke.diag.mv <- function(
+  x,
+  frac1 = 0.1,
+  frac2 = 0.5,
+  split.mcmc.list = FALSE,
+  ...
+) {
   # The following function's bookkeeping parts (e.g., handling of
   # mcmc.list and calculation of windows starts and ends) are loosely
   # based on parts of geweke.diag() from the coda R package.
-  
-  if(is.mcmc.list(x)){
-    if(split.mcmc.list){
+
+  if (is.mcmc.list(x)) {
+    if (split.mcmc.list) {
       return(lapply(x, geweke.diag.mv, frac1, frac2, ...))
     }
-  }else{
+  } else {
     x <- as.mcmc(x)
   }
-  
+
   x.len <- end(x) - start(x)
-  x1 <- window(x, start=start(x), end=start(x) + frac1*x.len)
-  x2 <- window(x, start=end(x) - frac2*x.len, end=end(x))
+  x1 <- window(x, start = start(x), end = start(x) + frac1 * x.len)
+  x2 <- window(x, start = end(x) - frac2 * x.len, end = end(x))
 
   test <-
-    ERRVL2(approx.hotelling.diff.test(x1,x2,var.equal=TRUE,...),
-    {
-      warning("Multivariate Geweke diagnostic failed, probably due to insufficient sample size.", call.=FALSE, immediate.=TRUE)
-      test <- structure(list(p.value=NA), class="htest")
+    ERRVL2(approx.hotelling.diff.test(x1, x2, var.equal = TRUE, ...), {
+      warning(
+        "Multivariate Geweke diagnostic failed, probably due to insufficient sample size.",
+        call. = FALSE,
+        immediate. = TRUE
+      )
+      test <- structure(list(p.value = NA), class = "htest")
     })
-  if(is.na(test$p.value)) test$p.value <- 0 # Interpret too-small a sample size as insufficient burn-in.
+  if (is.na(test$p.value)) {
+    test$p.value <- 0
+  } # Interpret too-small a sample size as insufficient burn-in.
 
-  test$method <- paste("Multivariate extension to Geweke's burn-in convergence diagnostic")
+  test$method <- paste(
+    "Multivariate extension to Geweke's burn-in convergence diagnostic"
+  )
   test
 }
 
@@ -286,7 +353,7 @@ geweke.diag.mv <- function(x, frac1 = 0.1, frac2 = 0.5, split.mcmc.list = FALSE,
 #'   factor by which the effective sample size is reduced due to
 #'   autocorrelation, according to the \insertCite{VaFl15m;textual}{ergm}
 #'   estimate for ESS.
-#' 
+#'
 #' @note AR fitting can fail under multicollinearity. This is remedied
 #'   as follows:
 #'
@@ -297,13 +364,20 @@ geweke.diag.mv <- function(x, frac1 = 0.1, frac2 = 0.5, split.mcmc.list = FALSE,
 #' 5. Fit a multivariate AR model (via OLS), and calculate the variance.
 #' 6. Reverse the mapping in steps 1-4 to obtain the variance of the original data.
 #' @export spectrum0.mvar
-spectrum0.mvar <- function(x, order.max=NULL, aic=is.null(order.max), tol=.Machine$double.eps^0.5, ...){
+spectrum0.mvar <- function(
+  x,
+  order.max = NULL,
+  aic = is.null(order.max),
+  tol = .Machine$double.eps^0.5,
+  ...
+) {
   x <- unclass(x) |> enlist() |> map(unclass) |> map(as.matrix)
   m <- (map(x, colSums) |> reduce(`+`)) / sum(map_int(x, nrow))
   x <- map(x, sweep_cols.matrix, m, disable_checks = TRUE)
 
   # Get the variance and construct the reversible whitening transformation.
-  tf <- var.list(x, unclass = FALSE, centered = TRUE) |> reversible_whitening(tol = tol)
+  tf <- var.list(x, unclass = FALSE, centered = TRUE) |>
+    reversible_whitening(tol = tol)
 
   # Whiten and calculate time-series variance of the mean.
   arfit <- map(x, `%*%`, tf$w) |>
@@ -336,7 +410,9 @@ spectrum0.mvar <- function(x, order.max=NULL, aic=is.null(order.max), tol=.Machi
 #'
 #' @noRd
 var.list <- function(x, unclass = TRUE, centered = FALSE) {
-  if (unclass) x <- unclass(x) |> enlist() |> map(unclass) |> map(as.matrix)
+  if (unclass) {
+    x <- unclass(x) |> enlist() |> map(unclass) |> map(as.matrix)
+  }
   n <- map_int(x, nrow) |> sum()
   if (!centered) {
     m <- (map(x, colSums) |> reduce(`+`)) / n
@@ -360,22 +436,30 @@ var.list <- function(x, unclass = TRUE, centered = FALSE) {
 #'   ~= v`.
 #'
 #' @noRd
-reversible_whitening <- function(v, tol_scl = tol, tol_ind = tol, tol = sqrt(.Machine$double.eps)) {
+reversible_whitening <- function(
+  v,
+  tol_scl = tol,
+  tol_ind = tol,
+  tol = sqrt(.Machine$double.eps)
+) {
   # Save the scale of each variable, then drop nonvarying and
   # standardise.
   scl <- sqrt(diag(v))
   var <- scl / max(scl) > tol_scl
   w <- diag(1 / scl, length(scl))[, var, drop = FALSE]
-  if (ncol(w) == 0) stop("All variables are constant.")
+  if (ncol(w) == 0) {
+    stop("All variables are constant.")
+  }
 
   v <- xTAx(w, v)
   scl <- scl[var]
-  
+
   # Map the variables onto their principal components, dropping
   # redundant (linearly-dependent) dimensions.
   e <- eigen(v, symmetric = TRUE)
   ind <- (e$values / max(e$values)) > tol_ind^2 # Eigenvalues are on the quadratic scale.
-  w <- w %*% e$vectors[, ind, drop = FALSE] %*%
+  w <- w %*%
+    e$vectors[, ind, drop = FALSE] %*%
     diag(1 / sqrt(e$values[ind]), sum(ind))
 
   # This matrix applies the reverse of the above transformation to the
@@ -383,7 +467,8 @@ reversible_whitening <- function(v, tol_scl = tol, tol_ind = tol, tol = sqrt(.Ma
   unscl <- matrix(0, sum(var), length(var))
   unscl[, var] <- diag(scl, length(scl))
   u <- diag(sqrt(e$values[ind]), sum(ind)) %*%
-    t(e$vectors[, ind, drop = FALSE]) %*% unscl
+    t(e$vectors[, ind, drop = FALSE]) %*%
+    unscl
 
   list(w = w, u = u)
 }
@@ -403,9 +488,13 @@ reversible_whitening <- function(v, tol_scl = tol, tol_ind = tol, tol = sqrt(.Ma
 #' @return For most uses, the return format is consistent with ar().
 #'
 #' @noRd
-fit_var_ols_multi <- function(Xl, lags = NULL, aic = FALSE, intercept = TRUE,
-                              cl = NULL) {
-
+fit_var_ols_multi <- function(
+  Xl,
+  lags = NULL,
+  aic = FALSE,
+  intercept = TRUE,
+  cl = NULL
+) {
   p <- ncol(Xl[[1]])
   T_c <- sapply(Xl, nrow)
   Tmax <- max(T_c)
@@ -426,15 +515,18 @@ fit_var_ols_multi <- function(Xl, lags = NULL, aic = FALSE, intercept = TRUE,
   ## 1. C: conditional-on-max-lag statistics
   ## ------------------------------------------------------------
 
-  ar_ols_stats <- function(X, lag_eff) .Call("ar_ols_stats", X, as.integer(lag_eff))
+  ar_ols_stats <- function(X, lag_eff) {
+    .Call("ar_ols_stats", X, as.integer(lag_eff))
+  }
   environment(ar_ols_stats) <- baseenv() # Don't drag Xl along.
 
   stats <- (if (is.null(cl)) {
-              map(Xl, ar_ols_stats, lag_eff)
-            } else {
-              Xl <- Xl[order(T_c, decreasing = TRUE)] # Bigger jobs first.
-              clusterMap(cl, ar_ols_stats, Xl, MoreArgs = list(lag_eff))
-            }) |> reduce(map2, `+`)
+    map(Xl, ar_ols_stats, lag_eff)
+  } else {
+    Xl <- Xl[order(T_c, decreasing = TRUE)] # Bigger jobs first.
+    clusterMap(cl, ar_ols_stats, Xl, MoreArgs = list(lag_eff))
+  }) |>
+    reduce(map2, `+`)
 
   XtX <- stats$XtX
   XtY <- stats$XtY
@@ -479,11 +571,14 @@ fit_var_ols_multi <- function(Xl, lags = NULL, aic = FALSE, intercept = TRUE,
     ## ---- lag-dependent response moments ----
 
     if (l < lag_eff) {
-      rows <- do.call(rbind, lapply(Xl, function(X) {
-        if (nrow(X) > lag_eff) X[(l + 1):lag_eff, , drop = FALSE]
-      }))
+      rows <- do.call(
+        rbind,
+        lapply(Xl, function(X) {
+          if (nrow(X) > lag_eff) X[(l + 1):lag_eff, , drop = FALSE]
+        })
+      )
 
-      YtY <- YtY_L  + crossprod(rows)
+      YtY <- YtY_L + crossprod(rows)
       oneY <- oneY_L + colSums(rows)
       one1 <- one1_L + nrow(rows)
     } else {
@@ -494,30 +589,32 @@ fit_var_ols_multi <- function(Xl, lags = NULL, aic = FALSE, intercept = TRUE,
 
     idx <- 1:(p * l)
 
-    fit <- tryCatch({
+    fit <- tryCatch(
+      {
+        XtX_l <- XtX[idx, idx, drop = FALSE]
+        XtY_l <- XtY[idx, , drop = FALSE]
 
-      XtX_l <- XtX[idx, idx, drop = FALSE]
-      XtY_l <- XtY[idx, , drop = FALSE]
+        if (intercept) {
+          XtX_l <- rbind(
+            cbind(XtX_l, t(oneY[, idx, drop = FALSE])),
+            c(oneY[, idx, drop = FALSE], one1)
+          )
+          XtY_l <- rbind(XtY_l, oneY)
+        }
 
-      if (intercept) {
-        XtX_l <- rbind(
-          cbind(XtX_l, t(oneY[, idx, drop = FALSE])),
-          c(oneY[, idx, drop = FALSE], one1)
-        )
-        XtY_l <- rbind(XtY_l, oneY)
-      }
+        B <- qr.solve(XtX_l, XtY_l)
 
-      B <- qr.solve(XtX_l, XtY_l)
+        RSS <- YtY - t(B) %*% XtY_l
+        Sigma <- RSS / df
 
-      RSS <- YtY - t(B) %*% XtY_l
-      Sigma <- RSS / df
+        aic_val <- n *
+          determinant(Sigma)$modulus +
+          2 * (p^2 * l + if (intercept) p else 0)
 
-      aic_val <- n * determinant(Sigma)$modulus +
-        2 * (p^2 * l + if (intercept) p else 0)
-
-      A_arr <- array(0, c(p, p, l))
-      for (i in seq_len(l))
-        A_arr[, , i] <- t(B[((i - 1) * p + 1):(i * p), ])
+        A_arr <- array(0, c(p, p, l))
+        for (i in seq_len(l)) {
+          A_arr[,, i] <- t(B[((i - 1) * p + 1):(i * p), ])
+        }
 
         list(
           ar = A_arr,
@@ -525,17 +622,20 @@ fit_var_ols_multi <- function(Xl, lags = NULL, aic = FALSE, intercept = TRUE,
           var.pred = Sigma,
           aic = aic_val
         )
-
-    }, error = function(e) list(aic = NaN))
+      },
+      error = function(e) list(aic = NaN)
+    )
 
     fits[[k]] <- fit
   }
 
-  if (aic)
+  if (aic) {
     return(fits[[which.min(sapply(fits, `[[`, "aic"))]])
+  }
 
-  if (length(lags_to_fit) == 1)
+  if (length(lags_to_fit) == 1) {
     return(fits[[1]])
+  }
 
   fits
 }

@@ -8,18 +8,18 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 #' Two versions of an E. Coli network dataset
-#' 
+#'
 #' This network data set comprises two versions of a biological network in
 #' which the nodes are operons in \emph{Escherichia Coli} and a directed edge
 #' from one node to another indicates that the first encodes the transcription
 #' factor that regulates the second.
-#' 
+#'
 #' The network object \code{ecoli1} is directed, with 423 nodes and 519 arcs.
 #' The object \code{ecoli2} is an undirected version of the same network, in
 #' which all arcs are treated as edges and the five isolated nodes (which
 #' exhibit only self-regulation in \code{ecoli1}) are removed, leaving 418
 #' nodes.
-#' 
+#'
 #' @usage
 #' data(ecoli)
 #' @docType data
@@ -29,9 +29,9 @@
 #' data set, the original authors \insertCite{SaSu01r,ShSh02n}{ergm}
 #' should be cited, along with this \code{R} package.
 #' @references \insertAllCited{}
-#' 
+#'
 #' %Saul and Filkov (2007)
-#' 
+#'
 #' %Hummel et al (2010)
 #' @source The data set is based on the RegulonDB network of \insertCite{SaSu01r;textual}{ergm}
 #' and was modified by \insertCite{ShSh02n;textual}{ergm}.
@@ -39,11 +39,11 @@
 NULL
 
 #' Faux desert High School as a network object
-#' 
+#'
 #' This data set represents a simulation of a directed in-school friendship
 #' network.  The network is named faux.desert.high.
-#' 
-#' 
+#'
+#'
 #' @usage
 #' data(faux.desert.high)
 #' @docType data
@@ -52,7 +52,7 @@ NULL
 #' with 107 vertices (students, in this case) and 439 directed edges
 #' (friendship nominations). To obtain additional summary information about it,
 #' type \code{summary(faux.desert.high)}.
-#' 
+#'
 #' The vertex attributes are \code{Grade}, \code{Sex}, and \code{Race}. The
 #' \code{Grade} attribute has values 7 through 12, indicating each student's
 #' grade in school.  The \code{Race} attribute is based on the answers to two
@@ -62,11 +62,11 @@ NULL
 #' @section Licenses and Citation: If the source of the data set does not
 #' specified otherwise, this data set is protected by the Creative Commons
 #' License \url{https://creativecommons.org/licenses/by-nc-nd/2.5/}.
-#' 
+#'
 #' When publishing results obtained using this data set, the original authors
 #' \insertCite{ReGa97p}{ergm} should be cited. In addition this package should be
 #' cited as:
-#' 
+#'
 #' Mark S. Handcock, David R. Hunter, Carter T. Butts, Steven M. Goodreau, and
 #' Martina Morris. 2003 \emph{statnet: Software tools for the Statistical
 #' Modeling of Network Data} \cr \url{https://statnet.org}.
@@ -78,22 +78,22 @@ NULL
 #' @source The data set is simulation based upon an ergm model fit to data from
 #' one school community from the AddHealth Study, Wave I \insertCite{ReGa97p}{ergm}.
 #' It was constructed as follows:
-#' 
+#'
 #' The school in question (a single school with 7th through 12th grades) was
 #' selected from the Add Health "structure files."  Documentation on these
 #' files can be found here:
 #' \url{https://addhealth.cpc.unc.edu/documentation/codebooks/}.
-#' 
+#'
 #' The stucture file contains directed out-ties representing each instance of a
 #' student who named another student as a friend.  Students could nominate up
 #' to 5 male and 5 female friends. Note that registered students who did not
 #' take the AddHealth survey or who were not listed by name on the schools'
 #' student roster are not included in the stucture files.  In addition, we
 #' removed any students with missing values for race, grade or sex.
-#' 
+#'
 #' The following [ergm()] specification was fit to the original data
 #' (with code updated for modern syntax):
-#' 
+#'
 #' \preformatted{ desert.fit <- ergm(original.net ~ edges + mutual +
 #' absdiff("grade") + nodefactor("race", base=5) + nodefactor("grade", base=3)
 #' + nodefactor("sex") + nodematch("race", diff = TRUE) + nodematch("grade",
@@ -101,10 +101,10 @@ NULL
 #' + gwesp(0.1,fixed=T), constraints = ~bd(maxout=10), control =
 #' control.ergm(MCMLE.steplength = .25, MCMC.burnin = 100000, MCMC.interval =
 #' 10000, MCMC.samplesize = 2500, MCMLE.maxit = 100), verbose=T) }
-#' 
+#'
 #' Then the faux.desert.high dataset was created by simulating a single network
 #' from the above model fit:
-#' 
+#'
 #' \preformatted{ faux.desert.high <- simulate(desert.fit, nsim=1,
 #'                  control=snctrl(MCMC.burnin=1e+8),
 #'                  constraints = ~edges) }
@@ -112,11 +112,11 @@ NULL
 NULL
 
 #' Faux dixon High School as a network object
-#' 
+#'
 #' This data set represents a simulation of a directed in-school friendship
 #' network.  The network is named faux.dixon.high.
-#' 
-#' 
+#'
+#'
 #' @usage
 #' data(faux.dixon.high)
 #' @docType data
@@ -125,7 +125,7 @@ NULL
 #' with 248 vertices (students, in this case) and 1197 directed edges
 #' (friendship nominations). To obtain additional summary information about it,
 #' type \code{summary(faux.dixon.high)}.
-#' 
+#'
 #' The vertex attributes are \code{Grade}, \code{Sex}, and \code{Race}. The
 #' \code{Grade} attribute has values 7 through 12, indicating each student's
 #' grade in school.  The \code{Race} attribute is based on the answers to two
@@ -135,11 +135,11 @@ NULL
 #' @section Licenses and Citation: If the source of the data set does not
 #' specified otherwise, this data set is protected by the Creative Commons
 #' License \url{https://creativecommons.org/licenses/by-nc-nd/2.5/}.
-#' 
+#'
 #' When publishing results obtained using this data set, the original authors
 #' \insertCite{ReGa97p}{ergm} should be cited. In addition this package should be
 #' cited as:
-#' 
+#'
 #' Mark S. Handcock, David R. Hunter, Carter T. Butts, Steven M. Goodreau, and
 #' Martina Morris. 2003 \emph{statnet: Software tools for the Statistical
 #' Modeling of Network Data} \cr \url{https://statnet.org}.
@@ -151,22 +151,22 @@ NULL
 #' @source The data set is simulation based upon an ergm model fit to data from
 #' one school community from the AddHealth Study, Wave I \insertCite{ReGa97p}{ergm}.
 #' It was constructed as follows:
-#' 
+#'
 #' The school in question (a single school with 7th through 12th grades) was
 #' selected from the Add Health "structure files."  Documentation on these
 #' files can be found here:
 #' \url{https://addhealth.cpc.unc.edu/documentation/codebooks/}.
-#' 
+#'
 #' The stucture file contains directed out-ties representing each instance of a
 #' student who named another student as a friend.  Students could nominate up
 #' to 5 male and 5 female friends. Note that registered students who did not
 #' take the AddHealth survey or who were not listed by name on the schools'
 #' student roster are not included in the stucture files.  In addition, we
 #' removed any students with missing values for race, grade or sex.
-#' 
+#'
 #' The following [ergm()] specification was fit to the original data
 #' (with code updated for modern syntax):
-#' 
+#'
 #' \preformatted{ dixon.fit <- ergm(original.net ~ edges + mutual +
 #' absdiff("grade") + nodefactor("race", base=5) + nodefactor("grade", base=3)
 #' + nodefactor("sex") + nodematch("race", diff = TRUE) + nodematch("grade",
@@ -174,22 +174,22 @@ NULL
 #' + gwesp(0.1,fixed=T), constraints = ~bd(maxout=10), control =
 #' control.ergm(MCMLE.steplength = .25, MCMC.burnin = 100000, MCMC.interval =
 #' 10000, MCMC.samplesize = 2500, MCMLE.maxit = 100), verbose=T) }
-#' 
+#'
 #' Then the faux.dixon.high dataset was created by simulating a single network
 #' from the above model fit:
-#' 
+#'
 #' \preformatted{ faux.dixon.high <- simulate(dixon.fit, nsim=1, burnin=1e+8,
 #' constraint = "edges") }
 #' @keywords datasets
 NULL
 
 #' Goodreau's Faux Magnolia High School as a network object
-#' 
+#'
 #' This data set represents a simulation of an in-school friendship network.
 #' The network is named faux.magnolia.high because the school commnunities on
 #' which it is based are large and located in the southern US.
-#' 
-#' 
+#'
+#'
 #' @usage
 #' data(faux.magnolia.high)
 #' @docType data
@@ -198,7 +198,7 @@ NULL
 #' with 1461 vertices (students, in this case) and 974 undirected edges (mutual
 #' friendships). To obtain additional summary information about it, type
 #' \code{summary(faux.magnolia.high)}.
-#' 
+#'
 #' The vertex attributes are \code{Grade}, \code{Sex}, and \code{Race}. The
 #' \code{Grade} attribute has values 7 through 12, indicating each student's
 #' grade in school.  The \code{Race} attribute is based on the answers to two
@@ -208,11 +208,11 @@ NULL
 #' @section Licenses and Citation: If the source of the data set does not
 #' specified otherwise, this data set is protected by the Creative Commons
 #' License \url{https://creativecommons.org/licenses/by-nc-nd/2.5/}.
-#' 
+#'
 #' When publishing results obtained using this data set, the original authors
 #' \insertCite{ReGa97p}{ergm} should be cited. In addition this package should be
 #' cited as:
-#' 
+#'
 #' Mark S. Handcock, David R. Hunter, Carter T. Butts, Steven M. Goodreau, and
 #' Martina Morris. 2003 \emph{statnet: Software tools for the Statistical
 #' Modeling of Network Data} \cr \url{https://statnet.org}.
@@ -223,7 +223,7 @@ NULL
 #' @source The data set is based upon a model fit to data from two school
 #' communities from the AddHealth Study, Wave I \insertCite{ReGa97p}{ergm}. It was
 #' constructed as follows:
-#' 
+#'
 #' The two schools in question (a junior and senior high school in the same
 #' community) were combined into a single network dataset.  Students who did
 #' not take the AddHealth survey or who were not listed on the schools' student
@@ -231,31 +231,31 @@ NULL
 #' two individuals who both named each other as a friend.  All missing race,
 #' grade, and sex values were replaced by a random draw with weights determined
 #' by the size of the attribute classes in the school.
-#' 
+#'
 #' The following [ergm()] specification was fit to the original data:
-#' 
+#'
 #' \preformatted{ magnolia.fit <- ergm (magnolia ~ edges +
 #' nodematch("Grade",diff=T) + nodematch("Race",diff=T) +
 #' nodematch("Sex",diff=F) + absdiff("Grade") + gwesp(0.25,fixed=T),
 #' control=control.ergm(MCMC.burnin=10000, MCMC.interval=1000, MCMLE.maxit=25,
 #'                      MCMC.samplesize=2500, MCMLE.steplength=0.25)) }
-#' 
+#'
 #' Then the faux.magnolia.high dataset was created by simulating a single
 #' network from the above model fit:
-#' 
+#'
 #' \preformatted{ faux.magnolia.high <- simulate (magnolia.fit, nsim=1,
 #'                  control = snctrl(MCMC.burnin=100000000), constraints = ~edges) }
 #' @keywords datasets
 NULL
 
 #' Goodreau's Faux Mesa High School as a network object
-#' 
+#'
 #' This data set (formerly called \dQuote{fauxhigh}) represents a simulation of
 #' an in-school friendship network.  The network is named \code{faux.mesa.high}
 #' because the school commnunity on which it is based is in the rural western
 #' US, with a student body that is largely Hispanic and Native American.
-#' 
-#' 
+#'
+#'
 #' @usage
 #' data(faux.mesa.high)
 #' @docType data
@@ -265,7 +265,7 @@ NULL
 #' with 205 vertices (students, in this case) and 203 undirected edges (mutual
 #' friendships).  To obtain additional summary information about it, type
 #' \code{summary(faux.mesa.high)}.
-#' 
+#'
 #' The vertex attributes are \code{Grade}, \code{Sex}, and \code{Race}. The
 #' \code{Grade} attribute has values 7 through 12, indicating each student's
 #' grade in school.  The \code{Race} attribute is based on the answers to two
@@ -275,11 +275,11 @@ NULL
 #' @section Licenses and Citation: If the source of the data set does not
 #' specified otherwise, this data set is protected by the Creative Commons
 #' License \url{https://creativecommons.org/licenses/by-nc-nd/2.5/}.
-#' 
+#'
 #' When publishing results obtained using this data set, the original authors
 #' \insertCite{ReGa97p}{ergm} should be cited. In addition this package should be
 #' cited as:
-#' 
+#'
 #' Mark S. Handcock, David R. Hunter, Carter T. Butts, Steven M. Goodreau, and
 #' Martina Morris. 2003 \emph{statnet: Software tools for the Statistical
 #' Modeling of Network Data} \cr \url{https://statnet.org}.
@@ -290,43 +290,43 @@ NULL
 #' @source The data set is based upon a model fit to data from one school
 #' community from the AddHealth Study, Wave I \insertCite{ReGa97p}{ergm}. It was
 #' constructed as follows:
-#' 
+#'
 #' A vector representing the sex of each student in the school was randomly
 #' re-ordered.  The same was done with the students' response to questions on
 #' race and grade.  These three attribute vectors were permuted independently.
 #' Missing values for each were randomly assigned with weights determined by
 #' the size of the attribute classes in the school.
-#' 
+#'
 #' The following [ergm()] specification was used to fit a model to the
 #' original data:
-#' 
+#'
 #' \preformatted{ ~ edges + nodefactor("Grade") + nodefactor("Race") +
 #' nodefactor("Sex") + nodematch("Grade",diff=TRUE) +
 #' nodematch("Race",diff=TRUE) + nodematch("Sex",diff=FALSE) +
 #' gwdegree(1.0,fixed=TRUE) + gwesp(1.0,fixed=TRUE) + gwdsp(1.0,fixed=TRUE) }
-#' 
+#'
 #' The resulting model fit was then applied to a network with actors possessing
 #' the permuted attributes and with the same number of edges as in the original
 #' data.
-#' 
+#'
 #' The processes for handling missing data and defining the race attribute are
 #' described in \insertCite{HuGo08g;textual}{ergm}.
 #' @keywords datasets
 NULL
 
 #' Florentine Family Marriage and Business Ties Data as a "network" object
-#' 
+#'
 #' This is a data set of marriage and business ties among Renaissance
 #' Florentine families. The data is originally from \insertCite{PaJo94m;textual}{ergm} via
 #' \code{UCINET} and stored as a [`network`] object.
-#' 
+#'
 #' \insertCite{BrPa86c;textual}{ergm}, in their discussion of local role analysis, use
 #' a subset of data on the social relations among Renaissance Florentine
 #' families (person aggregates) collected by John Padgett from historical
 #' documents. The two relations are business ties (\code{flobusiness} -
 #' specifically, recorded financial ties such as loans, credits and joint
 #' partnerships) and marriage alliances (\code{flomarriage}).
-#' 
+#'
 #' As Breiger & Pattison point out, the original data are symmetrically coded.
 #' This is acceptable perhaps for marital ties, but is unfortunate for the
 #' financial ties (which are almost certainly directed). To remedy this, the
@@ -337,20 +337,20 @@ NULL
 #' the civic council) held between 1282- 1344; and (3) \code{totalties} the
 #' total number of business or marriage ties in the total dataset of 116
 #' families (see \insertCite{BrPa86c;nobrackets}{ergm}, p 239).
-#' 
+#'
 #' Substantively, the data include families who were locked in a struggle for
 #' political control of the city of Florence around 1430. Two factions were
 #' dominant in this struggle: one revolved around the infamous Medicis (9), the
 #' other around the powerful Strozzis (15).
-#' 
+#'
 #' \insertNoCite{WaFa94s}{ergm}
 #' @usage
 #' data(florentine)
 #' @docType data
 #' @name florentine
 #' @aliases flobusiness flomarriage
-#' 
-#' 
+#'
+#'
 #' @seealso flo, network, plot.network, ergm
 #' @references \insertAllCited{}
 #' @source \insertCite{PaJo94m}{ergm}.
@@ -358,33 +358,33 @@ NULL
 NULL
 
 #' Goodreau's four node network as a "network" object
-#' 
+#'
 #' This is an example thought of by Steve Goodreau. It is a directed network of
 #' four nodes and five ties stored as a [`network`] object.
-#' 
+#'
 #' It is interesting because the maximum likelihood estimator of the model with
 #' out degree 3 in it exists, but the maximum psuedolikelihood estimator does
 #' not.
-#' 
+#'
 #' @usage
 #' data(g4)
 #' @docType data
 #' @name g4
-#' 
+#'
 #' @seealso florentine, network, plot.network, ergm
 #' @source Steve Goodreau
 #' @keywords datasets
 #' @examples
-#' 
+#'
 #' data(g4)
 #' summary(ergm(g4 ~ odegree(3), estimate="MPLE"))
 #' summary(ergm(g4 ~ odegree(3), control=control.ergm(init=0)))
-#' 
+#'
 NULL
 
 
 #' Kapferer's tailor shop data
-#' 
+#'
 #' This well-known social network dataset, collected by Bruce Kapferer in
 #' Zambia from June 1965 to August 1965, involves interactions among workers in
 #' a tailor shop as observed by Kapferer himself.
@@ -395,20 +395,20 @@ NULL
 #' relatively frequent are recorded. All of the interactions in this particular
 #' dataset are "sociational", as opposed to "instrumental".  Kapferer explains
 #' the difference (p. 164) as follows:
-#' 
+#'
 #' "I have classed as transactions which were sociational in content those
 #' where the activity was markedly convivial such as general conversation, the
 #' sharing of gossip and the enjoyment of a drink together.  Examples of
 #' instrumental transactions are the lending or giving of money, assistance at
 #' times of personal crisis and help at work."
-#' 
+#'
 #' Kapferer also observed and recorded instrumental transactions, many of which
 #' are unilateral (directed) rather than reciprocal (undirected), though those
 #' transactions are not recorded here.  However, there was a second period
 #' of data collection, from September 1965 to January 1966, but these data are
 #' also not recorded here.  All data are given in \insertCite{Ka72s;textual}{ergm} on pp.
 #' 176-179.
-#' 
+#'
 #' During the first time period, there were 43 individuals working in this
 #' particular tailor shop; however, the better-known dataset includes only
 #' those 39 individuals who were present during both time collection periods.
@@ -416,8 +416,8 @@ NULL
 #' we give two separate network datasets here: \code{kapferer} is the
 #' well-known 39-individual dataset, whereas \code{kapferer2} is the full
 #' 43-individual dataset.
-#' 
-#' 
+#'
+#'
 #' @usage
 #' data(kapferer)
 #' @docType data
@@ -433,13 +433,13 @@ NULL
 NULL
 
 #' Synthetic network with 20 nodes and 28 edges
-#' 
+#'
 #' This is a synthetic network of 20 nodes that is used as an example within
 #' the [ergm()] documentation. It has an interesting elongated shape
 #' - reminencent of a chemical molecule.  It is stored as a
 #' [`network`] object.
-#' 
-#' 
+#'
+#'
 #' @usage
 #' data(molecule)
 #' @docType data
@@ -449,16 +449,15 @@ NULL
 NULL
 
 
-
 #' Longitudinal and cumulative networks of positive and negative affect in a monastery
-#' 
+#'
 #' A collection of [`network`] objects containing the "liking"
 #' nominations of the monks studied by \insertCite{Sa68n;textual}{ergm} over the three time points:
 #' `data(samplk)` contains the time-sliced networks of liking and
 #' disliking (`samplk1`, `samplk2`, `samplk3`, `sampdlk1`, `sampdlk2`,
 #' and `sampdlk3`) and `data(sampson)` (`samplike`) a network cumulative network
 #' of liking nominations.
-#' 
+#'
 #' \insertCite{Sa68n;textual}{ergm} recorded the social interactions among a group of monks while
 #' he was a resident as an experimenter at the cloister.  During his stay, a
 #' political "crisis in the cloister" resulted in the expulsion of four
@@ -469,14 +468,14 @@ NULL
 #' the "waverers" also left: First, Brothers Amand and Victor, then later
 #' Brother Romuald.  Eventually, Brother Peter and Brother Winfrid also left,
 #' leaving only four of the original group.
-#' 
+#'
 #' Of particular interest are the data on positive affect relations
 #' ("liking," using the terminology later adopted by \insertCite{WhBo76s;textual}{ergm}), in which each monk was asked to list three monks with
 #' whom he had positive affect ("liked the most", "liked 2nd most",
 #' and "liked 3rd most") and three monks with whom he had negative
 #' affect ("liked the least", "liked 2nd least", liked 3rd
 #' least"). (Some did not comply fully and provided additional names, forcing ties.)
-#' 
+#'
 #' The data were gathered at three times to capture changes in group sentiment
 #' over time. They represent three time points in the period during which a new
 #' cohort had entered the monastery near the end of the study but before the
@@ -490,7 +489,7 @@ NULL
 #' (using `samplk3`), and \insertCite{KrHa09r;textual}{ergm}
 #' (`samplike`).  This is only a small piece of the data collected by
 #' Sampson.
-#' 
+#'
 #'
 #' ## Common attributes
 #'
@@ -510,7 +509,7 @@ NULL
 #'
 #' \item{`group3`}{As `group4`, but with "Waverers" merged into their
 #' nearest group; retained for historical reasons.}
-#' 
+#'
 #' }
 #'
 #' Note that the `group` vertex attribute differs between `sampson`
@@ -543,7 +542,7 @@ NULL
 #' as `group4` described above.
 #'
 #' ## Cumulative ties (`sampson`)
-#' 
+#'
 #' The \code{samplike} network is the time-aggregated network.  Thus,
 #' a tie from monk A to monk B exists if A nominated B as one of his
 #' three (or four, in case of ties) most liked at any of the three
@@ -552,7 +551,7 @@ NULL
 #'
 #' For historical reasons, its vertex attribute `group` is the same as
 #' `group3` described above.
-#' 
+#'
 #' @usage
 #' data(sampson)
 #' data(samplk)
@@ -576,7 +575,7 @@ NULL
 #'     as.matrix(samplk1) | as.matrix(samplk2) | as.matrix(samplk3))
 #' all(as.matrix(samplike, attrname = "nominations") ==
 #'     as.matrix(samplk1) + as.matrix(samplk2) + as.matrix(samplk3))
-#' 
+#'
 #' @docType data
 #' @name sampson
 #' @aliases sampson samplike samplk samplk1 samplk2 samplk3 sampdlk1 sampdlk2 sampdlk3
@@ -599,7 +598,7 @@ NULL
 #' inherited from `sampson` and `group4` from `samplk`.
 #'
 #' ## Cloisterville and vertex names
-#' 
+#'
 #' This data set was updated for version 2.5 (March 2012) to add the
 #' \code{cloisterville} variable and refine the names. This information is from
 #' \insertCite{DeNo05e;textual}{ergm}. The original vertex names were:
@@ -607,7 +606,7 @@ NULL
 #' Winf_12, John_1, Greg_2, Hugh_14, Boni_15, Mark_7, Albert_16, Amand_13,
 #' Basil_3, Elias_17, Simp_18. The numbers indicate the ordering used in the
 #' original dissertation of \insertCite{Sa68n;textual}{ergm}.
-#' 
+#'
 #' ## Mislabeling in Versions Prior to 3.6.1
 #'
 #' In \pkg{ergm} version 3.6.0 and earlier, The adjacency matrices of
@@ -629,14 +628,14 @@ NULL
 #' @seealso [`florentine`], [`network`], [`plot.network`], [`ergm`]
 #' @references \insertAllCited{}
 #' @source \insertCite{Sa68n}{ergm}.
-#' 
+#'
 #' \url{https://github.com/bavla/Nets/raw/refs/heads/master/data/Pajek/esna/Sampson.zip}
 #' @keywords datasets
 NULL
 
 #' Target statistics and model fit to a hypothetical 50,000-node network population with
 #' 50,000 nodes based on egocent
-#' 
+#'
 #' This dataset consists of three objects, each based on data from King County,
 #' Washington, USA (where Seattle is located) derived from the National Survey
 #' of Family Growth (NSFG) (\url{https://www.cdc.gov/nchs/nsfg/index.htm}).
@@ -648,34 +647,34 @@ NULL
 #' The hypothetical population reepresented by this dataset consists of only a subset
 #' of individuals, as categorized by their age, race / ethnicity / immigration status,
 #' and gender and sexual identity.
-#' 
+#'
 #' The three objects are
-#' \describe{ 
-#' \item{cohab_MixMat}{Mixing matrix on 'race'.  Based on ego reports of the 
+#' \describe{
+#' \item{cohab_MixMat}{Mixing matrix on 'race'.  Based on ego reports of the
 #' race / ethnicity / immigration status
 #' of their cohabiting partners, this matrix gives counts of ego-alter ties by the race of each
 #' individual for a hypothetical population.
-#' These counts are based on the 
-#' NSFG mixing matrix.  Only five categories of the 'race' variable are included here: 
+#' These counts are based on the
+#' NSFG mixing matrix.  Only five categories of the 'race' variable are included here:
 #' Black, Black immigrant, Hispanic, Hispanic immigrant, and White. }
 #' \item{cohab_PopWts}{Data frame of demographic characteristics together with relative
 #' counts (weights) in a hypothetical population.
-#' Individuals are classified according to five variables:  age in years, 
-#' race (same five categories of race / ethnicity / immigration status as above), 
-#' sex (Male or Female), 
+#' Individuals are classified according to five variables:  age in years,
+#' race (same five categories of race / ethnicity / immigration status as above),
+#' sex (Male or Female),
 #' sexual identity (Female, Male who has sex with Females, or Male who has sex with
 #' Males or Females), and number of model-predicted persistent partnerships with non-cohabiting
-#' partners (0 or 1, where 1 means any nonzero value; the number is capped at 3), 
+#' partners (0 or 1, where 1 means any nonzero value; the number is capped at 3),
 #' and number of partners (0 or 1).}
 #' \item{cohab_TargetStats}{Vector of target (expected) statistics for a 15-term ERGM applied
 #' to a network of 50,000 nodes in which a tie represents a cohabitation relationship between
-#' two nodes.  It is assumed for the purposes of these statistics that only male-female 
+#' two nodes.  It is assumed for the purposes of these statistics that only male-female
 #' cohabitation relationships are allowed and that no individual may have such a relationship
 #' with more than one person.  That is, each node must have degree zero or one.  The ergm formula
 #' is: \code{~ edges + nodefactor("sex.ident", levels = 3) + nodecov("age") + nodecov("agesq") + nodefactor("race", levels = -5) + nodefactor("othr.net.deg", levels = -1) + nodematch("race", diff = TRUE) + absdiff("sqrt.age.adj")}
 #' }
 #' }
-#' 
+#'
 #' \insertNoCite{KrHu23e,NCHS20n}{ergm}
 #' @usage
 #' data(cohab)
@@ -686,4 +685,3 @@ NULL
 #' @references \insertAllCited{}
 #' @keywords datasets
 NULL
-

@@ -11,11 +11,15 @@
 test_that("MPLE + offset", {
   set.seed(0)
 
-  options(ergm.eval.loglik=FALSE)
+  options(ergm.eval.loglik = FALSE)
   data(florentine)
-  boo<-flomarriage
-  boo[1:3,]<-0
+  boo <- flomarriage
+  boo[1:3, ] <- 0
   foo <- suppressWarnings(
-    ergm(flomarriage~edges+offset(edgecov(boo))+gwesp(0.25,fixed=T),offset.coef=20))
-  expect_lte(max(abs(coef(foo)), na.rm=T), 20)
+    ergm(
+      flomarriage ~ edges + offset(edgecov(boo)) + gwesp(0.25, fixed = T),
+      offset.coef = 20
+    )
+  )
+  expect_lte(max(abs(coef(foo)), na.rm = T), 20)
 })

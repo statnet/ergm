@@ -25,7 +25,7 @@
 
 #' Acquire and verify the network from the LHS of an `ergm` formula
 #' and verify that it is a valid network.
-#' 
+#'
 #' The function function ensures that the network in a given formula
 #' is valid; if so, the network is returned; if not, execution is
 #' halted with warnings.
@@ -36,30 +36,35 @@
 #' @param loopswarning whether warnings about loops should be printed
 #'   (`TRUE` or `FALSE`); defaults to value of option `ergm.warn_loops`
 #'   or `TRUE`.
-#' 
+#'
 #' @return A [`network`] object constructed by evaluating the LHS of
 #'   the model formula in the formula's environment.
 #' @export ergm.getnetwork
-ergm.getnetwork <- function (formula, loopswarning=getOption("ergm.warn_loops")){
+ergm.getnetwork <- function(
+  formula,
+  loopswarning = getOption("ergm.warn_loops")
+) {
   nw <- eval_lhs.formula(formula)
   nw <- ensure_network(nw)
 
   if (loopswarning) {
     e <- as.edgelist(nw)
-    if(any(e[,1]==e[,2])) {
+    if (any(e[, 1] == e[, 2])) {
       warning("This network contains loops")
-    } else if (has.loops(as.network(nw,populate=FALSE))) {
+    } else if (has.loops(as.network(nw, populate = FALSE))) {
       warning("This network is allowed to contain loops")
     }
   }
   nw
 }
 
-ensure_network <- function(nw){
-  if(!is.network(nw) && !is.ergm_state(nw)){
+ensure_network <- function(nw) {
+  if (!is.network(nw) && !is.ergm_state(nw)) {
     nw <- ERRVL2(
       as.network(nw),
-      abort("A network object on the LHS of the formula or as a basis argument must be given")
+      abort(
+        "A network object on the LHS of the formula or as a basis argument must be given"
+      )
     )
   }
   nw

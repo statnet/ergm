@@ -25,6 +25,6 @@
 #' arguments of the [ergm()] function, but often include \code{"TNT"}
 #' and \code{"random"}, and the \code{"default"} is to use the one with the
 #' highest priority available.
-#' 
+#'
 #' @param <%=MCMCType%>.prop.args An alternative, direct way of
 #' specifying additional arguments to proposal.

@@ -23,8 +23,11 @@ NULL
 #'   objects with `$coef` elements in the wild is sufficiently low.
 #' @export
 coef.ergm <- function(object, ...) {
-  if ("coef" %in% names(object)) unclass(object)$coef
-  else NextMethod()
+  if ("coef" %in% names(object)) {
+    unclass(object)$coef
+  } else {
+    NextMethod()
+  }
 }
 
 
@@ -34,7 +37,9 @@ coef.ergm <- function(object, ...) {
 #' @export
 `$.ergm` <- function(x, name) {
   if (name == "coef") {
-    .Deprecate_once(msg = "Using x$coef to access the coefficient vector of an ergm is deprecated. Use coef(x) instead.")
+    .Deprecate_once(
+      msg = "Using x$coef to access the coefficient vector of an ergm is deprecated. Use coef(x) instead."
+    )
     coef(x)
   } else {
     x[[name, exact = FALSE]]

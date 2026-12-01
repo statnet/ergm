@@ -12,7 +12,7 @@
 data(sampson)
 
 test_that("extreme outdegree and indegree simulation test", {
-  m <- simulate(samplike~odegree(3)+idegree(3), coef=c(100,-100))
-  s <- summary(m~odegree(3)+idegree(3))
+  m <- simulate(samplike ~ odegree(3) + idegree(3), coef = c(100, -100))
+  s <- summary(m ~ odegree(3) + idegree(3))
   expect_lt(diff(s), 0)
 })

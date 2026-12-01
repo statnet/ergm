@@ -8,11 +8,11 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 #' A function to apply a given series of changes to a network.
-#' 
+#'
 #' Gives the network a series of proposals it can't refuse. Returns the
 #' statistics of the network, and, optionally, the final network.
-#' 
-#' 
+#'
+#'
 #' @param object An [ergm()]-style formula, with a [`network`] on its
 #'   LHS, an [ergm_model()] or the object appropriate to the method.
 #' @param changes A matrix and/or a list of changes to be applied to
@@ -48,7 +48,7 @@
 #'
 #'   Note that if a list is passed, it must either be all of changes
 #'   or all of toggles.
-#' 
+#'
 #' @return If \code{end.network==FALSE} (the default), an
 #'   [`mcmc`] object with the requested network statistics
 #'   associed with the network series produced by applying the
@@ -57,7 +57,7 @@
 #'   point associated with the first row returned, and
 #'   \code{\link{end}(out)} out the last. The "thinning interval" is
 #'   always 1.
-#' 
+#'
 #' If \code{end.network==TRUE}, return a [`network`] object,
 #' representing the final network, with a matrix of statistics
 #' described in the previous paragraph attached to it as an
@@ -86,32 +86,44 @@
 #'
 #' stopifnot(identical(s1,s2))
 #' @export ergm.godfather
-ergm.godfather <- function(object, changes=NULL,
-                           ...,
-                           end.network=FALSE,
-                           stats.start=FALSE,
-                           changes.only=FALSE,
-                           verbose=FALSE,
-                           basis = NULL) UseMethod("ergm.godfather")
+ergm.godfather <- function(
+  object,
+  changes = NULL,
+  ...,
+  end.network = FALSE,
+  stats.start = FALSE,
+  changes.only = FALSE,
+  verbose = FALSE,
+  basis = NULL
+) {
+  UseMethod("ergm.godfather")
+}
 
 #' @rdname ergm.godfather
 #' @export
-ergm.godfather.formula <- function(object, changes=NULL, response=NULL,
-                                   ...,
-                                   end.network=FALSE,
-                                   stats.start=FALSE,
-                                   changes.only=FALSE,
-                                   verbose=FALSE,
-                                   basis = ergm.getnetwork(object)){
-  ergm_preprocess_response(basis,response)
+ergm.godfather.formula <- function(
+  object,
+  changes = NULL,
+  response = NULL,
+  ...,
+  end.network = FALSE,
+  stats.start = FALSE,
+  changes.only = FALSE,
+  verbose = FALSE,
+  basis = ergm.getnetwork(object)
+) {
+  ergm_preprocess_response(basis, response)
 
   ergm_model(object, basis, ...) |>
-    ergm.godfather(changes = changes, ...,
-                   end.network = end.network,
-                   stats.start = stats.start,
-                   changes.only = changes.only,
-                   verbose = verbose,
-                   basis = basis)
+    ergm.godfather(
+      changes = changes,
+      ...,
+      end.network = end.network,
+      stats.start = stats.start,
+      changes.only = changes.only,
+      verbose = verbose,
+      basis = basis
+    )
 }
 
 #' @rdname ergm.godfather
@@ -119,83 +131,127 @@ ergm.godfather.formula <- function(object, changes=NULL, response=NULL,
 #'   an [ergm.godfather()] method for the [`ergm_model`] class. The `basis`
 #'   argument is required.
 #' @export
-ergm.godfather.ergm_model <- function(object, changes=NULL,
-                                   ...,
-                                   end.network=FALSE,
-                                   stats.start=FALSE,
-                                   changes.only=FALSE,
-                                   verbose=FALSE,
-                                   basis = NULL){
-  if(is.null(basis)) stop("This method requires the ", sQuote("basis="), " argument.")
+ergm.godfather.ergm_model <- function(
+  object,
+  changes = NULL,
+  ...,
+  end.network = FALSE,
+  stats.start = FALSE,
+  changes.only = FALSE,
+  verbose = FALSE,
+  basis = NULL
+) {
+  if (is.null(basis)) {
+    stop("This method requires the ", sQuote("basis="), " argument.")
+  }
 
-  state <- ergm_state(basis, model=object)
-  state <- update(state, stats = if(changes.only) numeric(nparam(state,canonical=TRUE)) else summary(state))
+  state <- ergm_state(basis, model = object)
+  state <- update(
+    state,
+    stats = if (changes.only) {
+      numeric(nparam(state, canonical = TRUE))
+    } else {
+      summary(state)
+    }
+  )
 
-  s <- ergm.godfather(state, changes = changes, ...,
-                      end.network = end.network, stats.start = stats.start,
-                      changes.only = changes.only, verbose = verbose)
+  s <- ergm.godfather(
+    state,
+    changes = changes,
+    ...,
+    end.network = end.network,
+    stats.start = stats.start,
+    changes.only = changes.only,
+    verbose = verbose
+  )
 
-  if(end.network) structure(as.network(s), stats = attr(s, "stats"))
-  else s
+  if (end.network) {
+    structure(as.network(s), stats = attr(s, "stats"))
+  } else {
+    s
+  }
 }
 
 #' @rdname ergm.godfather
 #' @note [ergm.godfather.ergm_state()] is the lowest-level interface, providing
 #'   an [ergm.godfather()] method for the [`ergm_state`] class.
 #' @export
-ergm.godfather.ergm_state <- function(object, changes=NULL,
-                                   ...,
-                                   end.network=FALSE,
-                                   stats.start=FALSE,
-                                   verbose=FALSE){
+ergm.godfather.ergm_state <- function(
+  object,
+  changes = NULL,
+  ...,
+  end.network = FALSE,
+  stats.start = FALSE,
+  verbose = FALSE
+) {
   changes <- enlist(changes)
 
   ncols <- sapply(changes, ncol)
-  if(!all_identical(ncols) || ncols[1]<2 || ncols[1]>3 || (is.valued(object)&&ncols[1]==2)) abort("Invalid format for list of changes. See help('ergm.godfather').")
-
-  changem <- changes %>% map(~rbind(0L,.)) %>% do.call(rbind, .) # 0s are sentinels indicating next iteration.
-  if(!stats.start) changem <- changem[-1,,drop=FALSE] # I.e., overwrite the initial statistic rather than advancing past it first thing.
-  if(!is.directed(object$nw0)) {
-    tails <- changem[,1]
-    heads <- changem[,2]
-    changem[,1] <- pmin(tails, heads)
-    changem[,2] <- pmax(tails, heads)
+  if (
+    !all_identical(ncols) ||
+      ncols[1] < 2 ||
+      ncols[1] > 3 ||
+      (is.valued(object) && ncols[1] == 2)
+  ) {
+    abort("Invalid format for list of changes. See help('ergm.godfather').")
   }
-  
-  if(verbose) message("Applying changes...")
+
+  changem <- changes %>% map(~ rbind(0L, .)) %>% do.call(rbind, .) # 0s are sentinels indicating next iteration.
+  if (!stats.start) {
+    changem <- changem[-1, , drop = FALSE]
+  } # I.e., overwrite the initial statistic rather than advancing past it first thing.
+  if (!is.directed(object$nw0)) {
+    tails <- changem[, 1]
+    heads <- changem[, 2]
+    changem[, 1] <- pmin(tails, heads)
+    changem[, 2] <- pmax(tails, heads)
+  }
+
+  if (verbose) {
+    message("Applying changes...")
+  }
   on.exit(ergm_Cstate_clear())
   z <-
-    if(!is.valued(object))
-      .Call("Godfather_wrapper",
-            object,
-            # Godfather settings
-            as.integer(changem[,1]),
-            as.integer(changem[,2]),
-            if(ncol(changem)==3) as.logical(changem[,3]) else integer(0),
-            as.logical(end.network),
-            as.integer(verbose),
-            PACKAGE="ergm")
-    else
-      .Call("WtGodfather_wrapper",
-            object,
-            # Godfather settings
-            as.integer(changem[,1]),
-            as.integer(changem[,2]),
-            as.double(changem[,3]),
-            as.logical(end.network),
-            as.integer(verbose),
-            PACKAGE="ergm")
+    if (!is.valued(object)) {
+      .Call(
+        "Godfather_wrapper",
+        object,
+        # Godfather settings
+        as.integer(changem[, 1]),
+        as.integer(changem[, 2]),
+        if (ncol(changem) == 3) as.logical(changem[, 3]) else integer(0),
+        as.logical(end.network),
+        as.integer(verbose),
+        PACKAGE = "ergm"
+      )
+    } else {
+      .Call(
+        "WtGodfather_wrapper",
+        object,
+        # Godfather settings
+        as.integer(changem[, 1]),
+        as.integer(changem[, 2]),
+        as.double(changem[, 3]),
+        as.logical(end.network),
+        as.integer(verbose),
+        PACKAGE = "ergm"
+      )
+    }
 
-  stats <- matrix(z$s, ncol=nparam(object, canonical=TRUE), byrow=TRUE)
-  colnames(stats) <- param_names(object, canonical=TRUE)
+  stats <- matrix(z$s, ncol = nparam(object, canonical = TRUE), byrow = TRUE)
+  colnames(stats) <- param_names(object, canonical = TRUE)
 
   #' @importFrom coda mcmc
   stats <- mcmc(stats)
-  
-  if(end.network){ 
-    if(verbose) message("Creating new network...")
+
+  if (end.network) {
+    if (verbose) {
+      message("Creating new network...")
+    }
     newnetwork <- update(z$state)
-    attr(newnetwork,"stats") <- stats
+    attr(newnetwork, "stats") <- stats
     newnetwork
-  }else stats
+  } else {
+    stats
+  }
 }

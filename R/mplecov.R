@@ -53,15 +53,16 @@
 #' bootstrap <- ergm(sim.net ~ edges+kstar(2)+ triangles, estimate="MPLE",
 #' control = control.ergm(MPLE.covariance.method="bootstrap"))
 #' }
-ergm_mplecov <- function(pl,
-                         s,
-                         init,
-                         theta.mple,
-                         invHess,
-                         control=NULL,
-                         verbose=FALSE,
-                         family="binomial"){
-
+ergm_mplecov <- function(
+  pl,
+  s,
+  init,
+  theta.mple,
+  invHess,
+  control = NULL,
+  verbose = FALSE,
+  family = "binomial"
+) {
   m <- s$model
   # get sample size from control.ergm
   R <- control$MPLE.covariance.samplesize
@@ -69,60 +70,87 @@ ergm_mplecov <- function(pl,
   mple.interval <- control$MPLE.covariance.sim.interval
 
   # Simulate R networks
-  sim.mple <- simulate(s, coef=theta.mple, nsim=R,
-                       control=control.simulate.formula(MCMC.burnin=mple.burnin, MCMC.interval=mple.interval),
-                       output = "ergm_state")
+  sim.mple <- simulate(
+    s,
+    coef = theta.mple,
+    nsim = R,
+    control = control.simulate.formula(
+      MCMC.burnin = mple.burnin,
+      MCMC.interval = mple.interval
+    ),
+    output = "ergm_state"
+  )
 
   num.variables <- ncol(pl$xmat)
 
-  if(control$MPLE.covariance.method == "Godambe"){
+  if (control$MPLE.covariance.method == "Godambe") {
     message("Estimating Godambe Matrix using ", R, " simulated networks.")
 
     # calculation of V(theta) = Var(u(theta,y)) using the sim.num networks
-    u.data <- matrix(0,nrow=length(sim.mple), ncol=num.variables)
+    u.data <- matrix(0, nrow = length(sim.mple), ncol = num.variables)
 
-    for(i in seq_along(sim.mple)){
-      dat <- ergm.pl(sim.mple[[i]], NULL, theta.offset = init, control=control)
+    for (i in seq_along(sim.mple)) {
+      dat <- ergm.pl(
+        sim.mple[[i]],
+        NULL,
+        theta.offset = init,
+        control = control
+      )
 
       # write the response, weight and designmatrix into one matrix
       X.dat <- cbind(dat$zy, dat$wend, dat$xmat)
 
       # calculate s(theta)
-      u.data[i,] <- sapply(1:num.variables, function(k){
-        sum(apply(X.dat, 1, function(x){
-          x[2]*(x[k+2]*(x[1] - exp(sum(theta.mple*x[(3:(num.variables+2))]))/(1+exp(sum(theta.mple*x[(3:(num.variables+2))]))) )) } ) ) } )
-
+      u.data[i, ] <- sapply(1:num.variables, function(k) {
+        sum(apply(X.dat, 1, function(x) {
+          x[2] *
+            (x[k + 2] *
+              (x[1] -
+                exp(sum(theta.mple * x[(3:(num.variables + 2))])) /
+                  (1 + exp(sum(theta.mple * x[(3:(num.variables + 2))])))))
+        }))
+      })
     } # end for i
     # calculate V.hat by estimating sd
     u.mean <- colMeans(u.data)
-    u.sum <- matrix(0,num.variables,num.variables)
-    for(i in seq_len(nrow(u.data))) {
-      u.diff <- u.data[i,]- u.mean
-      u.sum <- u.sum + u.diff%*%t(u.diff)
+    u.sum <- matrix(0, num.variables, num.variables)
+    for (i in seq_len(nrow(u.data))) {
+      u.diff <- u.data[i, ] - u.mean
+      u.sum <- u.sum + u.diff %*% t(u.diff)
     }
-    u.sum.n <- u.sum/(nrow(u.data)-1)
-    G <- invHess%*%u.sum.n%*%invHess
+    u.sum.n <- u.sum / (nrow(u.data) - 1)
+    G <- invHess %*% u.sum.n %*% invHess
     return(G)
-
   } # end if Godambe
 
-  if(control$MPLE.covariance.method == "bootstrap"){
-    message("Estimating Bootstrap Standard Errors using ", R, " simulated networks.")
+  if (control$MPLE.covariance.method == "bootstrap") {
+    message(
+      "Estimating Bootstrap Standard Errors using ",
+      R,
+      " simulated networks."
+    )
 
     # create empty matrix to store mple of bootstrap samples
-    boot.mple.mat <- matrix(0, nrow=length(sim.mple), ncol=num.variables)
+    boot.mple.mat <- matrix(0, nrow = length(sim.mple), ncol = num.variables)
     colnames(boot.mple.mat) <- colnames(pl$xmat)
 
-    for(i in seq_along(sim.mple)){
-
-      dat <- ergm.pl(sim.mple[[i]], NULL, theta.offset = init, control=control)
+    for (i in seq_along(sim.mple)) {
+      dat <- ergm.pl(
+        sim.mple[[i]],
+        NULL,
+        theta.offset = init,
+        control = control
+      )
 
       # calculate MPLE of simulated network
-      glm.sim <- glm(dat$zy ~ .-1 + offset(dat$foffset) , data=data.frame(dat$xmat),
-                     weights=dat$wend, family="binomial")
-      boot.mple.mat[i,] <- coef(glm.sim)
-
-    }# end for i
+      glm.sim <- glm(
+        dat$zy ~ . - 1 + offset(dat$foffset),
+        data = data.frame(dat$xmat),
+        weights = dat$wend,
+        family = "binomial"
+      )
+      boot.mple.mat[i, ] <- coef(glm.sim)
+    } # end for i
     cov(boot.mple.mat)
   } # end if bootstrap
 } # end function

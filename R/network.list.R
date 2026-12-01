@@ -22,31 +22,33 @@
 #'
 #' @aliases network.list.list
 #' @export network.list
-network.list <- function(object,...){
-  if(any(!sapply(object, is.network))) stop("network.list() takes a list of networks as its first argument.")
+network.list <- function(object, ...) {
+  if (any(!sapply(object, is.network))) {
+    stop("network.list() takes a list of networks as its first argument.")
+  }
   ns <- ...names()
-  for(i in seq_len(...length())){
+  for (i in seq_len(...length())) {
     attr(object, ns[i]) <- ...elt(i)
   }
-  class(object) <- c("network.list","list")
+  class(object) <- c("network.list", "list")
   object
 }
 
 #' @describeIn network.list A [print()] method for network lists.
 #' @export
-print.network.list <- function(x, stats.print=FALSE, ...) {
-  summary.network.list(x, stats.print=stats.print, ...)
+print.network.list <- function(x, stats.print = FALSE, ...) {
+  summary.network.list(x, stats.print = stats.print, ...)
   invisible(x)
 }
 
 #' @describeIn network.list A [summary()] method for network lists.
-#' 
+#'
 #' @param stats.print Logical: If TRUE, print network statistics.
 #' @param net.print Logical: If TRUE, print network overviews.
 #' @param net.summary Logical: If TRUE, print network summaries.
 #' @seealso [simulate.ergm()]
 #' @examples
-#' 
+#'
 #' # Draw from a Bernoulli model with 16 nodes
 #' # and tie probability 0.1
 #' #
@@ -61,42 +63,57 @@ print.network.list <- function(x, stats.print=FALSE, ...) {
 #'                  MCMC.interval=1000))
 #' print(g.sim)
 #' summary(g.sim)
-#' 
+#'
 #' @export
-summary.network.list <- function (object, stats.print=TRUE, 
-                       net.print=FALSE, net.summary=FALSE, ...){
-
-  if (inherits(object, "network.list.list"))
-    cat("List of lists of ", length(object), "*", length(object[[1]]),
-        " Networks\n")
-  else cat("List of ", length(object), " Networks\n")
-  attrmap<-list(formula="Model: ",
-                reference="Reference: ",
-                constraints="Constraints: ",
-                coef="Parameters:\n",
-                stats="Stored network statistics:\n")
-  if(!stats.print) attrmap$stats <- NULL
-  for(a in names(attrmap)){
-    if(a %in% names(attributes(object))){
-      s<-attrmap[[a]]
+summary.network.list <- function(
+  object,
+  stats.print = TRUE,
+  net.print = FALSE,
+  net.summary = FALSE,
+  ...
+) {
+  if (inherits(object, "network.list.list")) {
+    cat(
+      "List of lists of ",
+      length(object),
+      "*",
+      length(object[[1]]),
+      " Networks\n"
+    )
+  } else {
+    cat("List of ", length(object), " Networks\n")
+  }
+  attrmap <- list(
+    formula = "Model: ",
+    reference = "Reference: ",
+    constraints = "Constraints: ",
+    coef = "Parameters:\n",
+    stats = "Stored network statistics:\n"
+  )
+  if (!stats.print) {
+    attrmap$stats <- NULL
+  }
+  for (a in names(attrmap)) {
+    if (a %in% names(attributes(object))) {
+      s <- attrmap[[a]]
       cat(s)
-      if(substr(s,nchar(s),nchar(s))=="\n"){
-        print(attr(object,a))
+      if (substr(s, nchar(s), nchar(s)) == "\n") {
+        print(attr(object, a))
         cat("\n")
-      }else{
-        cat(format(attr(object,a)),"\n")
+      } else {
+        cat(format(attr(object, a)), "\n")
       }
     }
   }
-  if(net.print){
+  if (net.print) {
     cat("Network overviews:\n")
     o <- object
-    attributes(o)<-list()
+    attributes(o) <- list()
     print(o)
   }
-  if(net.summary){
+  if (net.summary) {
     cat("Network summaries:\n")
-    print(lapply(object,summary,...))
+    print(lapply(object, summary, ...))
   }
   object
 }

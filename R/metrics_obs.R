@@ -14,16 +14,12 @@
 #          <llik.grad.obs>        <llik.fun.obs.robust>
 #=========================================================================
 
-
-
-
-
 ###################################################################################
 # Each of the <llik.X> functions computes either a likelihood function, a gradient
 # function, or a Hessian matrix;  Each takes the same set of input parameters and
 # these are described below; the return values differ however and so these are
-# described above each function.   
-# 
+# described above each function.
+#
 #
 # --PARAMETERS--
 #   theta      : the vector of theta parameters; this is only used to solidify
@@ -51,17 +47,28 @@
 baseobspred <- function(theta, xsim, xsim.obs, eta0, etamap, rowweights) {
   eta <- ergm.eta(theta, etamap)
   deta <- eta - eta0
-  structure(list(base = xsim %*% deta + if (rowweights) lrowweights(xsim) else 0,
-                 obs = xsim.obs %*% deta + if (rowweights) lrowweights(xsim.obs) else 0),
-            deta = deta)
+  structure(
+    list(
+      base = xsim %*% deta + if (rowweights) lrowweights(xsim) else 0,
+      obs = xsim.obs %*% deta + if (rowweights) lrowweights(xsim.obs) else 0
+    ),
+    deta = deta
+  )
 }
 
 
 #####################################################################################
 # Lognormal approximation
-#####################################################################################                           
-llik.fun.obs.lognormal <- function(theta, xsim, xsim.obs, eta0, etamap,
-                                   varweight = 0.5, ...) {
+#####################################################################################
+llik.fun.obs.lognormal <- function(
+  theta,
+  xsim,
+  xsim.obs,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   pred <- baseobspred(theta, xsim, xsim.obs, eta0, etamap, FALSE)
 
   mb <- lweighted.mean(pred$base, lrowweights(xsim))
@@ -69,33 +76,51 @@ llik.fun.obs.lognormal <- function(theta, xsim, xsim.obs, eta0, etamap,
   mo <- lweighted.mean(pred$obs, lrowweights(xsim.obs))
   vo <- lweighted.var(pred$obs, lrowweights(xsim.obs), 0)
 
-  (mo + varweight*vo) - (mb + varweight*vb)
+  (mo + varweight * vo) - (mb + varweight * vb)
 }
 
-llik.grad.obs.lognormal <- function(theta, xsim, xsim.obs, eta0, etamap, varweight = 0.5, ...) {
+llik.grad.obs.lognormal <- function(
+  theta,
+  xsim,
+  xsim.obs,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   eta <- ergm.eta(theta, etamap)
   deta <- eta - eta0
-  
+
   # TODO: These can be precomputed.
   mb <- lweighted.mean(xsim, lrowweights(xsim))
   vb <- lweighted.var(xsim, lrowweights(xsim))
   mo <- lweighted.mean(xsim.obs, lrowweights(xsim.obs))
   vo <- lweighted.var(xsim.obs, lrowweights(xsim.obs))
 
-  drop((mo + 2 * varweight * vo %*% deta) -
-       (mb + 2 * varweight * vb %*% deta)) |>
+  drop(
+    (mo + 2 * varweight * vo %*% deta) -
+      (mb + 2 * varweight * vb %*% deta)
+  ) |>
     ergm.etagradmult(theta, v = _, etamap) |>
     t() |>
     replace(is.na, 0)
 }
 
-llik.hessian.obs.lognormal <- function(theta, xsim, xsim.obs, eta0, etamap, varweight = 0.5, ...) {
+llik.hessian.obs.lognormal <- function(
+  theta,
+  xsim,
+  xsim.obs,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   vb <- ergm.etagradmultt(theta, xsim, etamap) |>
     lweighted.var(lrowweights(xsim))
   vo <- ergm.etagradmultt(theta, xsim.obs, etamap) |>
     lweighted.var(lrowweights(xsim.obs))
 
-    2 * varweight * (vo - vb)
+  2 * varweight * (vo - vb)
 }
 
 #####################################################################################
@@ -117,7 +142,7 @@ llik.hessian.obs.IS <- function(theta, xsim, xsim.obs, eta0, etamap, ...) {
     lweighted.var(pred$base)
   vo <- ergm.etagradmultt(theta, xsim.obs, etamap) |>
     lweighted.var(pred$obs, 0)
-  
+
   vo - vb
 }
 
@@ -131,15 +156,22 @@ llik.fun.obs.IS <- function(theta, xsim, xsim.obs, eta0, etamap, ...) {
 # "Median"
 #####################################################################################
 
-llik.fun.obs.median <- function(theta, xsim, xsim.obs, eta0, etamap,
-                                varweight = 0.5, ...) {
+llik.fun.obs.median <- function(
+  theta,
+  xsim,
+  xsim.obs,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   pred <- baseobspred(theta, xsim, xsim.obs, eta0, etamap, FALSE)
 
   # alternative based on log-normal approximation
-  mb <- wtd.median(pred$base, weight=rowweights(xsim))
-  vb <- 1.4826*wtd.median(abs(pred$base-mb), weight=rowweights(xsim))
-  mo <- wtd.median(pred$obs, weight=rowweights(xsim.obs))
-  vo <- 1.4826*wtd.median(abs(pred$obs-mo), weight=rowweights(xsim.obs))
+  mb <- wtd.median(pred$base, weight = rowweights(xsim))
+  vb <- 1.4826 * wtd.median(abs(pred$base - mb), weight = rowweights(xsim))
+  mo <- wtd.median(pred$obs, weight = rowweights(xsim.obs))
+  vo <- 1.4826 * wtd.median(abs(pred$obs - mo), weight = rowweights(xsim.obs))
 
-  (mo + varweight*vo*vo) - (mb + varweight*vb*vb)
+  (mo + varweight * vo * vo) - (mb + varweight * vb * vb)
 }

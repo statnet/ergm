@@ -30,7 +30,7 @@
 #'   \eqn{q}-vectors of estimating function values.
 #' @keywords internal
 #' @export
-ergm.estfun <- function(stats, theta, model, ...){
+ergm.estfun <- function(stats, theta, model, ...) {
   UseMethod("ergm.estfun")
 }
 
@@ -48,25 +48,34 @@ ergm.estfun.matrix <- function(stats, theta, model, ...) {
 
   if (any(ot <- etamap$offsettheta)) {
     # Drop offset stats.
-    if (any(om <- etamap$offsetmap) && ncol(stats) == length(om))
+    if (any(om <- etamap$offsetmap) && ncol(stats) == length(om)) {
       stats <- stats[, !om, drop = FALSE]
+    }
     # Drop offset terms from the map.
     etamap <- deoffset.etamap(etamap, theta)
     # Drop offset parameters.
     if (length(theta) == length(ot)) theta <- theta[!ot]
   }
 
-  if (is(model, "ergm_model")) names(theta) <- param_names(model, FALSE, FALSE)
+  if (is(model, "ergm_model")) {
+    names(theta) <- param_names(model, FALSE, FALSE)
+  }
 
-  structure(-ergm.etagradmultt(theta, stats, etamap),
-            dimnames = list(rownames(stats), names(theta)))
+  structure(
+    -ergm.etagradmultt(theta, stats, etamap),
+    dimnames = list(rownames(stats), names(theta))
+  )
 }
 
 #' @describeIn ergm.estfun Method for [`mcmc`] objects with \eqn{p} variables.
 #' @export
 ergm.estfun.mcmc <- function(stats, theta, model, ...) {
-  mcmc(ergm.estfun(as.matrix(stats), theta, model, ...),
-       start = start(stats), end = end(stats), thin = thin(stats))
+  mcmc(
+    ergm.estfun(as.matrix(stats), theta, model, ...),
+    start = start(stats),
+    end = end(stats),
+    thin = thin(stats)
+  )
 }
 
 #' @describeIn ergm.estfun Method for [`mcmc.list`] objects with \eqn{p} variables.

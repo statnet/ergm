@@ -11,7 +11,6 @@
 #NOTE: a number of undocumented terms have been removed from this file
 # the terms still exist on the experimental_terms svn branch
 
-
 #===========================================================================
 # This file contains the following 74 new, easier-to-write ERGM term
 # initialization functions (each prepended with "InitErgmTerm"):
@@ -19,10 +18,10 @@
 #        <asymmetric>       <adegcor>
 #   B:   <b1concurrent>     <b1degree>        <b1factor>
 #        <b1star>           <b1starmix>       <b1twostar>
-#        <b2concurrent>     <b2degree>        <b2factor>         
+#        <b2concurrent>     <b2degree>        <b2factor>
 #        <b2star>           <b2starmix>       <b2twostar>
 #        <balance>
-#   C:   <concurrent>       <cycle>           <ctriple>=<ctriad> 
+#   C:   <concurrent>       <cycle>           <ctriple>=<ctriad>
 #   D:   <degree>           <density>         <dsp>
 #        <dyadcov>          <degcrossprod>    <degcor>
 #   E:   <edgecov>          <edges>           <esp>
@@ -35,9 +34,9 @@
 #   K:   <kstar>
 #   L:   <localtriangle>
 #   M:   <m2star>           <meandeg>         <mutual>
-#   N:   <nearsimmelian>    <nodefactor>      <nodecov>=<nodemain> 
+#   N:   <nearsimmelian>    <nodefactor>      <nodecov>=<nodemain>
 #        <nodeicov>         <nodeifactor>     <nodematch>=<match>
-#        <nodemix>          <nodeocov>        <nodeofactor>       
+#        <nodemix>          <nodeocov>        <nodeofactor>
 #        <nsp>
 #   O:   <odegree>          <opentriad>       <ostar>
 #   P:   <pdegcor>
@@ -68,15 +67,15 @@
 #' @name ergm_GWDECAY
 #' @export ergm_GWDECAY
 ergm_GWDECAY <- list(
-  map = function(x,n,...) {
+  map = function(x, n, ...) {
     i <- 1:n
-    x[1] * exp(x[2] + log1mexp(-log1mexp(x[2])*i))
+    x[1] * exp(x[2] + log1mexp(-log1mexp(x[2]) * i))
   },
-  gradient = function(x,n,...) {
+  gradient = function(x, n, ...) {
     i <- 1:n
     a <- log1mexp(x[2])
-    w <- exp(x[2] + log1mexp(-a*i))
-    rbind(w, x[1] * (w - i*exp(a*(i-1))))
+    w <- exp(x[2] + log1mexp(-a * i))
+    rbind(w, x[1] * (w - i * exp(a * (i - 1))))
   },
   minpar = c(-Inf, 0)
 )
@@ -93,23 +92,49 @@ ergm_GWDECAY <- list(
 #' @return A character string with the error message.
 #' @keywords internal
 #' @export
-ergm_cutoff_message <- function(cutoff, term, stat, arg=NULL, opt=NULL){
-  msg <- sprintf("Term %s has encountered a network for which %s exceeded the cut-off setting of %d.", sQuote(term), stat, cutoff)
-  msg <- paste(msg,
-               if(!is.null(arg) && !is.null(opt)) sprintf("This can usually be remedied by increasing the value of the term argument %s or the corresponding term option %s.", sQuote(arg), sQuote(opt))
-               else if(!is.null(arg)) sprintf("This can usually be remedied by increasing the value of the term argument %s.", sQuote(arg))
-               else if(!is.null(opt)) sprintf("This can usually be remedied by increasing the value of the term option %s.", sQuote(opt))
-               else "Please see the term documentation for how it may be adjusted."
-               )
+ergm_cutoff_message <- function(cutoff, term, stat, arg = NULL, opt = NULL) {
+  msg <- sprintf(
+    "Term %s has encountered a network for which %s exceeded the cut-off setting of %d.",
+    sQuote(term),
+    stat,
+    cutoff
+  )
+  msg <- paste(
+    msg,
+    if (!is.null(arg) && !is.null(opt)) {
+      sprintf(
+        "This can usually be remedied by increasing the value of the term argument %s or the corresponding term option %s.",
+        sQuote(arg),
+        sQuote(opt)
+      )
+    } else if (!is.null(arg)) {
+      sprintf(
+        "This can usually be remedied by increasing the value of the term argument %s.",
+        sQuote(arg)
+      )
+    } else if (!is.null(opt)) {
+      sprintf(
+        "This can usually be remedied by increasing the value of the term option %s.",
+        sQuote(opt)
+      )
+    } else {
+      "Please see the term documentation for how it may be adjusted."
+    }
+  )
 }
 
-nodecov_names <- function(nodecov, prefix=NULL){
-  cn <- if(is.matrix(nodecov)){
-          cn <- colnames(nodecov)
-          if(is.null(cn) || all(cn==seq_along(cn))) paste(attr(nodecov, "name"), seq_len(ncol(nodecov)), sep=".")
-          else cn
-        }else attr(nodecov, "name")
-  NVL3(prefix, paste0(prefix,".",cn), cn)
+nodecov_names <- function(nodecov, prefix = NULL) {
+  cn <- if (is.matrix(nodecov)) {
+    cn <- colnames(nodecov)
+    if (is.null(cn) || all(cn == seq_along(cn))) {
+      paste(attr(nodecov, "name"), seq_len(ncol(nodecov)), sep = ".")
+    } else {
+      cn
+    }
+  } else {
+    attr(nodecov, "name")
+  }
+  NVL3(prefix, paste0(prefix, ".", cn), cn)
 }
 
 #' A common pattern for obtaining an edge covariate
@@ -122,34 +147,79 @@ nodecov_names <- function(nodecov, prefix=NULL){
 #'   matrix and `cn` for the standard coefficient name.
 #' @keywords internal
 #' @export
-ergm_edgecov_args <- function(name, nw, a){
+ergm_edgecov_args <- function(name, nw, a) {
   # Process the arguments
-  if(is.network(a$x)){
-    if(!is.null(a$attrname) && !a$attrname %in% list.edge.attributes(a$x))
-      ergm_Init_stop("Specified network ", sQuote(deparse1(attr(a,"exprs")$x)), " does not have an edge attribute ", sQuote(a$attrname), ".")
-    xm <- as.matrix(a$x, matrix.type="adjacency", a$attrname)
-  }else if(is.character(a$x)){
-    xm <- get.dyad.attribute(nw, a$x)
-    if(is.null(xm) || !(is.matrix(xm) || is.network(xm))) ergm_Init_stop("There is no dyad or network attribute named ", sQuote(a$x), " or it is not a matrix or a network.")
-    if(is.network(xm)){
-      if(!is.null(a$attrname) && !a$attrname %in% list.edge.attributes(xm)) ergm_Init_stop("Network at attribute named ", sQuote(a$x), " does not have an edge attribute ", sQuote(a$attrname), ".")
-      xm <- as.matrix(xm, matrix.type="adjacency", attrname=a$attrname)
-      name <- paste(name, a$x, sep=".")
+  if (is.network(a$x)) {
+    if (!is.null(a$attrname) && !a$attrname %in% list.edge.attributes(a$x)) {
+      ergm_Init_stop(
+        "Specified network ",
+        sQuote(deparse1(attr(a, "exprs")$x)),
+        " does not have an edge attribute ",
+        sQuote(a$attrname),
+        "."
+      )
     }
-  }else xm <- as.matrix(a$x)
+    xm <- as.matrix(a$x, matrix.type = "adjacency", a$attrname)
+  } else if (is.character(a$x)) {
+    xm <- get.dyad.attribute(nw, a$x)
+    if (is.null(xm) || !(is.matrix(xm) || is.network(xm))) {
+      ergm_Init_stop(
+        "There is no dyad or network attribute named ",
+        sQuote(a$x),
+        " or it is not a matrix or a network."
+      )
+    }
+    if (is.network(xm)) {
+      if (!is.null(a$attrname) && !a$attrname %in% list.edge.attributes(xm)) {
+        ergm_Init_stop(
+          "Network at attribute named ",
+          sQuote(a$x),
+          " does not have an edge attribute ",
+          sQuote(a$attrname),
+          "."
+        )
+      }
+      xm <- as.matrix(xm, matrix.type = "adjacency", attrname = a$attrname)
+      name <- paste(name, a$x, sep = ".")
+    }
+  } else {
+    xm <- as.matrix(a$x)
+  }
 
   # Check dimension
   actual <- dim(xm)
   expected <-
-    if(is.bipartite(nw)) c(b1.size(nw), b2.size(nw))
-    else rep(network.size(nw), 2)
+    if (is.bipartite(nw)) {
+      c(b1.size(nw), b2.size(nw))
+    } else {
+      rep(network.size(nw), 2)
+    }
 
-  if(any(actual!=expected)) ergm_Init_stop("Dyadic covariate matrix has dimension ", actual[1], "x", actual[2], ", ", expected[1], "x", expected[2], " expected; using %d% to set them is recommended.")
+  if (any(actual != expected)) {
+    ergm_Init_stop(
+      "Dyadic covariate matrix has dimension ",
+      actual[1],
+      "x",
+      actual[2],
+      ", ",
+      expected[1],
+      "x",
+      expected[2],
+      " expected; using %d% to set them is recommended."
+    )
+  }
 
-  cn <- if(!is.null(a$attrname)) paste(name, a$attrname, sep = ".")
-        else paste(name, if(is.character(a$x)) a$x else deparse1(attr(a,"exprs")$x), sep = ".")
+  cn <- if (!is.null(a$attrname)) {
+    paste(name, a$attrname, sep = ".")
+  } else {
+    paste(
+      name,
+      if (is.character(a$x)) a$x else deparse1(attr(a, "exprs")$x),
+      sep = "."
+    )
+  }
 
-  list(xm=xm, cn=cn)
+  list(xm = xm, cn = cn)
 }
 
 # LEVELS_BASE1 is a placeholder for whatever the value of levels= or
@@ -158,196 +228,418 @@ ergm_edgecov_args <- function(name, nw, a){
 # will need to be set to -1 either here or by search-and-replace.
 LEVELS_BASE1 <- NULL
 
-decay_vs_fixed <- function(a, name, no_curved_attrarg=TRUE){
-  if(!is.null(a$alpha)){
-    ergm_Init_stop("For consistency with ", sQuote("gw*degree"), " terms, in all ", sQuote("gw*sp"), " and ", sQuote("dgw*sp"), " terms the argument ", sQuote("alpha"), " has been renamed to " ,sQuote("decay"), ".")
+decay_vs_fixed <- function(a, name, no_curved_attrarg = TRUE) {
+  if (!is.null(a$alpha)) {
+    ergm_Init_stop(
+      "For consistency with ",
+      sQuote("gw*degree"),
+      " terms, in all ",
+      sQuote("gw*sp"),
+      " and ",
+      sQuote("dgw*sp"),
+      " terms the argument ",
+      sQuote("alpha"),
+      " has been renamed to ",
+      sQuote("decay"),
+      "."
+    )
   }
 
-  if(a$fixed){
-    if(!attr(a, "missing")["cutoff"]) ergm_Init_warning("When ", sQuote('fixed=TRUE'), " parameter ", sQuote('cutoff'), " has no effect.")
-    if(is.null(a$decay)) ergm_Init_stop("Using ", sQuote('fixed=TRUE'), " requires a decay parameter ", sQuote('decay'), ".")
-  }else{
-    if(!is.null(a$decay)) ergm_Init_warning("When ", sQuote('fixed=FALSE'), " parameter ", sQuote('decay')," has no effect. To specify an initial value for ", sQuote('decay'),", use the ", sQuote('control.ergm()'), " parameter ", sQuote('init='), ".")
-    if(no_curved_attrarg && !is.null(NVL(a$attrname,a$attr))) ergm_Init_stop("Using ", sQuote('fixed=FALSE'), " with an attribute is not implemented at this time. Use ", sQuote('fixed=TRUE'), ".")
+  if (a$fixed) {
+    if (!attr(a, "missing")["cutoff"]) {
+      ergm_Init_warning(
+        "When ",
+        sQuote('fixed=TRUE'),
+        " parameter ",
+        sQuote('cutoff'),
+        " has no effect."
+      )
+    }
+    if (is.null(a$decay)) {
+      ergm_Init_stop(
+        "Using ",
+        sQuote('fixed=TRUE'),
+        " requires a decay parameter ",
+        sQuote('decay'),
+        "."
+      )
+    }
+  } else {
+    if (!is.null(a$decay)) {
+      ergm_Init_warning(
+        "When ",
+        sQuote('fixed=FALSE'),
+        " parameter ",
+        sQuote('decay'),
+        " has no effect. To specify an initial value for ",
+        sQuote('decay'),
+        ", use the ",
+        sQuote('control.ergm()'),
+        " parameter ",
+        sQuote('init='),
+        "."
+      )
+    }
+    if (no_curved_attrarg && !is.null(NVL(a$attrname, a$attr))) {
+      ergm_Init_stop(
+        "Using ",
+        sQuote('fixed=FALSE'),
+        " with an attribute is not implemented at this time. Use ",
+        sQuote('fixed=TRUE'),
+        "."
+      )
+    }
   }
 }
 
-.degrange_impl <- function(deg, dir, bip, nw, arglist, ..., version=NULL, degname=deg){
+.degrange_impl <- function(
+  deg,
+  dir,
+  bip,
+  nw,
+  arglist,
+  ...,
+  version = NULL,
+  degname = deg
+) {
   termname <- paste0(deg, "degrange")
   coefpre <- paste0(deg, "deg")
 
-  if(EVL(version <= as.package_version("3.9.4"), FALSE)){
-    a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-                        varnames = c("from", "to", "by", "homophily", "levels"),
-                        vartypes = c("numeric", "numeric", "character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, Inf, NULL, FALSE, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE, FALSE))
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-                        varnames = c("from", "to", "by", "homophily", "levels"),
-                        vartypes = c("numeric", "numeric", ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, Inf, NULL, FALSE, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE, FALSE))
+  if (EVL(version <= as.package_version("3.9.4"), FALSE)) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = dir,
+      bipartite = bip,
+      varnames = c("from", "to", "by", "homophily", "levels"),
+      vartypes = c(
+        "numeric",
+        "numeric",
+        "character",
+        "logical",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, Inf, NULL, FALSE, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE)
+    )
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = dir,
+      bipartite = bip,
+      varnames = c("from", "to", "by", "homophily", "levels"),
+      vartypes = c(
+        "numeric",
+        "numeric",
+        ERGM_VATTR_SPEC,
+        "logical",
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, Inf, NULL, FALSE, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE)
+    )
     levels <- a$levels
   }
-  from<-a$from; to<-a$to; byarg <- a$by; homophily <- a$homophily
+  from <- a$from
+  to <- a$to
+  byarg <- a$by
+  homophily <- a$homophily
 
-  if(length(to)==1 && length(from)>1) to <- rep(to, length(from))
-  else if(length(from)==1 && length(to)>1) from <- rep(from, length(to))
-  else if(length(from)!=length(to)) ergm_Init_stop("The arguments of term ", sQuote(termname), " must have arguments either of the same length, or one of them must have length 1.")
+  if (length(to) == 1 && length(from) > 1) {
+    to <- rep(to, length(from))
+  } else if (length(from) == 1 && length(to) > 1) {
+    from <- rep(from, length(to))
+  } else if (length(from) != length(to)) {
+    ergm_Init_stop(
+      "The arguments of term ",
+      sQuote(termname),
+      " must have arguments either of the same length, or one of them must have length 1."
+    )
+  }
 
-  to <- ifelse(to==Inf, pmax(from, network.size(nw)) + 1, to)
-  if(any(from>=to)) ergm_Init_stop("Term ", sQuote(termname), " must have ", sQuote("from"), "<", sQuote("to"), ".")
+  to <- ifelse(to == Inf, pmax(from, network.size(nw)) + 1, to)
+  if (any(from >= to)) {
+    ergm_Init_stop(
+      "Term ",
+      sQuote(termname),
+      " must have ",
+      sQuote("from"),
+      "<",
+      sQuote("to"),
+      "."
+    )
+  }
 
-  emptynwstats<-NULL
-  if(!is.null(byarg)) {
-    nodecov <- if(NVL(bip, FALSE)) ergm_get_vattr(byarg, nw, bip = if(homophily) "n" else deg) else ergm_get_vattr(byarg, nw)
+  emptynwstats <- NULL
+  if (!is.null(byarg)) {
+    nodecov <- if (NVL(bip, FALSE)) {
+      ergm_get_vattr(byarg, nw, bip = if (homophily) "n" else deg)
+    } else {
+      ergm_get_vattr(byarg, nw)
+    }
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
   }
-  if(!is.null(byarg) && !homophily) {
+  if (!is.null(byarg) && !homophily) {
     # Combine degrange and u into 3xk matrix, where k=length(from)*length(u)
     lu <- length(u)
-    du <- rbind(rep(from,lu), rep(to,lu), rep(1:lu, rep(length(from), lu)))
-    if (any(du[1,]==0)) {
+    du <- rbind(rep(from, lu), rep(to, lu), rep(1:lu, rep(length(from), lu)))
+    if (any(du[1, ] == 0)) {
       emptynwstats <- rep(0, ncol(du))
-      tmp <- du[3,du[1,]==0]
-      for(i in seq_along(tmp)) tmp[i] <- sum(nodecov==tmp[i])
-        emptynwstats[du[1,]==0] <- tmp
+      tmp <- du[3, du[1, ] == 0]
+      for (i in seq_along(tmp)) {
+        tmp[i] <- sum(nodecov == tmp[i])
+      }
+      emptynwstats[du[1, ] == 0] <- tmp
     }
   } else {
     if (any(from == 0)) {
       emptynwstats <-
-        replace(rep_along(from, 0), from == 0,
-                switch(deg,
-                       b1 = b1.size(nw),
-                       b2 = b2.size(nw),
-                       network.size(nw)))
+        replace(
+          rep_along(from, 0),
+          from == 0,
+          switch(deg, b1 = b1.size(nw), b2 = b2.size(nw), network.size(nw))
+        )
     }
   }
-  if(is.null(byarg)) {
-    if(length(from)==0){return(NULL)}
-    coef.names <- ifelse(to>=network.size(nw)+1,
-                         paste(coefpre, from,"+",sep=""),
-                         paste(coefpre, from,"to",to,sep=""))
+  if (is.null(byarg)) {
+    if (length(from) == 0) {
+      return(NULL)
+    }
+    coef.names <- ifelse(
+      to >= network.size(nw) + 1,
+      paste(coefpre, from, "+", sep = ""),
+      paste(coefpre, from, "to", to, sep = "")
+    )
     name <- paste0(degname, "degrange")
-    inputs <- c(rbind(from,to))
+    inputs <- c(rbind(from, to))
   } else if (homophily) {
-    if(length(from)==0){return(NULL)}
+    if (length(from) == 0) {
+      return(NULL)
+    }
     # See comment in c_*degrange_w_homophily function
-    coef.names <- ifelse(to>=network.size(nw)+1,
-                         paste(coefpre, from,"+", ".homophily.",attrname,sep=""),
-                         paste(coefpre, from,"to",to, ".homophily.",attrname,sep=""))
+    coef.names <- ifelse(
+      to >= network.size(nw) + 1,
+      paste(coefpre, from, "+", ".homophily.", attrname, sep = ""),
+      paste(coefpre, from, "to", to, ".homophily.", attrname, sep = "")
+    )
     name <- paste0(degname, "degrange_w_homophily")
-    inputs <- c(rbind(from,to), nodecov)
+    inputs <- c(rbind(from, to), nodecov)
   } else {
-    if(ncol(du)==0) {return(NULL)}
+    if (ncol(du) == 0) {
+      return(NULL)
+    }
     #  No covariates here, so "ParamsBeforeCov" unnecessary
     # See comment in c_*degrange_by_attr function
-    coef.names <- ifelse(du[2,]>=network.size(nw)+1,
-                         paste(coefpre, du[1,],"+.", attrname, u[du[3,]],sep=""),
-                         paste(coefpre, du[1,],"to",du[2,],".",attrname, u[du[3,]],sep=""))
+    coef.names <- ifelse(
+      du[2, ] >= network.size(nw) + 1,
+      paste(coefpre, du[1, ], "+.", attrname, u[du[3, ]], sep = ""),
+      paste(
+        coefpre,
+        du[1, ],
+        "to",
+        du[2, ],
+        ".",
+        attrname,
+        u[du[3, ]],
+        sep = ""
+      )
+    )
     name <- paste0(degname, "degrange_by_attr")
     inputs <- c(as.vector(du), nodecov)
   }
 
-  list(name=name,coef.names=coef.names, inputs=inputs, dependence=TRUE, minval = 0, maxval=network.size(nw), conflicts.constraints=paste0(deg, "degreedist"), emptynwstats=emptynwstats)
+  list(
+    name = name,
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = TRUE,
+    minval = 0,
+    maxval = network.size(nw),
+    conflicts.constraints = paste0(deg, "degreedist"),
+    emptynwstats = emptynwstats
+  )
 }
 
 
-.degree_impl <- function(deg, dir, bip, nw, arglist, ..., version=NULL, degname=deg){
-  if(EVL(version <= as.package_version("3.9.4"), FALSE)){
-    a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-                        varnames = c("d", "by", "homophily", "levels"),
-                        vartypes = c("numeric", "character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL, FALSE, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE))
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-                        varnames = c("d", "by", "homophily", "levels"),
-                        vartypes = c("numeric", ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, FALSE, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE))
+.degree_impl <- function(
+  deg,
+  dir,
+  bip,
+  nw,
+  arglist,
+  ...,
+  version = NULL,
+  degname = deg
+) {
+  if (EVL(version <= as.package_version("3.9.4"), FALSE)) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = dir,
+      bipartite = bip,
+      varnames = c("d", "by", "homophily", "levels"),
+      vartypes = c(
+        "numeric",
+        "character",
+        "logical",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, NULL, FALSE, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE)
+    )
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = dir,
+      bipartite = bip,
+      varnames = c("d", "by", "homophily", "levels"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, FALSE, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE)
+    )
     levels <- a$levels
   }
-  d<-a$d; byarg <- a$by; homophily <- a$homophily
-  emptynwstats<-NULL
-  if(!is.null(byarg)) {
-    nodecov <- if(NVL(bip, FALSE)) ergm_get_vattr(byarg, nw, bip = if(homophily) "n" else deg) else ergm_get_vattr(byarg, nw)
+  d <- a$d
+  byarg <- a$by
+  homophily <- a$homophily
+  emptynwstats <- NULL
+  if (!is.null(byarg)) {
+    nodecov <- if (NVL(bip, FALSE)) {
+      ergm_get_vattr(byarg, nw, bip = if (homophily) "n" else deg)
+    } else {
+      ergm_get_vattr(byarg, nw)
+    }
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
   }
-  if(!is.null(byarg) && !homophily) {
+  if (!is.null(byarg) && !homophily) {
     # Combine degree and u into 2xk matrix, where k=length(d)*length(u)
     lu <- length(u)
-    du <- rbind(rep(d,lu), rep(1:lu, rep(length(d), lu)))
-    if (any(du[1,]==0)) {
+    du <- rbind(rep(d, lu), rep(1:lu, rep(length(d), lu)))
+    if (any(du[1, ] == 0)) {
       emptynwstats <- rep(0, ncol(du))
-      tmp <- du[2,du[1,]==0]
-      for(i in seq_along(tmp)) tmp[i] <- sum(nodecov==tmp[i])
-        emptynwstats[du[1,]==0] <- tmp
+      tmp <- du[2, du[1, ] == 0]
+      for (i in seq_along(tmp)) {
+        tmp[i] <- sum(nodecov == tmp[i])
+      }
+      emptynwstats[du[1, ] == 0] <- tmp
     }
   } else {
     if (any(d == 0)) {
       emptynwstats <-
-        replace(rep_along(d, 0), d == 0,
-                switch(deg,
-                       b1 = b1.size(nw),
-                       b2 = b2.size(nw),
-                       network.size(nw)))
+        replace(
+          rep_along(d, 0),
+          d == 0,
+          switch(deg, b1 = b1.size(nw), b2 = b2.size(nw), network.size(nw))
+        )
     }
   }
-  if(is.null(byarg)) {
-    if(length(d)==0){return(NULL)}
+  if (is.null(byarg)) {
+    if (length(d) == 0) {
+      return(NULL)
+    }
     coef.names <- paste0(deg, "degree", d)
     name <- paste0(degname, "degree")
     inputs <- c(d)
   } else if (homophily) {
-    if(length(d)==0){return(NULL)}
+    if (length(d) == 0) {
+      return(NULL)
+    }
     # See comment in d_degree_w_homophily function
     coef.names <- paste0(deg, "deg", d, ".homophily.", attrname)
     name <- paste0(degname, "degree_w_homophily")
     inputs <- c(d, nodecov)
   } else {
-    if(ncol(du)==0) {return(NULL)}
+    if (ncol(du) == 0) {
+      return(NULL)
+    }
     #  No covariates here, so "ParamsBeforeCov" unnecessary
     # See comment in d_degree_by_attr function
-    coef.names <- if(EVL(version <= as.package_version("4.7.5"), FALSE))
-                    paste0(deg, "deg", du[1,], ".", attrname, u[du[2,]])
-                  else
-                    paste0(deg, "deg", du[1,], ".", attrname, ".", u[du[2,]])
+    coef.names <- if (EVL(version <= as.package_version("4.7.5"), FALSE)) {
+      paste0(deg, "deg", du[1, ], ".", attrname, u[du[2, ]])
+    } else {
+      paste0(deg, "deg", du[1, ], ".", attrname, ".", u[du[2, ]])
+    }
     name <- paste0(degname, "degree_by_attr")
     inputs <- c(as.vector(du), nodecov)
   }
 
-  list(name = name, coef.names = coef.names, inputs = inputs, emptynwstats = emptynwstats, minval=0, maxval=network.size(nw), dependence=TRUE,
-    minval = 0, maxval=network.size(nw), conflicts.constraints=paste0(deg, "degreedist"))
+  list(
+    name = name,
+    coef.names = coef.names,
+    inputs = inputs,
+    emptynwstats = emptynwstats,
+    minval = 0,
+    maxval = network.size(nw),
+    dependence = TRUE,
+    minval = 0,
+    maxval = network.size(nw),
+    conflicts.constraints = paste0(deg, "degreedist")
+  )
 }
 
 
-.gwdegree_impl <-function(deg, dir, bip, dmax, smax, ddesc, nw, arglist, ..., gw.cutoff, version=NULL, degname=deg) {
-  if(EVL(version <= as.package_version("3.9.4"), FALSE)){
+.gwdegree_impl <- function(
+  deg,
+  dir,
+  bip,
+  dmax,
+  smax,
+  ddesc,
+  nw,
+  arglist,
+  ...,
+  gw.cutoff,
+  version = NULL,
+  degname = deg
+) {
+  if (EVL(version <= as.package_version("3.9.4"), FALSE)) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-    # default for 'fixed' should be made 'FALSE' when the function can handle it!
-                        varnames = c("decay", "fixed", "attrname","cutoff", "levels"),
-                        vartypes = c("numeric", "logical", "character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, NULL, gw.cutoff, NULL),
-                        required = c(FALSE, FALSE, FALSE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = dir,
+      bipartite = bip,
+      # default for 'fixed' should be made 'FALSE' when the function can handle it!
+      varnames = c("decay", "fixed", "attrname", "cutoff", "levels"),
+      vartypes = c(
+        "numeric",
+        "logical",
+        "character",
+        "numeric",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, FALSE, NULL, gw.cutoff, NULL),
+      required = c(FALSE, FALSE, FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-    # default for 'fixed' should be made 'FALSE' when the function can handle it!
-                        varnames = c("decay", "fixed", "attr","cutoff", "levels"),
-                        vartypes = c("numeric", "logical", ERGM_VATTR_SPEC,"numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL, gw.cutoff, NULL),
-                        required = c(FALSE, FALSE, FALSE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = dir,
+      bipartite = bip,
+      # default for 'fixed' should be made 'FALSE' when the function can handle it!
+      varnames = c("decay", "fixed", "attr", "cutoff", "levels"),
+      vartypes = c(
+        "numeric",
+        "logical",
+        ERGM_VATTR_SPEC,
+        "numeric",
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, FALSE, NULL, gw.cutoff, NULL),
+      required = c(FALSE, FALSE, FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
     levels <- a$levels
   }
@@ -356,43 +648,80 @@ decay_vs_fixed <- function(a, name, no_curved_attrarg=TRUE){
 
   ### Process the arguments
   decay_vs_fixed(a, sprintf('gw%sdegree', deg))
-  decay<-a$decay; fixed<-a$fixed
-  md <- min(cutoff<-a$cutoff, dmax)
-  if(!fixed){# This is a curved exponential family model
-    if(md==0){return(NULL)}
-    c(list(minval=0, maxval=smax, dependence=TRUE, name=paste0(degname, "degdist"), coef.names=sprintf("%s#%d", termname, seq_len(md)),
-           cutoff.message = ergm_cutoff_message(md, termname, paste0(ddesc, "degree of some node"), "cutoff", "gw.cutoff"),
-           conflicts.constraints=paste0(deg,"degreedist"), params=setNames(list(NULL,decay), c(termname, paste0(termname,".decay")))), ergm_GWDECAY)
+  decay <- a$decay
+  fixed <- a$fixed
+  md <- min(cutoff <- a$cutoff, dmax)
+  if (!fixed) {
+    # This is a curved exponential family model
+    if (md == 0) {
+      return(NULL)
+    }
+    c(
+      list(
+        minval = 0,
+        maxval = smax,
+        dependence = TRUE,
+        name = paste0(degname, "degdist"),
+        coef.names = sprintf("%s#%d", termname, seq_len(md)),
+        cutoff.message = ergm_cutoff_message(
+          md,
+          termname,
+          paste0(ddesc, "degree of some node"),
+          "cutoff",
+          "gw.cutoff"
+        ),
+        conflicts.constraints = paste0(deg, "degreedist"),
+        params = setNames(
+          list(NULL, decay),
+          c(termname, paste0(termname, ".decay"))
+        )
+      ),
+      ergm_GWDECAY
+    )
   } else {
-    if(!is.null(attrarg)) {
-      nodecov <- if(NVL(bip, FALSE)) ergm_get_vattr(attrarg, nw, bip = deg) else ergm_get_vattr(attrarg, nw)
+    if (!is.null(attrarg)) {
+      nodecov <- if (NVL(bip, FALSE)) {
+        ergm_get_vattr(attrarg, nw, bip = deg)
+      } else {
+        ergm_get_vattr(attrarg, nw)
+      }
       attrname <- attr(nodecov, "name")
       u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-      nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
+      nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
       # Combine degree and u into 2xk matrix, where k=length(d)*length(u)
       lu <- length(u)
-      du <- rbind(rep(seq_len(md),lu), rep(1:lu, rep(md, lu)))
-      if(nrow(du)==0) {return(NULL)}
-     #  No covariates here, so "ParamsBeforeCov" unnecessary
-     # See comment in c_*degree_by_attr functions
+      du <- rbind(rep(seq_len(md), lu), rep(1:lu, rep(md, lu)))
+      if (nrow(du) == 0) {
+        return(NULL)
+      }
+      #  No covariates here, so "ParamsBeforeCov" unnecessary
+      # See comment in c_*degree_by_attr functions
       name <- sprintf("gw%sdegree_by_attr", degname)
-      coef.names <- if(EVL(version <= as.package_version("4.7.5"), FALSE))
-                      sprintf("gw%sdeg%s.%s%s", deg, decay, attrname, u)
-                    else
-                      sprintf("gw%sdeg%s.%s.%s", deg, decay, attrname, u)
+      coef.names <- if (EVL(version <= as.package_version("4.7.5"), FALSE)) {
+        sprintf("gw%sdeg%s.%s%s", deg, decay, attrname, u)
+      } else {
+        sprintf("gw%sdeg%s.%s.%s", deg, decay, attrname, u)
+      }
       inputs <- c(decay, nodecov)
-    }else{
+    } else {
       name <- sprintf("gw%sdegree", degname)
       coef.names <- sprintf("gw%sdeg.fixed.%s", deg, decay)
       inputs <- c(decay)
     }
-    list(minval=0, maxval=smax, dependence=TRUE, name=name, coef.names=coef.names, inputs=inputs, conflicts.constraints=paste0(deg,"degreedist"))
+    list(
+      minval = 0,
+      maxval = smax,
+      dependence = TRUE,
+      name = name,
+      coef.names = coef.names,
+      inputs = inputs,
+      conflicts.constraints = paste0(deg, "degreedist")
+    )
   }
 }
 
 
 #=======================InitErgmTerm functions:  A============================#
-
 
 ################################################################################
 
@@ -417,34 +746,54 @@ decay_vs_fixed <- function(a, name, no_curved_attrarg=TRUE){
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.absdiff <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.absdiff <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attrname","pow"),
-                        vartypes = c("character","numeric"),
-                        defaultvalues = list(NULL,1),
-                        required = c(TRUE,FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attrname", "pow"),
+      vartypes = c("character", "numeric"),
+      defaultvalues = list(NULL, 1),
+      required = c(TRUE, FALSE)
+    )
     ### Process the arguments
     nodecov <- get.node.attr(nw, a$attrname)
     covname <- a$attrname
-  }else{
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attr","pow"),
-                        vartypes = c(ERGM_VATTR_SPEC,"numeric"),
-                        defaultvalues = list(NULL,1),
-                        required = c(TRUE,FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attr", "pow"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric"),
+      defaultvalues = list(NULL, 1),
+      required = c(TRUE, FALSE)
+    )
     ### Process the arguments
-    nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric")
+    nodecov <- ergm_get_vattr(a$attr, nw, accept = "numeric")
     covname <- attr(nodecov, "name")
   }
   ### Construct the list to return
-  list(name="absdiff",                                     #name: required
-       coef.names = paste(paste("absdiff",if(a$pow!=1) a$pow else "",sep=""), covname, sep="."), #coef.names: required
-       inputs = c(a$pow,nodecov),  # We need to include the nodal covariate for this term
-       dependence = FALSE # So we don't use MCMC if not necessary
-       )
+  list(
+    name = "absdiff", #name: required
+    coef.names = paste(
+      paste("absdiff", if (a$pow != 1) a$pow else "", sep = ""),
+      covname,
+      sep = "."
+    ), #coef.names: required
+    inputs = c(a$pow, nodecov), # We need to include the nodal covariate for this term
+    dependence = FALSE # So we don't use MCMC if not necessary
+  )
 }
 
 
@@ -455,7 +804,7 @@ InitErgmTerm.absdiff <- function(nw, arglist, ..., version = namespaceVersion("e
 #' @description This term adds one statistic for every possible nonzero distinct
 #'	 value of `abs(attr[i]-attr[j])` in the network. The value of each such
 #'	 statistic is the number of edges in the network with the corresponding
-#'	 absolute difference. 
+#'	 absolute difference.
 #'
 #' @usage
 #' # binary: absdiffcat(attr,
@@ -475,21 +824,36 @@ InitErgmTerm.absdiff <- function(nw, arglist, ..., version = namespaceVersion("e
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.absdiffcat <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.absdiffcat <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attrname","base"),
-                        vartypes = c("character","numeric"),
-                        required = c(TRUE,FALSE),
-                        dep.warn = list(FALSE, "levels"))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attrname", "base"),
+      vartypes = c("character", "numeric"),
+      required = c(TRUE, FALSE),
+      dep.warn = list(FALSE, "levels")
+    )
     attrarg <- a$attrname
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attr","base","levels"),
-                        vartypes = c(ERGM_VATTR_SPEC,"numeric",ERGM_LEVELS_SPEC),
-                        required = c(TRUE,FALSE,FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attr", "base", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
     attrarg <- a$attr
   }
   ### Process the arguments
@@ -497,23 +861,33 @@ InitErgmTerm.absdiffcat <- function(nw, arglist, ..., version = namespaceVersion
   attrname <- attr(nodecov, "name")
 
   unodecov <- unique(nodecov)
-  u <- sort(unique(as.vector(abs(outer(unodecov,unodecov,"-")))),na.last=NA)
-  u <- u[u>0]
-  
+  u <- sort(
+    unique(as.vector(abs(outer(unodecov, unodecov, "-")))),
+    na.last = NA
+  )
+  u <- u[u > 0]
+
   u <- ergm_attr_levels(a$levels, nodecov, nw, levels = u)
-  
-  if((!hasName(attr(a,"missing"), "levels") || attr(a,"missing")["levels"]) && any(NVL(a$base,0)!=0)) u <- u[-a$base]
-  if (length(u)==0)
-    ergm_Init_abort ("Argument to absdiffcat() has too few distinct differences")
+
+  if (
+    (!hasName(attr(a, "missing"), "levels") || attr(a, "missing")["levels"]) &&
+      any(NVL(a$base, 0) != 0)
+  ) {
+    u <- u[-a$base]
+  }
+  if (length(u) == 0) {
+    ergm_Init_abort("Argument to absdiffcat() has too few distinct differences")
+  }
 
   ### Construct the list to return
   inputs <- c(u, nodecov)
   attr(inputs, "ParamsBeforeCov") <- length(u) # See comment at top of file
-  list(name="absdiffcat",                                  #name: required
-       coef.names = paste("absdiff", attrname, u, sep="."), #coef.names: required
-       inputs = inputs,
-       dependence = FALSE # So we don't use MCMC if not necessary
-       )
+  list(
+    name = "absdiffcat", #name: required
+    coef.names = paste("absdiff", attrname, u, sep = "."), #coef.names: required
+    inputs = inputs,
+    dependence = FALSE # So we don't use MCMC if not necessary
+  )
 }
 
 
@@ -550,42 +924,66 @@ InitErgmTerm.absdiffcat <- function(nw, arglist, ..., version = namespaceVersion
 #' @concept categorical nodal attribute
 InitErgmTerm.altkstar <- function(nw, arglist, ...) {
   ### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=NULL,
-                      varnames = c("lambda","fixed"),
-                      vartypes = c("numeric","logical"),
-                      defaultvalues = list(NULL,FALSE),
-                      required = c(FALSE,FALSE))
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = FALSE,
+    bipartite = NULL,
+    varnames = c("lambda", "fixed"),
+    vartypes = c("numeric", "logical"),
+    defaultvalues = list(NULL, FALSE),
+    required = c(FALSE, FALSE)
+  )
   ### Process the arguments
-  if(!a$fixed){ # This is a curved exponential family model
-    if(!is.null(a$lambda)) warning("In term 'altkstar': decay parameter 'lambda' passed with 'fixed=FALSE'. 'lambda' will be ignored. To specify an initial value for 'lambda', use the 'init' control parameter.", call.=FALSE)
-    d <- 1:(network.size(nw)-1)
-    map <- function(x,n,...) {
-      i <- 1:n
-      x[1]*(x[2]*((1-1/x[2])^i + i) - 1)
+  if (!a$fixed) {
+    # This is a curved exponential family model
+    if (!is.null(a$lambda)) {
+      warning(
+        "In term 'altkstar': decay parameter 'lambda' passed with 'fixed=FALSE'. 'lambda' will be ignored. To specify an initial value for 'lambda', use the 'init' control parameter.",
+        call. = FALSE
+      )
     }
-    gradient <- function(x,n,...) {
+    d <- 1:(network.size(nw) - 1)
+    map <- function(x, n, ...) {
       i <- 1:n
-      rbind(x[2]*((1-1/x[2])^i + i) - 1,
-            x[1]*(i - 1 + (x[2]*x[2]-x[2]+i)*((1-1/x[2])^(i-1))/(x[2]*x[2])))
+      x[1] * (x[2] * ((1 - 1 / x[2])^i + i) - 1)
+    }
+    gradient <- function(x, n, ...) {
+      i <- 1:n
+      rbind(
+        x[2] * ((1 - 1 / x[2])^i + i) - 1,
+        x[1] *
+          (i -
+            1 +
+            (x[2] * x[2] - x[2] + i) * ((1 - 1 / x[2])^(i - 1)) / (x[2] * x[2]))
+      )
     }
     ### Construct the list to return
-    outlist <- list(name="degree",                 #name: required
-       coef.names = paste("altkstar#", d, sep=""), #coef.names: required
-       inputs = d, map=map, gradient=gradient,
-       params=list(altkstar=NULL, altkstar.lambda=a$lambda),
-       minpar = c(-Inf, 0)
-       )
+    outlist <- list(
+      name = "degree", #name: required
+      coef.names = paste("altkstar#", d, sep = ""), #coef.names: required
+      inputs = d,
+      map = map,
+      gradient = gradient,
+      params = list(altkstar = NULL, altkstar.lambda = a$lambda),
+      minpar = c(-Inf, 0)
+    )
   } else {
-    if(is.null(a$lambda)) stop("Term 'altkstar' with 'fixed=TRUE' requires a decay parameter 'lambda'.", call.=FALSE)
-    coef.names = paste("altkstar", a$lambda, sep=".")
-    outlist <- list (name="altkstar",                      #name: required
-                     coef.names = coef.names,
-                     inputs=a$lambda
-                     )
+    if (is.null(a$lambda)) {
+      stop(
+        "Term 'altkstar' with 'fixed=TRUE' requires a decay parameter 'lambda'.",
+        call. = FALSE
+      )
+    }
+    coef.names <- paste("altkstar", a$lambda, sep = ".")
+    outlist <- list(
+      name = "altkstar", #name: required
+      coef.names = coef.names,
+      inputs = a$lambda
+    )
   }
   outlist
 }
-
 
 
 ################################################################################
@@ -595,7 +993,7 @@ InitErgmTerm.altkstar <- function(nw, arglist, ...) {
 #' @description This term adds one network statistic to the model equal to the
 #'   number of pairs of actors for which exactly one of
 #'   \eqn{(i{\rightarrow}j)}{(i,j)} or \eqn{(j{\rightarrow}i)}{(j,i)} exists.
-#'   
+#'
 #' @usage
 #' # binary: asymmetric(attr=NULL, diff=FALSE, keep=NULL, levels=NULL)
 #'
@@ -615,23 +1013,38 @@ InitErgmTerm.altkstar <- function(nw, arglist, ...) {
 #' @concept dyad-independent
 #' @concept triad-related
 
-InitErgmTerm.asymmetric <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.asymmetric <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
-                        varnames = c("attrname", "diff", "keep"),
-                        vartypes = c("character", "logical", "numeric"),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, "levels"))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      bipartite = NULL,
+      varnames = c("attrname", "diff", "keep"),
+      vartypes = c("character", "logical", "numeric"),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels")
+    )
     attrarg <- a$attrname
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
-                        varnames = c("attr", "diff", "keep", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL, NULL),
-                        required = c(FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, "levels", FALSE))
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      bipartite = NULL,
+      varnames = c("attr", "diff", "keep", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL, NULL),
+      required = c(FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels", FALSE)
+    )
     attrarg <- a$attr
   }
   ### Process the arguments
@@ -639,26 +1052,33 @@ InitErgmTerm.asymmetric <- function(nw, arglist, ..., version = namespaceVersion
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(a$levels, nodecov, nw, levels = sort(unique(nodecov)))
-    if((!hasName(attr(a,"missing"), "levels") || attr(a,"missing")["levels"]) && !is.null(a$keep)) u <- u[a$keep]
+    if (
+      (!hasName(attr(a, "missing"), "levels") ||
+        attr(a, "missing")["levels"]) &&
+        !is.null(a$keep)
+    ) {
+      u <- u[a$keep]
+    }
     #   Recode to numeric
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
     # All of the "nomatch" should be given unique IDs so they never match:
-    dontmatch <- nodecov==(length(u)+1)
+    dontmatch <- nodecov == (length(u) + 1)
     nodecov[dontmatch] <- length(u) + (1:sum(dontmatch))
-    ui <- seq(along=u)
+    ui <- seq(along = u)
   }
   ### Construct the list to return
-  out <- list(name="asymmetric",                      #name: required
-              coef.names = "asymmetric",              #coef.names: required
-              minval = 0,
-              maxval = network.dyadcount(nw,FALSE)/2
-              ) 
+  out <- list(
+    name = "asymmetric", #name: required
+    coef.names = "asymmetric", #coef.names: required
+    minval = 0,
+    maxval = network.dyadcount(nw, FALSE) / 2
+  )
   if (!is.null(attrarg)) {
     if (a$diff) {
-      out$coef.names <- paste("asymmetric", attrname, u, sep=".")
+      out$coef.names <- paste("asymmetric", attrname, u, sep = ".")
       out$inputs <- c(ui, nodecov)
     } else {
-      out$coef.names <- paste("asymmetric", attrname, sep=".")
+      out$coef.names <- paste("asymmetric", attrname, sep = ".")
       out$inputs <- nodecov
     }
   }
@@ -670,12 +1090,12 @@ InitErgmTerm.asymmetric <- function(nw, arglist, ..., version = namespaceVersion
 
 #' @templateVar name attrcov
 #' @title Edge covariate by attribute pairing
-#' 
+#'
 #' @description This term adds one statistic to the model, equal to the sum of the covariate values
 #'   for each edge appearing in the network, where the covariate value for a given edge is determined by its mixing type on
 #'   `attr`. Undirected networks are regarded as having undirected mixing, and it is assumed that `mat` is symmetric
 #'   in that case.
-#'   
+#'
 #'   This term can be useful for simulating large networks with many mixing types, where `nodemix` would be slow due to
 #'   the large number of statistics, and `edgecov` cannot be used because an adjacency matrix would be too big.
 #'
@@ -691,49 +1111,56 @@ InitErgmTerm.asymmetric <- function(nw, arglist, ..., version = namespaceVersion
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.attrcov <- function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "mat"),
-                      vartypes = c(ERGM_VATTR_SPEC, "matrix"))
+InitErgmTerm.attrcov <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "mat"),
+    vartypes = c(ERGM_VATTR_SPEC, "matrix")
+  )
 
-
-  if(is.bipartite(nw)) {
-    b1nodecov <- ergm_get_vattr(a$attr, nw, bip="b1")
-    b2nodecov <- ergm_get_vattr(a$attr, nw, bip="b2")
+  if (is.bipartite(nw)) {
+    b1nodecov <- ergm_get_vattr(a$attr, nw, bip = "b1")
+    b2nodecov <- ergm_get_vattr(a$attr, nw, bip = "b2")
 
     attrname <- attr(b1nodecov, "name")
-    
+
     b1levels <- sort(unique(b1nodecov))
     b2levels <- sort(unique(b2nodecov))
-    
+
     nodecov <- c(match(b1nodecov, b1levels), match(b2nodecov, b2levels))
-  
-    if(NROW(a$mat) != length(b1levels) || NCOL(a$mat) != length(b2levels)) {
+
+    if (NROW(a$mat) != length(b1levels) || NCOL(a$mat) != length(b2levels)) {
       ergm_Init_stop("mat has wrong dimensions for attr")
     }
   } else {
     nodecov <- ergm_get_vattr(a$attr, nw)
     attrname <- attr(nodecov, "name")
-    
+
     levels <- sort(unique(nodecov))
     nodecov <- match(nodecov, levels)
-      
-    if(NROW(a$mat) != length(levels) || NCOL(a$mat) != length(levels)) {
+
+    if (NROW(a$mat) != length(levels) || NCOL(a$mat) != length(levels)) {
       ergm_Init_stop("mat has wrong dimensions for attr")
     }
   }
-  
-  list(name = "attrcov", 
-       coef.names = paste("attrcov", attrname, sep = "."),
-       dependence = FALSE,
-       inputs = NULL, # passed by name below
-       nr = NROW(a$mat),
-       nc = NCOL(a$mat),
-       mat = if(is.double(a$mat)) a$mat else as.double(a$mat), # do not transpose, and only coerce if we have to, as a$mat can be quite large
-       nodecov = c(0L, nodecov) - 1L # two shifts to make the C code cleaner
-       )
-}
 
+  list(
+    name = "attrcov",
+    coef.names = paste("attrcov", attrname, sep = "."),
+    dependence = FALSE,
+    inputs = NULL, # passed by name below
+    nr = NROW(a$mat),
+    nc = NCOL(a$mat),
+    mat = if (is.double(a$mat)) a$mat else as.double(a$mat), # do not transpose, and only coerce if we have to, as a$mat can be quite large
+    nodecov = c(0L, nodecov) - 1L # two shifts to make the C code cleaner
+  )
+}
 
 
 #=======================InitErgmTerm functions:  B============================#
@@ -745,7 +1172,7 @@ InitErgmTerm.attrcov <- function (nw, arglist, ..., version = namespaceVersion("
 #' @description This term adds one
 #'   network statistic to the model, equal to the number of nodes in the first
 #'   mode of the network with degree 2 or higher. The first mode of a bipartite
-#'   network object is sometimes known as the "actor" mode. 
+#'   network object is sometimes known as the "actor" mode.
 #'   This term can only be
 #'   used with undirected bipartite networks.
 #'
@@ -766,48 +1193,71 @@ InitErgmTerm.attrcov <- function (nw, arglist, ..., version = namespaceVersion("
 #' @concept undirected
 #' @concept categorical nodal attribute
 
-InitErgmTerm.b1concurrent<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b1concurrent <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("by", "levels"),
-                        vartypes = c("character", "character,numeric,logical"),
-                        required = c(FALSE, FALSE))
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("by", "levels"),
+      vartypes = c("character", "character,numeric,logical"),
+      required = c(FALSE, FALSE)
+    )
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("by", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(FALSE, FALSE))
-    levels <- a$levels    
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("by", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      required = c(FALSE, FALSE)
+    )
+    levels <- a$levels
   }
 
   ### Process the arguments
   byarg <- a$by
-  if(!is.null(byarg)) {
+  if (!is.null(byarg)) {
     nodecov <- ergm_get_vattr(byarg, nw, bip = "b1")
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    
-    nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
+
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
     # Combine degree and u into 2xk matrix, where k=length(d)*length(u)
     lu <- length(u)
-    ui <- seq(along=u)
+    ui <- seq(along = u)
   }
-  if(!is.null(byarg)) {
-    if(length(u)==0) {return(NULL)}
+  if (!is.null(byarg)) {
+    if (length(u) == 0) {
+      return(NULL)
+    }
     # See comment in d_b1concurrent_by_attr function
     name <- "b1concurrent_by_attr"
-    coef.names<-paste("b1concurrent",".", attrname, u, sep="")
+    coef.names <- paste("b1concurrent", ".", attrname, u, sep = "")
     inputs <- c(ui, nodecov)
-  }else{
+  } else {
     name <- "b1concurrent"
-    coef.names<-paste("b1concurrent",sep="")
+    coef.names <- paste("b1concurrent", sep = "")
     inputs <- NULL
   }
-  list(name = name, coef.names = coef.names, inputs = inputs, dependence = TRUE,
-       minval = 0, maxval = b1.size(nw))
+  list(
+    name = name,
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = TRUE,
+    minval = 0,
+    maxval = b1.size(nw)
+  )
 }
 
 ################################################################################
@@ -819,8 +1269,8 @@ InitErgmTerm.b1concurrent<-function(nw, arglist, ..., version = namespaceVersion
 #'   such statistic equals the number of nodes of the first mode
 #'   ("actors") in the network of degree greater than or equal to
 #'   `from[i]` but strictly less than `to[i]` , i.e. with edge count
-#'   in semiopen interval `[from,to)` . 
-#'   
+#'   in semiopen interval `[from,to)` .
+#'
 #'   This term can only be used with bipartite networks; for directed networks
 #'   see `idegrange` and `odegrange` . For undirected networks,
 #'   see `degrange` , and see `b2degrange`
@@ -837,8 +1287,22 @@ InitErgmTerm.b1concurrent<-function(nw, arglist, ..., version = namespaceVersion
 #'
 #' @concept bipartite
 #' @concept undirected
-InitErgmTerm.b1degrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degrange_impl("b1", NULL, TRUE, nw, arglist, ..., version=version, degname="o")
+InitErgmTerm.b1degrange <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degrange_impl(
+    "b1",
+    NULL,
+    TRUE,
+    nw,
+    arglist,
+    ...,
+    version = version,
+    degname = "o"
+  )
 }
 
 ################################################################################
@@ -849,7 +1313,7 @@ InitErgmTerm.b1degrange<-function(nw, arglist, ..., version = namespaceVersion("
 #'   value of `attr(i)` for all edges \eqn{(i,j)} in the network. This
 #'   term may only be used with bipartite networks. For categorical attributes,
 #'   see `b1factor` .
-#'   
+#'
 #' @usage
 #' # binary: b1cov(attr)
 #'
@@ -864,31 +1328,62 @@ InitErgmTerm.b1degrange<-function(nw, arglist, ..., version = namespaceVersion("
 #' @concept dyad-independent
 #' @concept quantitative nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b1cov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b1cov <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE, 
-                        varnames = c("attrname","transform","transformname"),
-                        vartypes = c("character","function","character"),
-                        defaultvalues = list(NULL,function(x)x,""),
-                        required = c(TRUE,FALSE,FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attrname", "transform", "transformname"),
+      vartypes = c("character", "function", "character"),
+      defaultvalues = list(NULL, function(x) x, ""),
+      required = c(TRUE, FALSE, FALSE)
+    )
     ### Process the arguments
-    attrname<-a$attrname
-    f<-a$transform
-    f.name<-a$transformname
-    coef.names <- paste(paste("b1cov",f.name,sep=""),attrname,sep=".")
-    nodecov <- f(get.node.attr(nw, attrname, "b1cov", numeric = TRUE)[seq_len(b1.size(nw))])
-  }else{
+    attrname <- a$attrname
+    f <- a$transform
+    f.name <- a$transformname
+    coef.names <- paste(paste("b1cov", f.name, sep = ""), attrname, sep = ".")
+    nodecov <- f(get.node.attr(
+      nw,
+      attrname,
+      "b1cov",
+      numeric = TRUE
+    )[seq_len(b1.size(nw))])
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE, 
-                        varnames = c("attr"),
-                        vartypes = c(ERGM_VATTR_SPEC))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attr"),
+      vartypes = c(ERGM_VATTR_SPEC)
+    )
     ### Process the arguments
-    nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", bip = "b1", multiple="matrix")
+    nodecov <- ergm_get_vattr(
+      a$attr,
+      nw,
+      accept = "numeric",
+      bip = "b1",
+      multiple = "matrix"
+    )
     coef.names <- nodecov_names(nodecov, "b1cov")
   }
   # C implementation is identical
-  list(name="nodeocov", coef.names=coef.names, inputs=c(nodecov), dependence=FALSE)
+  list(
+    name = "nodeocov",
+    coef.names = coef.names,
+    inputs = c(nodecov),
+    dependence = FALSE
+  )
 }
 
 
@@ -900,12 +1395,12 @@ InitErgmTerm.b1cov<-function (nw, arglist, ..., version = namespaceVersion("ergm
 #'   each element in `d` ; the \eqn{i}th such statistic equals the number of
 #'   nodes of degree `d[i]` in the first mode of a bipartite network, i.e.
 #'   with exactly `d[i]` edges. The first mode of a bipartite network object
-#'   is sometimes known as the "actor" mode. 
-#'   
+#'   is sometimes known as the "actor" mode.
+#'
 #' @usage
 #' # binary: b1degree(d, by=NULL, levels=NULL)
 #'
-#' @param d a vector of distinct integers. 
+#' @param d a vector of distinct integers.
 #'
 #' @template ergmTerm-by
 #'
@@ -917,8 +1412,22 @@ InitErgmTerm.b1cov<-function (nw, arglist, ..., version = namespaceVersion("ergm
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b1degree <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degree_impl("b1", NULL, TRUE, nw, arglist, ..., version=version, degname="o")
+InitErgmTerm.b1degree <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degree_impl(
+    "b1",
+    NULL,
+    TRUE,
+    nw,
+    arglist,
+    ...,
+    version = version,
+    degname = "o"
+  )
 }
 
 
@@ -935,17 +1444,24 @@ InitErgmTerm.b1degree <- function(nw, arglist, ..., version = namespaceVersion("
 #' @usage
 #' # binary: b1dsp(d)
 #'
-#' @param d a vector of distinct integers. 
+#' @param d a vector of distinct integers.
 #'
 #' @template ergmTerm-cache-sp
 #' @template ergmTerm-general
 #'
 #' @concept bipartite
 #' @concept undirected
-InitErgmTerm.b1dsp <- function(nw, arglist, cache.sp=TRUE, ...){
-  .d_sp_impl("b1", nw, arglist, cache.sp,
-             function(d, nw, ...) replace(rep_along(d, 0), d == 0, choose(b1.size(nw), 2)),
-             ...)
+InitErgmTerm.b1dsp <- function(nw, arglist, cache.sp = TRUE, ...) {
+  .d_sp_impl(
+    "b1",
+    nw,
+    arglist,
+    cache.sp,
+    function(d, nw, ...) {
+      replace(rep_along(d, 0), d == 0, choose(b1.size(nw), 2))
+    },
+    ...
+  )
 }
 
 
@@ -958,7 +1474,7 @@ InitErgmTerm.b1dsp <- function(nw, arglist, cache.sp=TRUE, ...){
 #'   gives the number of times a node with that attribute in the first mode of
 #'   the network appears in an edge. The first mode of a bipartite network object
 #'   is sometimes known as the "actor" mode.
-#'   
+#'
 #' @usage
 #' # binary: b1factor(attr, base=1, levels=-1)
 #'
@@ -980,47 +1496,69 @@ InitErgmTerm.b1dsp <- function(nw, arglist, cache.sp=TRUE, ...){
 #' @concept dyad-independent
 #' @concept frequently-used
 #' @concept categorical nodal attribute
-InitErgmTerm.b1factor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b1factor <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("attrname", "base", "levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, 1, NULL),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attrname", "base", "levels"),
+      vartypes = c("character", "numeric", "character,numeric,logical"),
+      defaultvalues = list(NULL, 1, NULL),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("attr", "base", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, 1, LEVELS_BASE1),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
-    attrarg <- a$attr                        
-    levels <- a$levels    
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attr", "base", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, 1, LEVELS_BASE1),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
 
-  ### Process the arguments  
+  ### Process the arguments
   nodecov <- ergm_get_vattr(attrarg, nw, bip = "b1")
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-  if (attr(a,"missing")["levels"] && any(NVL(a$base,0)!=0)) {
+  if (attr(a, "missing")["levels"] && any(NVL(a$base, 0) != 0)) {
     u <- u[-a$base]
   }
 
-  if (length(u)==0) { # Get outta here!  (can happen if user passes attribute with one value)
+  if (length(u) == 0) {
+    # Get outta here!  (can happen if user passes attribute with one value)
     return()
-  } 
+  }
   #   Recode to numeric
-  nodepos <- match(nodecov,u,nomatch=0)-1
+  nodepos <- match(nodecov, u, nomatch = 0) - 1
 
   ### Construct the list to return
   inputs <- nodepos
-  list(name="nodeofactor", coef.names=paste("b1factor", attrname, paste(u), sep="."), inputs=inputs, dependence=FALSE, minval=0)
+  list(
+    name = "nodeofactor",
+    coef.names = paste("b1factor", attrname, paste(u), sep = "."),
+    inputs = inputs,
+    dependence = FALSE,
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1048,23 +1586,37 @@ InitErgmTerm.b1factor<-function (nw, arglist, ..., version = namespaceVersion("e
 #' @concept undirected
 #' @concept dyad-independent
 
-InitErgmTerm.b1sociality<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                      varnames = c("nodes"),
-                      vartypes = c(ERGM_LEVELS_SPEC),
-                      defaultvalues = list(-1),
-                      required = c(FALSE))
-                      
+InitErgmTerm.b1sociality <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = FALSE,
+    bipartite = TRUE,
+    varnames = c("nodes"),
+    vartypes = c(ERGM_LEVELS_SPEC),
+    defaultvalues = list(-1),
+    required = c(FALSE)
+  )
+
   d <- ergm_attr_levels(a$nodes, 1:b1.size(nw), nw, 1:b1.size(nw))
-  
-  ld<-length(d)
-  if(ld==0){return(NULL)}
 
-  coef.names <- paste("b1sociality",d,sep="")
-  inputs <- c(d,0) # Input requires a "guard" value.
+  ld <- length(d)
+  if (ld == 0) {
+    return(NULL)
+  }
 
-  list(name="sociality", coef.names = coef.names, inputs = inputs, minval = 0, maxval = b2.size(nw),
-       conflicts.constraints = "b1degrees", dependence = FALSE)
+  coef.names <- paste("b1sociality", d, sep = "")
+  inputs <- c(d, 0) # Input requires a "guard" value.
+
+  list(
+    name = "sociality",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0,
+    maxval = b2.size(nw),
+    conflicts.constraints = "b1degrees",
+    dependence = FALSE
+  )
 }
 
 ################################################################################
@@ -1079,7 +1631,7 @@ InitErgmTerm.b1sociality<-function(nw, arglist, ...) {
 #'   a set of \eqn{k} different nodes \eqn{\{O_1, \dots, O_k\}}{\{O[1], ..., O[k]\}} such that the
 #'   ties \eqn{\{N, O_i\}}{\{N, O[i]\}} exist for \eqn{i=1, \dots, k}.
 #'   This term can only be used for
-#'   undirected bipartite networks. 
+#'   undirected bipartite networks.
 #'
 #' @usage
 #' # binary: b1star(k, attr=NULL, levels=NULL)
@@ -1093,25 +1645,40 @@ InitErgmTerm.b1sociality<-function(nw, arglist, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b1star <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b1star <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attrname", "levels"),
-                         vartypes = c("numeric", "character", "character,numeric,logical"),
-                         defaultvalues = list(NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attrname", "levels"),
+      vartypes = c("numeric", "character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attr", "levels"),
-                         vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                         defaultvalues = list(NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE))  
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attr", "levels"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels  
+    levels <- a$levels
   }
   ### Process the arguments
   if (!is.null(attrarg)) {
@@ -1120,19 +1687,22 @@ InitErgmTerm.b1star <- function(nw, arglist, ..., version = namespaceVersion("er
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
     # Recode to numeric
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
     name <- "ostar"
-    coef.names <- paste("b1star", a$k, ".", attrname, sep="")
+    coef.names <- paste("b1star", a$k, ".", attrname, sep = "")
     inputs <- c(a$k, nodecov)
     attr(inputs, "ParamsBeforeCov") <- length(a$k)
-  } 
-  else {
+  } else {
     name <- "ostar"
-    coef.names <- paste("b1star",a$k,sep="")
+    coef.names <- paste("b1star", a$k, sep = "")
     inputs <- a$k
   }
-  list(name = name, coef.names = coef.names, #name and coef.names: required
-       inputs = inputs, minval = 0)
+  list(
+    name = name,
+    coef.names = coef.names, #name and coef.names: required
+    inputs = inputs,
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1172,22 +1742,37 @@ InitErgmTerm.b1star <- function(nw, arglist, ..., version = namespaceVersion("er
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b1starmix <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b1starmix <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attrname", "base", "diff"),
-                         vartypes = c("numeric", "character", "numeric", "logical"),
-                         defaultvalues = list(NULL, NULL, NULL, TRUE),
-                         required = c(TRUE, TRUE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attrname", "base", "diff"),
+      vartypes = c("numeric", "character", "numeric", "logical"),
+      defaultvalues = list(NULL, NULL, NULL, TRUE),
+      required = c(TRUE, TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
   } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attr", "base", "diff"),
-                         vartypes = c("numeric", ERGM_VATTR_SPEC, "numeric", "logical"),
-                         defaultvalues = list(NULL, NULL, NULL, TRUE),
-                         required = c(TRUE, TRUE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attr", "base", "diff"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, "numeric", "logical"),
+      defaultvalues = list(NULL, NULL, NULL, TRUE),
+      required = c(TRUE, TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
   }
   ### Process the arguments
@@ -1196,37 +1781,51 @@ InitErgmTerm.b1starmix <- function(nw, arglist, ..., version = namespaceVersion(
   attrname <- attr(nodecov, "name")
   u <- sort(unique(nodecov))
   # Recode to numeric
-  nodecov <- match(nodecov,u,nomatch=length(u)+1)
-  if (length(a$k) > 1) 
-    { ergm_Init_stop("Only a single scalar k may be used with each b1starmix term") }
+  nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+  if (length(a$k) > 1) {
+    ergm_Init_stop(
+      "Only a single scalar k may be used with each b1starmix term"
+    )
+  }
   b1namescov <- sort(unique(nodecov[1:nb1]))
-  b2namescov <- sort(unique(nodecov[(1+nb1):network.size(nw)]))
-  b1nodecov <- match(nodecov[1:nb1],b1namescov)
-  b2nodecov <- match(nodecov[(1+nb1):network.size(nw)],b2namescov)
+  b2namescov <- sort(unique(nodecov[(1 + nb1):network.size(nw)]))
+  b1nodecov <- match(nodecov[1:nb1], b1namescov)
+  b2nodecov <- match(nodecov[(1 + nb1):network.size(nw)], b2namescov)
   namescov <- u[c(b1namescov, b2namescov)]
   nr <- length(b1namescov)
   nc <- length(b2namescov)
   nodecov <- c(b1nodecov, b2nodecov + nr)
   if (a$diff) {
-    u <- cbind(rep(1:nr,nc), nr + rep(1:nc, each=nr))
-    if (any(NVL(a$base,0)!=0)) { u <- u[-a$base,] }
+    u <- cbind(rep(1:nr, nc), nr + rep(1:nc, each = nr))
+    if (any(NVL(a$base, 0) != 0)) {
+      u <- u[-a$base, ]
+    }
     name <- "b1starmix"
-    coef.names <- paste("b1starmix", a$k, attrname,
-                        apply(matrix(namescov[u],ncol=2), 1,paste,collapse="."), 
-                        sep=".")
-    inputs <- c(a$k, nodecov, u[,1], u[,2])
+    coef.names <- paste(
+      "b1starmix",
+      a$k,
+      attrname,
+      apply(matrix(namescov[u], ncol = 2), 1, paste, collapse = "."),
+      sep = "."
+    )
+    inputs <- c(a$k, nodecov, u[, 1], u[, 2])
     attr(inputs, "ParamsBeforeCov") <- length(a$k) # should be 1
-  }
-  else {
+  } else {
     u <- 1:nr
-    if (any(NVL(a$base,0)!=0)) { u <- u[-a$base] }
+    if (any(NVL(a$base, 0) != 0)) {
+      u <- u[-a$base]
+    }
     name <- "b1starmixhomophily"
-    coef.names <- paste("b1starmix", a$k, attrname, namescov[u], sep=".")
+    coef.names <- paste("b1starmix", a$k, attrname, namescov[u], sep = ".")
     inputs <- c(a$k, nodecov, u)
     attr(inputs, "ParamsBeforeCov") <- length(a$k) # should be 1
   }
-  list(name = name, coef.names = coef.names, #name and coef.names: required
-       inputs = inputs, minval = 0)
+  list(
+    name = name,
+    coef.names = coef.names, #name and coef.names: required
+    inputs = inputs,
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1239,7 +1838,7 @@ InitErgmTerm.b1starmix <- function(nw, arglist, ..., version = namespaceVersion(
 #'   distinct categories of two stars according to these two attributes is
 #'   \eqn{n_1(n_2)(n_2+1)/2}. By default, this model term creates a distinct statistic
 #'   counting each of these categories.
-#'   
+#'
 #' @usage
 #' # binary: b1twostar(b1attr, b2attr, base=NULL, b1levels=NULL, b2levels=NULL, levels2=NULL)
 #'
@@ -1256,71 +1855,141 @@ InitErgmTerm.b1starmix <- function(nw, arglist, ..., version = namespaceVersion(
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b1twostar <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b1twostar <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("b1attrname", "b2attrname", "base", "b1levels", "b2levels"),
-                         vartypes = c("character", "character", "numeric", "character,numeric,logical", "character,numeric,logical"),
-                         defaultvalues = list(NULL, NULL, NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE, FALSE, FALSE),
-                         dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("b1attrname", "b2attrname", "base", "b1levels", "b2levels"),
+      vartypes = c(
+        "character",
+        "character",
+        "numeric",
+        "character,numeric,logical",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE)
+    )
     b1attrarg <- a$b1attrname
     b2attrarg <- a$b2attrname
-    b1levels <- if(!is.null(a$b1levels)) I(a$b1levels) else NULL
-    b2levels <- if(!is.null(a$b2levels)) I(a$b2levels) else NULL
-  }else{
+    b1levels <- if (!is.null(a$b1levels)) I(a$b1levels) else NULL
+    b2levels <- if (!is.null(a$b2levels)) I(a$b2levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("b1attr", "b2attr", "base", "b1levels", "b2levels", "levels2"),
-                         vartypes = c(ERGM_VATTR_SPEC, ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                         defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                         dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c(
+        "b1attr",
+        "b2attr",
+        "base",
+        "b1levels",
+        "b2levels",
+        "levels2"
+      ),
+      vartypes = c(
+        ERGM_VATTR_SPEC,
+        ERGM_VATTR_SPEC,
+        "numeric",
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE)
+    )
     b1attrarg <- a$b1attr
     b2attrarg <- a$b2attr
     b1levels <- a$b1levels
     b2levels <- a$b2levels
   }
-  
+
   ### Process the arguments
   n <- network.size(nw)
-  
+
   b1nodecov <- ergm_get_vattr(b1attrarg, nw, bip = "b1")
   b1attrname <- attr(b1nodecov, "name")
   b1u <- ergm_attr_levels(b1levels, b1nodecov, nw, sort(unique(b1nodecov)))
-  
-  if(is.null(b2attrarg)) { b2attrarg <- b1attrarg }
+
+  if (is.null(b2attrarg)) {
+    b2attrarg <- b1attrarg
+  }
   b2nodecov <- ergm_get_vattr(b2attrarg, nw, bip = "b2")
-  b2attrname <- attr(b2nodecov, "name")  
+  b2attrname <- attr(b2nodecov, "name")
   b2u <- ergm_attr_levels(b2levels, b2nodecov, nw, sort(unique(b2nodecov)))
 
   nr <- length(b1u)
   nc <- length(b2u)
-  
-  levels2.grid <- expand.grid(row = b1u, col = b2u, col2 = b2u, stringsAsFactors=FALSE)
+
+  levels2.grid <- expand.grid(
+    row = b1u,
+    col = b2u,
+    col2 = b2u,
+    stringsAsFactors = FALSE
+  )
   indices2.grid <- expand.grid(row = 1:nr, col = 1:nc, col2 = 1:nc)
-  
-  levels2.list <- transpose(levels2.grid[indices2.grid$col <= indices2.grid$col2,])
-  indices2.grid <- indices2.grid[indices2.grid$col <= indices2.grid$col2,]
-  
-  levels2.sel <- if((!hasName(attr(a,"missing"), "levels2") || attr(a,"missing")["levels2"]) && any(a$base != 0)) levels2.list[-a$base]
-                 else ergm_attr_levels(a$levels2, list(row = b1nodecov, col = b2nodecov, col2 = b2nodecov), nw, levels2.list)
-  
-  rows2keep <- match(levels2.sel,levels2.list, NA)
+
+  levels2.list <- transpose(levels2.grid[
+    indices2.grid$col <= indices2.grid$col2,
+  ])
+  indices2.grid <- indices2.grid[indices2.grid$col <= indices2.grid$col2, ]
+
+  levels2.sel <- if (
+    (!hasName(attr(a, "missing"), "levels2") ||
+      attr(a, "missing")["levels2"]) &&
+      any(a$base != 0)
+  ) {
+    levels2.list[-a$base]
+  } else {
+    ergm_attr_levels(
+      a$levels2,
+      list(row = b1nodecov, col = b2nodecov, col2 = b2nodecov),
+      nw,
+      levels2.list
+    )
+  }
+
+  rows2keep <- match(levels2.sel, levels2.list, NA)
   rows2keep <- rows2keep %[!f]% is.na
 
-  u <- indices2.grid[rows2keep,]
-  
+  u <- indices2.grid[rows2keep, ]
+
   # Recode to numeric
-  b1nodecov <- match(b1nodecov,b1u,nomatch=length(b1u)+1)
-  b2nodecov <- match(b2nodecov,b2u,nomatch=length(b2u)+1)
-  
-  coef.names <- paste("b1twostar", b1attrname, b1u[u[,1]],  b2attrname,
-                      apply(matrix(b2u[cbind(u[,2], u[,3])],ncol=2), 1, paste, collapse="."),
-                      sep=".")
-  list(name = "b1twostar", coef.names = coef.names, #name and coef.names: required
-       inputs = c(b1nodecov, b2nodecov, u[,1], u[,2], u[,3]), minval = 0)
+  b1nodecov <- match(b1nodecov, b1u, nomatch = length(b1u) + 1)
+  b2nodecov <- match(b2nodecov, b2u, nomatch = length(b2u) + 1)
+
+  coef.names <- paste(
+    "b1twostar",
+    b1attrname,
+    b1u[u[, 1]],
+    b2attrname,
+    apply(
+      matrix(b2u[cbind(u[, 2], u[, 3])], ncol = 2),
+      1,
+      paste,
+      collapse = "."
+    ),
+    sep = "."
+  )
+  list(
+    name = "b1twostar",
+    coef.names = coef.names, #name and coef.names: required
+    inputs = c(b1nodecov, b2nodecov, u[, 1], u[, 2], u[, 3]),
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1330,9 +1999,9 @@ InitErgmTerm.b1twostar <- function(nw, arglist, ..., version = namespaceVersion(
 #' @description This term adds one
 #'   network statistic to the model, equal to the number of nodes in the second
 #'   mode of the network with degree 2 or higher. The second mode of a bipartite
-#'   network object is sometimes known as the "event" mode. 
+#'   network object is sometimes known as the "event" mode.
 #'   Without the optional argument, this statistic is equivalent to `b2mindegree(2)`.
-#'   
+#'
 #' @usage
 #' # binary: b2concurrent(by=NULL)
 #'
@@ -1346,51 +2015,74 @@ InitErgmTerm.b1twostar <- function(nw, arglist, ..., version = namespaceVersion(
 #' @concept bipartite
 #' @concept undirected
 #' @concept frequently-used
-InitErgmTerm.b2concurrent<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b2concurrent <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("by", "levels"),
-                        vartypes = c("character", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL),
-                        required = c(FALSE, FALSE))
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("by", "levels"),
+      vartypes = c("character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL),
+      required = c(FALSE, FALSE)
+    )
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("by", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL),
-                        required = c(FALSE, FALSE))
-    levels <- a$levels    
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("by", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL),
+      required = c(FALSE, FALSE)
+    )
+    levels <- a$levels
   }
 
   ### Process the arguments
   byarg <- a$by
 
-  if(!is.null(byarg)) {
+  if (!is.null(byarg)) {
     nodecov <- ergm_get_vattr(byarg, nw, bip = "b2")
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    
-    nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
+
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
     # Combine degree and u into 2xk matrix, where k=length(d)*length(u)
     lu <- length(u)
-    ui <- seq(along=u)
+    ui <- seq(along = u)
   }
-  if(!is.null(byarg)) {
-    if(length(u)==0) {return(NULL)}
+  if (!is.null(byarg)) {
+    if (length(u) == 0) {
+      return(NULL)
+    }
     # See comment in d_b2concurrent_by_attr function
-    coef.names <- paste("b2concurrent",".", attrname,u, sep="")
+    coef.names <- paste("b2concurrent", ".", attrname, u, sep = "")
     name <- "b2concurrent_by_attr"
     inputs <- c(ui, nodecov)
-  }else{
+  } else {
     coef.names <- "b2concurrent"
     name <- "b2concurrent"
     inputs <- NULL
   }
-  list(name = name, coef.names = coef.names, inputs = inputs,
-       dependence = TRUE, minval = 0, maxval = b2.size(nw))
+  list(
+    name = name,
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = TRUE,
+    minval = 0,
+    maxval = b2.size(nw)
+  )
 }
 
 ################################################################################
@@ -1415,30 +2107,58 @@ InitErgmTerm.b2concurrent<-function(nw, arglist, ..., version = namespaceVersion
 #' @concept dyad-independent
 #' @concept quantitative nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b2cov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b2cov <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("attrname","transform","transformname"),
-                        vartypes = c("character","function","character"),
-                        defaultvalues = list(NULL,function(x)x,""),
-                        required = c(TRUE,FALSE,FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attrname", "transform", "transformname"),
+      vartypes = c("character", "function", "character"),
+      defaultvalues = list(NULL, function(x) x, ""),
+      required = c(TRUE, FALSE, FALSE)
+    )
     ### Process the arguments
-    attrname<-a$attrname
-    f<-a$transform
-    f.name<-a$transformname
-    coef.names <- paste(paste("b2cov",f.name,sep=""),attrname,sep=".")
-    nodecov <- f(get.node.attr(nw, attrname, "b2cov", numeric=TRUE)[(b1.size(nw)+1):network.size(nw)])
-  }else{
+    attrname <- a$attrname
+    f <- a$transform
+    f.name <- a$transformname
+    coef.names <- paste(paste("b2cov", f.name, sep = ""), attrname, sep = ".")
+    nodecov <- f(get.node.attr(nw, attrname, "b2cov", numeric = TRUE)[
+      (b1.size(nw) + 1):network.size(nw)
+    ])
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("attr"),
-                        vartypes = c(ERGM_VATTR_SPEC))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attr"),
+      vartypes = c(ERGM_VATTR_SPEC)
+    )
     ### Process the arguments
-    nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", bip = "b2", multiple="matrix")
+    nodecov <- ergm_get_vattr(
+      a$attr,
+      nw,
+      accept = "numeric",
+      bip = "b2",
+      multiple = "matrix"
+    )
     coef.names <- nodecov_names(nodecov, "b2cov")
   }
-  list(name="b2cov", coef.names=coef.names, inputs=c(nodecov), dependence=FALSE)
+  list(
+    name = "b2cov",
+    coef.names = coef.names,
+    inputs = c(nodecov),
+    dependence = FALSE
+  )
 }
 
 
@@ -1451,8 +2171,8 @@ InitErgmTerm.b2cov<-function (nw, arglist, ..., version = namespaceVersion("ergm
 #'   such statistic equals the number of nodes of the second mode
 #'   ("events") in the network of degree greater than or equal to
 #'   `from[i]` but strictly less than `to[i]` , i.e. with edge count
-#'   in semiopen interval `[from,to)` . 
-#'   
+#'   in semiopen interval `[from,to)` .
+#'
 #'   This term can only be used with bipartite networks; for directed networks
 #'   see `idegrange` and `odegrange` . For undirected networks,
 #'   see `degrange` , and see `b1degrange`
@@ -1469,10 +2189,23 @@ InitErgmTerm.b2cov<-function (nw, arglist, ..., version = namespaceVersion("ergm
 #'
 #' @concept bipartite
 #' @concept undirected
-InitErgmTerm.b2degrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degrange_impl("b2", NULL, TRUE, nw, arglist, ..., version=version, degname="i")
+InitErgmTerm.b2degrange <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degrange_impl(
+    "b2",
+    NULL,
+    TRUE,
+    nw,
+    arglist,
+    ...,
+    version = version,
+    degname = "i"
+  )
 }
-
 
 
 ################################################################################
@@ -1483,7 +2216,7 @@ InitErgmTerm.b2degrange<-function(nw, arglist, ..., version = namespaceVersion("
 #'   each element in `d` ; the \eqn{i} th such statistic equals the number of
 #'   nodes of degree `d[i]` in the second mode of a bipartite network, i.e.
 #'   with exactly `d[i]` edges. The second mode of a bipartite network
-#'   object is sometimes known as the "event" mode. 
+#'   object is sometimes known as the "event" mode.
 #'
 #' @usage
 #' # binary: b2degree(d, by=NULL)
@@ -1502,8 +2235,22 @@ InitErgmTerm.b2degrange<-function(nw, arglist, ..., version = namespaceVersion("
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b2degree <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degree_impl("b2", NULL, TRUE, nw, arglist, ..., version=version, degname="i")
+InitErgmTerm.b2degree <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degree_impl(
+    "b2",
+    NULL,
+    TRUE,
+    nw,
+    arglist,
+    ...,
+    version = version,
+    degname = "i"
+  )
 }
 
 ################################################################################
@@ -1525,10 +2272,17 @@ InitErgmTerm.b2degree <- function(nw, arglist, ..., version = namespaceVersion("
 #'
 #' @concept bipartite
 #' @concept undirected
-InitErgmTerm.b2dsp <- function(nw, arglist, cache.sp=TRUE, ...){
-  .d_sp_impl("b2", nw, arglist, cache.sp,
-             function(d, nw, ...) replace(rep_along(d, 0), d==0, (b2.size(nw))*(b2.size(nw)-1)/2),
-             ...)
+InitErgmTerm.b2dsp <- function(nw, arglist, cache.sp = TRUE, ...) {
+  .d_sp_impl(
+    "b2",
+    nw,
+    arglist,
+    cache.sp,
+    function(d, nw, ...) {
+      replace(rep_along(d, 0), d == 0, (b2.size(nw)) * (b2.size(nw) - 1) / 2)
+    },
+    ...
+  )
 }
 
 ################################################################################
@@ -1540,7 +2294,7 @@ InitErgmTerm.b2dsp <- function(nw, arglist, cache.sp=TRUE, ...){
 #'   gives the number of times a node with that attribute in the second mode of
 #'   the network appears in an edge. The second mode of a bipartite network
 #'   object is sometimes known as the "event" mode.
-#'   
+#'
 #' @usage
 #' # binary: b2factor(attr, base=1, levels=-1)
 #'
@@ -1562,27 +2316,42 @@ InitErgmTerm.b2dsp <- function(nw, arglist, cache.sp=TRUE, ...){
 #' @concept dyad-independent
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b2factor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b2factor <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("attrname", "base", "levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, 1, NULL),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attrname", "base", "levels"),
+      vartypes = c("character", "numeric", "character,numeric,logical"),
+      defaultvalues = list(NULL, 1, NULL),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                        varnames = c("attr", "base", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, 1, LEVELS_BASE1),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
-    attrarg <- a$attr                        
-    levels <- a$levels    
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("attr", "base", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, 1, LEVELS_BASE1),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
 
   ### Process the arguments
@@ -1590,19 +2359,26 @@ InitErgmTerm.b2factor<-function (nw, arglist, ..., version = namespaceVersion("e
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-    if (attr(a,"missing")["levels"] && any(NVL(a$base,0)!=0)) {
+  if (attr(a, "missing")["levels"] && any(NVL(a$base, 0) != 0)) {
     u <- u[-a$base]
   }
 
-  if (length(u)==0) { # Get outta here!  (can happen if user passes attribute with one value)
+  if (length(u) == 0) {
+    # Get outta here!  (can happen if user passes attribute with one value)
     return()
   }
   #   Recode to numeric
-  nodepos <- match(nodecov,u,nomatch=0)-1
+  nodepos <- match(nodecov, u, nomatch = 0) - 1
 
   ### Construct the list to return
   inputs <- nodepos
-  list(name="b2factor", coef.names=paste("b2factor", attrname, paste(u), sep="."), inputs=inputs, dependence=FALSE, minval=0)
+  list(
+    name = "b2factor",
+    coef.names = paste("b2factor", attrname, paste(u), sep = "."),
+    inputs = inputs,
+    dependence = FALSE,
+    minval = 0
+  )
 }
 
 
@@ -1632,23 +2408,43 @@ InitErgmTerm.b2factor<-function (nw, arglist, ..., version = namespaceVersion("e
 #' @concept bipartite
 #' @concept undirected
 #' @concept dyad-independent
-InitErgmTerm.b2sociality<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
-                      varnames = c("nodes"),
-                      vartypes = c(ERGM_LEVELS_SPEC),
-                      defaultvalues = list(-1),
-                      required = c(FALSE))
-                      
-  nb1 <- b1.size(nw)
-  d <- ergm_attr_levels(a$nodes, (1 + nb1):network.size(nw), nw, (1 + nb1):network.size(nw))
-  
-  ld<-length(d)
-  if(ld==0){return(NULL)}
+InitErgmTerm.b2sociality <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = FALSE,
+    bipartite = TRUE,
+    varnames = c("nodes"),
+    vartypes = c(ERGM_LEVELS_SPEC),
+    defaultvalues = list(-1),
+    required = c(FALSE)
+  )
 
-  coef.names <- paste("b2sociality",d,sep="")
-  inputs <- c(d,0) # Input requires a "guard" value.
-  
-  list(name="sociality", coef.names=coef.names, inputs=inputs, minval=0, maxval=nb1, conflicts.constraints="b2degrees", dependence=FALSE)
+  nb1 <- b1.size(nw)
+  d <- ergm_attr_levels(
+    a$nodes,
+    (1 + nb1):network.size(nw),
+    nw,
+    (1 + nb1):network.size(nw)
+  )
+
+  ld <- length(d)
+  if (ld == 0) {
+    return(NULL)
+  }
+
+  coef.names <- paste("b2sociality", d, sep = "")
+  inputs <- c(d, 0) # Input requires a "guard" value.
+
+  list(
+    name = "sociality",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0,
+    maxval = nb1,
+    conflicts.constraints = "b2degrees",
+    dependence = FALSE
+  )
 }
 
 
@@ -1663,7 +2459,7 @@ InitErgmTerm.b2sociality<-function(nw, arglist, ...) {
 #'   the "event" mode. A \eqn{k} -star is defined to be a center node \eqn{N} and
 #'   a set of \eqn{k} different nodes \eqn{\{O_1, \dots, O_k\}}{\{O[1], ..., O[k]\}} such that the
 #'   ties \eqn{\{N, O_i\}} exist for \eqn{i=1, \dots, k} . This term can only be used for
-#'   undirected bipartite networks. 
+#'   undirected bipartite networks.
 #'
 #' @usage
 #' # binary: b2star(k, attr=NULL, levels=NULL)
@@ -1678,46 +2474,64 @@ InitErgmTerm.b2sociality<-function(nw, arglist, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b2star <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b2star <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attrname", "levels"),
-                         vartypes = c("numeric", "character", "character,numeric,logical"),
-                         defaultvalues = list(NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attrname", "levels"),
+      vartypes = c("numeric", "character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attr", "levels"),
-                         vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                         defaultvalues = list(NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE))  
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attr", "levels"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels  
+    levels <- a$levels
   }
   ### Process the arguments
   if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    
+
     # Recode to numeric
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
     name <- "istar"
-    coef.names <- paste("b2star", a$k, ".", attrname, sep="")
+    coef.names <- paste("b2star", a$k, ".", attrname, sep = "")
     inputs <- c(a$k, nodecov)
     attr(inputs, "ParamsBeforeCov") <- length(a$k)
-  } 
-  else {
+  } else {
     name <- "istar"
-    coef.names <- paste("b2star",a$k,sep="")
+    coef.names <- paste("b2star", a$k, sep = "")
     inputs <- a$k
   }
-  list(name = name, coef.names = coef.names, #name and coef.names: required
-       inputs = inputs, minval=0)
+  list(
+    name = name,
+    coef.names = coef.names, #name and coef.names: required
+    inputs = inputs,
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1746,22 +2560,37 @@ InitErgmTerm.b2star <- function(nw, arglist, ..., version = namespaceVersion("er
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b2starmix <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b2starmix <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attrname", "base", "diff"),
-                         vartypes = c("numeric", "character", "numeric", "logical"),
-                         defaultvalues = list(NULL, NULL, NULL, TRUE),
-                         required = c(TRUE, TRUE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attrname", "base", "diff"),
+      vartypes = c("numeric", "character", "numeric", "logical"),
+      defaultvalues = list(NULL, NULL, NULL, TRUE),
+      required = c(TRUE, TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
   } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("k", "attr", "base", "diff"),
-                         vartypes = c("numeric", ERGM_VATTR_SPEC, "numeric", "logical"),
-                         defaultvalues = list(NULL, NULL, NULL, TRUE),
-                         required = c(TRUE, TRUE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("k", "attr", "base", "diff"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, "numeric", "logical"),
+      defaultvalues = list(NULL, NULL, NULL, TRUE),
+      required = c(TRUE, TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
   }
   ### Process the arguments
@@ -1770,37 +2599,51 @@ InitErgmTerm.b2starmix <- function(nw, arglist, ..., version = namespaceVersion(
   attrname <- attr(nodecov, "name")
   u <- sort(unique(nodecov))
   # Recode to numeric
-  nodecov <- match(nodecov,u,nomatch=length(u)+1)
-  if (length(a$k) > 1) 
-    { ergm_Init_stop("Only a single scalar k may be used with each b2starmix term") }
+  nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+  if (length(a$k) > 1) {
+    ergm_Init_stop(
+      "Only a single scalar k may be used with each b2starmix term"
+    )
+  }
   b1namescov <- sort(unique(nodecov[1:nb1]))
-  b2namescov <- sort(unique(nodecov[(1+nb1):network.size(nw)]))
-  b1nodecov <- match(nodecov[1:nb1],b1namescov)
-  b2nodecov <- match(nodecov[(1+nb1):network.size(nw)],b2namescov)
+  b2namescov <- sort(unique(nodecov[(1 + nb1):network.size(nw)]))
+  b1nodecov <- match(nodecov[1:nb1], b1namescov)
+  b2nodecov <- match(nodecov[(1 + nb1):network.size(nw)], b2namescov)
   namescov <- u[c(b1namescov, b2namescov)]
   nr <- length(b1namescov)
   nc <- length(b2namescov)
   nodecov <- c(b1nodecov, b2nodecov + nr)
   if (a$diff) {
-    u <- cbind(rep(1:nr,nc), nr + rep(1:nc, each=nr))
-    if (any(NVL(a$base,0)!=0)) { u <- u[-a$base,] }
+    u <- cbind(rep(1:nr, nc), nr + rep(1:nc, each = nr))
+    if (any(NVL(a$base, 0) != 0)) {
+      u <- u[-a$base, ]
+    }
     name <- "b2starmix"
-    coef.names <- paste("b2starmix", a$k, attrname,
-                        apply(matrix(namescov[u[,2:1]],ncol=2), 1,paste,collapse="."), 
-                        sep=".")
-    inputs <- c(a$k, nodecov, u[,1], u[,2])
+    coef.names <- paste(
+      "b2starmix",
+      a$k,
+      attrname,
+      apply(matrix(namescov[u[, 2:1]], ncol = 2), 1, paste, collapse = "."),
+      sep = "."
+    )
+    inputs <- c(a$k, nodecov, u[, 1], u[, 2])
     attr(inputs, "ParamsBeforeCov") <- length(a$k) # should be 1
-  }
-  else {
-    u <- nr+(1:nc)
-    if (any(NVL(a$base,0)!=0)) { u <- u[-a$base] }
+  } else {
+    u <- nr + (1:nc)
+    if (any(NVL(a$base, 0) != 0)) {
+      u <- u[-a$base]
+    }
     name <- "b2starmixhomophily"
-    coef.names <- paste("b2starmix", a$k, attrname, namescov[u], sep=".")
+    coef.names <- paste("b2starmix", a$k, attrname, namescov[u], sep = ".")
     inputs <- c(a$k, nodecov, u)
     attr(inputs, "ParamsBeforeCov") <- length(a$k) # should be 1
   }
-  list(name = name, coef.names = coef.names, #name and coef.names: required
-       inputs = inputs, minval=0)
+  list(
+    name = name,
+    coef.names = coef.names, #name and coef.names: required
+    inputs = inputs,
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1826,71 +2669,141 @@ InitErgmTerm.b2starmix <- function(nw, arglist, ..., version = namespaceVersion(
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b2twostar <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.b2twostar <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("b1attrname", "b2attrname", "base", "b1levels", "b2levels"),
-                         vartypes = c("character", "character", "numeric", "character,numeric,logical", "character,numeric,logical"),
-                         defaultvalues = list(NULL, NULL, NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c("b1attrname", "b2attrname", "base", "b1levels", "b2levels"),
+      vartypes = c(
+        "character",
+        "character",
+        "numeric",
+        "character,numeric,logical",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE)
+    )
     b1attrarg <- a$b1attrname
     b2attrarg <- a$b2attrname
-    b1levels <- if(!is.null(a$b1levels)) I(a$b1levels) else NULL
-    b2levels <- if(!is.null(a$b2levels)) I(a$b2levels) else NULL
-  }else{
+    b1levels <- if (!is.null(a$b1levels)) I(a$b1levels) else NULL
+    b2levels <- if (!is.null(a$b2levels)) I(a$b2levels) else NULL
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
-                         varnames = c("b1attr", "b2attr", "base", "b1levels", "b2levels", "levels2"),
-                         vartypes = c(ERGM_VATTR_SPEC, ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                         defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
-                         required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = TRUE,
+      varnames = c(
+        "b1attr",
+        "b2attr",
+        "base",
+        "b1levels",
+        "b2levels",
+        "levels2"
+      ),
+      vartypes = c(
+        ERGM_VATTR_SPEC,
+        ERGM_VATTR_SPEC,
+        "numeric",
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE)
+    )
     b1attrarg <- a$b1attr
     b2attrarg <- a$b2attr
     b1levels <- a$b1levels
     b2levels <- a$b2levels
   }
-  
+
   ### Process the arguments
   n <- network.size(nw)
-  
+
   b1nodecov <- ergm_get_vattr(b1attrarg, nw, bip = "b1")
   b1attrname <- attr(b1nodecov, "name")
   b1u <- ergm_attr_levels(b1levels, b1nodecov, nw, sort(unique(b1nodecov)))
-  
-  if(is.null(b2attrarg)) { b2attrarg <- b1attrarg }
+
+  if (is.null(b2attrarg)) {
+    b2attrarg <- b1attrarg
+  }
   b2nodecov <- ergm_get_vattr(b2attrarg, nw, bip = "b2")
-  b2attrname <- attr(b2nodecov, "name")  
+  b2attrname <- attr(b2nodecov, "name")
   b2u <- ergm_attr_levels(b2levels, b2nodecov, nw, sort(unique(b2nodecov)))
 
   nr <- length(b1u)
   nc <- length(b2u)
-  
-  levels2.grid <- expand.grid(row = b2u, col = b1u, col2 = b1u, stringsAsFactors=FALSE)
+
+  levels2.grid <- expand.grid(
+    row = b2u,
+    col = b1u,
+    col2 = b1u,
+    stringsAsFactors = FALSE
+  )
   indices2.grid <- expand.grid(row = 1:nc, col = 1:nr, col2 = 1:nr)
-  
-  levels2.list <- transpose(levels2.grid[indices2.grid$col <= indices2.grid$col2,])
-  indices2.grid <- indices2.grid[indices2.grid$col <= indices2.grid$col2,]
-  
-  levels2.sel <- if((!hasName(attr(a,"missing"), "levels2") || attr(a,"missing")["levels2"]) && any(NVL(a$base,0)!=0)) levels2.list[-a$base]
-                 else ergm_attr_levels(a$levels2, list(row = b2nodecov, col = b1nodecov, col2 = b1nodecov), nw, levels2.list)
-  
-  rows2keep <- match(levels2.sel,levels2.list, NA)
+
+  levels2.list <- transpose(levels2.grid[
+    indices2.grid$col <= indices2.grid$col2,
+  ])
+  indices2.grid <- indices2.grid[indices2.grid$col <= indices2.grid$col2, ]
+
+  levels2.sel <- if (
+    (!hasName(attr(a, "missing"), "levels2") ||
+      attr(a, "missing")["levels2"]) &&
+      any(NVL(a$base, 0) != 0)
+  ) {
+    levels2.list[-a$base]
+  } else {
+    ergm_attr_levels(
+      a$levels2,
+      list(row = b2nodecov, col = b1nodecov, col2 = b1nodecov),
+      nw,
+      levels2.list
+    )
+  }
+
+  rows2keep <- match(levels2.sel, levels2.list, NA)
   rows2keep <- rows2keep %[!f]% is.na
-  
-  u <- indices2.grid[rows2keep,]
-  
+
+  u <- indices2.grid[rows2keep, ]
+
   # Recode to numeric
-  b1nodecov <- match(b1nodecov,b1u,nomatch=length(b1u)+1)
-  b2nodecov <- match(b2nodecov,b2u,nomatch=length(b2u)+1)
-  
-  coef.names <- paste("b2twostar", b2attrname, b2u[u[,1]],  b1attrname,
-                      apply(matrix(b1u[cbind(u[,2], u[,3])],ncol=2), 1, paste, collapse="."),
-                      sep=".")
-  list(name = "b2twostar", coef.names = coef.names, #name and coef.names: required
-       inputs = c(b1nodecov, b2nodecov, u[,1], u[,2], u[,3]), minval=0)
+  b1nodecov <- match(b1nodecov, b1u, nomatch = length(b1u) + 1)
+  b2nodecov <- match(b2nodecov, b2u, nomatch = length(b2u) + 1)
+
+  coef.names <- paste(
+    "b2twostar",
+    b2attrname,
+    b2u[u[, 1]],
+    b1attrname,
+    apply(
+      matrix(b1u[cbind(u[, 2], u[, 3])], ncol = 2),
+      1,
+      paste,
+      collapse = "."
+    ),
+    sep = "."
+  )
+  list(
+    name = "b2twostar",
+    coef.names = coef.names, #name and coef.names: required
+    inputs = c(b1nodecov, b2nodecov, u[, 1], u[, 2], u[, 3]),
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -1912,28 +2825,27 @@ InitErgmTerm.b2twostar <- function(nw, arglist, ..., version = namespaceVersion(
 #' @concept triad-related
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.balance<-function (nw, arglist, ...) {
+InitErgmTerm.balance <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-    
-  list(name="balance", coef.names="balance", dependence=TRUE, minval=0)
+
+  list(name = "balance", coef.names = "balance", dependence = TRUE, minval = 0)
 }
 
 
 #=======================InitErgmTerm functions:  C============================#
-
 
 ################################################################################
 
 #' @templateVar name concurrent
 #' @title Concurrent node count
 #' @description This term adds one network statistic to the model, equal to the number of
-#'   nodes in the network with degree 2 or higher. 
+#'   nodes in the network with degree 2 or higher.
 #'   This term can only be used with undirected
 #'   networks.
 #'
 #' @usage
 #' # binary: concurrent(by=NULL, levels=NULL)
-#' 
+#'
 #' @param by this optional argument specifies a vertex attribute (see Specifying Vertex attributes and Levels (`?nodal_attributes`) for details.)
 #'   It functions just like the `by` argument of the `degree` term.
 #'
@@ -1941,49 +2853,68 @@ InitErgmTerm.balance<-function (nw, arglist, ...) {
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.concurrent<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("by", "levels"),
-                        vartypes = c("character", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL),
-                        required = c(FALSE, FALSE))
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL                        
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("by", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL),
-                        required = c(FALSE, FALSE))
-    levels <- a$levels    
+InitErgmTerm.concurrent <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("by", "levels"),
+      vartypes = c("character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL),
+      required = c(FALSE, FALSE)
+    )
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("by", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL),
+      required = c(FALSE, FALSE)
+    )
+    levels <- a$levels
   }
   byarg <- a$by
-  if(!is.null(byarg)) {
+  if (!is.null(byarg)) {
     nodecov <- ergm_get_vattr(byarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-    nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
     # Combine degree and u into 2xk matrix, where k=length(d)*length(u)
     lu <- length(u)
-    ui <- seq(along=u)
-
+    ui <- seq(along = u)
   }
-  if(!is.null(byarg)) {
-    if(length(u)==0) {return(NULL)}
+  if (!is.null(byarg)) {
+    if (length(u) == 0) {
+      return(NULL)
+    }
     # See comment in d_concurrent_by_attr function
-    coef.names <- paste("concurrent",".", attrname,u, sep="")
+    coef.names <- paste("concurrent", ".", attrname, u, sep = "")
     name <- "concurrent_by_attr"
     inputs <- c(ui, nodecov)
-  }else{
+  } else {
     coef.names <- "concurrent"
     name <- "concurrent"
     inputs <- NULL
   }
-  list(name=name, coef.names=coef.names, inputs=inputs, dependence=TRUE, minval = 0, maxval=network.size(nw))
+  list(
+    name = name,
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = TRUE,
+    minval = 0,
+    maxval = network.size(nw)
+  )
 }
-
-
 
 
 ################################################################################
@@ -1992,7 +2923,7 @@ InitErgmTerm.concurrent<-function(nw, arglist, ..., version = namespaceVersion("
 #' @title Cyclic triples
 #' @description By default, this term adds one
 #'   statistic to the model, equal to the number of cyclic triples in the
-#'   network, defined as a set of edges of the form \eqn{\{(i{\rightarrow}j), (j{\rightarrow}k), (k{\rightarrow}i)\}}{\{(i,j), (j,k), (k,i)\}} . 
+#'   network, defined as a set of edges of the form \eqn{\{(i{\rightarrow}j), (j{\rightarrow}k), (k{\rightarrow}i)\}}{\{(i,j), (j,k), (k,i)\}} .
 #'
 #' @usage
 #' # binary: ctriple(attr=NULL, diff=FALSE, levels=NULL)
@@ -2009,53 +2940,66 @@ InitErgmTerm.concurrent<-function(nw, arglist, ..., version = namespaceVersion("
 #'
 #' @note for all directed networks, `triangle` is equal to
 #'   `ttriple+ctriple` , so at most two of these three terms can be in a
-#'   model. 
+#'   model.
 #'
 #' @concept directed
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.ctriple<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("attrname","diff", "levels"),
-                        vartypes = c("character","logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL,FALSE,NULL),
-                        required = c(FALSE,FALSE,FALSE))
+InitErgmTerm.ctriple <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attrname", "diff", "levels"),
+      vartypes = c("character", "logical", "character,numeric,logical"),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL                    
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("attr","diff", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL,FALSE,NULL),
-                        required = c(FALSE,FALSE,FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attr", "diff", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels  
+    levels <- a$levels
   }
-  diff <- a$diff;
-  if(!is.null(attrarg)){
+  diff <- a$diff
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-    ui <- seq(along=u)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+    ui <- seq(along = u)
     if (!diff) {
-      coef.names <- paste("ctriple",attrname,sep=".")
+      coef.names <- paste("ctriple", attrname, sep = ".")
       inputs <- c(nodecov)
     } else {
       #  Number of input parameters before covariates equals number of
       #  unique elements in nodecov, namely length(u)
-      coef.names <- paste("ctriple", attrname, u, sep=".")
+      coef.names <- paste("ctriple", attrname, u, sep = ".")
       inputs <- c(ui, nodecov)
       attr(inputs, "ParamsBeforeCov") <- length(ui)
     }
-  }else{
-#    No attributes (or diff)
-#    No covariates, so no need for "ParamsBeforeCov"
+  } else {
+    #    No attributes (or diff)
+    #    No covariates, so no need for "ParamsBeforeCov"
     coef.names <- "ctriple"
     inputs <- NULL
   }
-  list(name="ctriple", coef.names=coef.names, inputs=inputs, minval = 0)
+  list(name = "ctriple", coef.names = coef.names, inputs = inputs, minval = 0)
 }
 
 #' @templateVar name ctriple
@@ -2063,7 +3007,7 @@ InitErgmTerm.ctriple<-function (nw, arglist, ..., version = namespaceVersion("er
 #' @aliases ctriad-ergmTerm
 #' @usage
 #' # binary: ctriad
-InitErgmTerm.ctriad<-InitErgmTerm.ctriple
+InitErgmTerm.ctriad <- InitErgmTerm.ctriple
 
 ################################################################################
 
@@ -2072,7 +3016,7 @@ InitErgmTerm.ctriad<-InitErgmTerm.ctriple
 #' @description This term adds one network statistic to the model for each value of `k` ,
 #'   corresponding to the number of `k` -cycles (or, alternately, semicycles)
 #'   in the graph.
-#'   
+#'
 #'   This term can be used with either directed or undirected networks.
 #'
 #' @usage
@@ -2081,12 +3025,12 @@ InitErgmTerm.ctriad<-InitErgmTerm.ctriple
 #' @param k a vector of integers giving the cycle lengths to count.
 #'   Directed cycle lengths may range from `2` to `N` (the network size); undirected
 #'   cycle lengths and semicycle lengths may range from `3` to `N` ; length 2 semicycles
-#'   are not currently supported. 
-#'   
+#'   are not currently supported.
+#'
 #' @param semi an optional logical indicating whether semicycles
 #'   (rather than directed cycles) should be counted; this is ignored in the
 #'   undirected case.
-#'   
+#'
 #' @template ergmTerm-general
 #'
 #' @param directed 2-cycles are equivalent to mutual dyads.
@@ -2095,50 +3039,64 @@ InitErgmTerm.ctriad<-InitErgmTerm.ctriple
 #' @concept undirected
 InitErgmTerm.cycle <- function(nw, arglist, ...) {
   ### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist,
-                     varnames = c("k","semi"),
-                     vartypes = c("numeric","logical"),
-                     defaultvalues = list(NULL,FALSE),
-                     required = c(TRUE,FALSE))
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("k", "semi"),
+    vartypes = c("numeric", "logical"),
+    defaultvalues = list(NULL, FALSE),
+    required = c(TRUE, FALSE)
+  )
   ### Process the arguments
-  if(any(a$k > network.size(nw))) {
-    ergm_Init_warning("cycles of length greater than the network size cannot exist and their statistics will be omitted")
+  if (any(a$k > network.size(nw))) {
+    ergm_Init_warning(
+      "cycles of length greater than the network size cannot exist and their statistics will be omitted"
+    )
     a$k <- a$k[a$k <= network.size(nw)]
   }
 
-  if(!is.directed(nw) && any(a$k < 3)) {
-    ergm_Init_warning("cycles of length less than 3 cannot exist in an undirected network and their statistics will be omitted")
-    a$k <- a$k[a$k >= 3]  
+  if (!is.directed(nw) && any(a$k < 3)) {
+    ergm_Init_warning(
+      "cycles of length less than 3 cannot exist in an undirected network and their statistics will be omitted"
+    )
+    a$k <- a$k[a$k >= 3]
   }
 
-  if(any(a$k < 2)) {
-    ergm_Init_warning("cycles of length less than 2 cannot exist and their statistics will be omitted")
+  if (any(a$k < 2)) {
+    ergm_Init_warning(
+      "cycles of length less than 2 cannot exist and their statistics will be omitted"
+    )
     a$k <- a$k[a$k >= 2]
   }
-  
-  if(is.directed(nw) && a$semi && any(a$k == 2)) {
-    ergm_Init_warning("semicycles of length 2 are not currently supported and their statistics will be omitted")
-    a$k <- a$k[a$k >= 3]  
+
+  if (is.directed(nw) && a$semi && any(a$k == 2)) {
+    ergm_Init_warning(
+      "semicycles of length 2 are not currently supported and their statistics will be omitted"
+    )
+    a$k <- a$k[a$k >= 3]
   }
 
-  if (length(a$k)==0) return(NULL)
+  if (length(a$k) == 0) {
+    return(NULL)
+  }
 
-  semi<-is.directed(nw)&&a$semi  #Are we computing semicycles?
+  semi <- is.directed(nw) && a$semi #Are we computing semicycles?
   ### Construct the list to return
-  if(semi)
-    basenam<-"semicycle"
-  else
-    basenam<-"cycle"
-  list(name="cycle",                            #name: required
-       coef.names = paste(basenam, a$k, sep=""),  #coef.names: required
-       iinputs = c(a$semi, max(a$k), (2:max(a$k)) %in% a$k),
-       minval = 0)
+  if (semi) {
+    basenam <- "semicycle"
+  } else {
+    basenam <- "cycle"
+  }
+  list(
+    name = "cycle", #name: required
+    coef.names = paste(basenam, a$k, sep = ""), #coef.names: required
+    iinputs = c(a$semi, max(a$k), (2:max(a$k)) %in% a$k),
+    minval = 0
+  )
 }
 
 
-
 #=======================InitErgmTerm functions:  D============================#
-
 
 ################################################################################
 
@@ -2161,14 +3119,15 @@ InitErgmTerm.cycle <- function(nw, arglist, ...) {
 #' @references \insertAllCited{}
 #'
 #' @concept undirected
-InitErgmTerm.degcor<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE) 
+InitErgmTerm.degcor <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, directed = FALSE)
 
   ### Construct the list to return
-  list(name="degcor",                            #name: required
-       coef.names = "degcor",                    #coef.names: required
-       dependence = TRUE # So we don't use MCMC if not necessary
-       )
+  list(
+    name = "degcor", #name: required
+    coef.names = "degcor", #coef.names: required
+    dependence = TRUE # So we don't use MCMC if not necessary
+  )
 }
 
 ################################################################################
@@ -2185,18 +3144,18 @@ InitErgmTerm.degcor<-function (nw, arglist, ...) {
 #' @template ergmTerm-general
 #'
 #' @concept undirected
-InitErgmTerm.degcrossprod<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE) 
+InitErgmTerm.degcrossprod <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(nw, arglist, directed = FALSE)
   ### Construct the list to return
-  list(name="degcrossprod",                            #name: required
-       coef.names = "degcrossprod",                    #coef.names: required
-       inputs=2*summary(nw ~ edges),
-       dependence = TRUE # So we don't use MCMC if not necessary
-       )
+  list(
+    name = "degcrossprod", #name: required
+    coef.names = "degcrossprod", #coef.names: required
+    inputs = 2 * summary(nw ~ edges),
+    dependence = TRUE # So we don't use MCMC if not necessary
+  )
 }
 
 ################################################################################
-
 
 #' @templateVar name degrange
 #' @title Degree range
@@ -2224,10 +3183,14 @@ InitErgmTerm.degcrossprod<-function (nw, arglist, ...) {
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.degrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degrange_impl("", FALSE, NULL, nw, arglist, ..., version=version)
+InitErgmTerm.degrange <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degrange_impl("", FALSE, NULL, nw, arglist, ..., version = version)
 }
-
 
 
 ################################################################################
@@ -2237,7 +3200,7 @@ InitErgmTerm.degrange<-function(nw, arglist, ..., version = namespaceVersion("er
 #' @description This term adds one
 #'   network statistic to the model for each element in `d` ; the \eqn{i} th
 #'   such statistic equals the number of nodes in the network of degree
-#'   `d[i]` , i.e. with exactly `d[i]` edges. 
+#'   `d[i]` , i.e. with exactly `d[i]` edges.
 #'   This term can only be used with undirected networks; for directed networks
 #'   see `idegree` and `odegree` .
 #'
@@ -2253,8 +3216,13 @@ InitErgmTerm.degrange<-function(nw, arglist, ..., version = namespaceVersion("er
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.degree<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degree_impl("", FALSE, NULL, nw, arglist, ..., version=version)
+InitErgmTerm.degree <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degree_impl("", FALSE, NULL, nw, arglist, ..., version = version)
 }
 
 
@@ -2274,14 +3242,23 @@ InitErgmTerm.degree<-function(nw, arglist, ..., version = namespaceVersion("ergm
 #' @template ergmTerm-general
 #'
 #' @concept undirected
-InitErgmTerm.degree1.5<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="degreepopularity", coef.names="degree1.5",
-       minval=0, maxval=network.dyadcount(nw,FALSE)*sqrt(network.size(nw)-1), conflicts.constraints="degreedist")
+InitErgmTerm.degree1.5 <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = FALSE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "degreepopularity",
+    coef.names = "degree1.5",
+    minval = 0,
+    maxval = network.dyadcount(nw, FALSE) * sqrt(network.size(nw) - 1),
+    conflicts.constraints = "degreedist"
+  )
 }
 
 
@@ -2303,13 +3280,23 @@ InitErgmTerm.degree1.5<-function (nw, arglist, ...) {
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.density<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="density", coef.names="density", dependence=FALSE, minval = 0, maxval = 1, conflicts.constraints="edges")
+InitErgmTerm.density <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "density",
+    coef.names = "density",
+    dependence = FALSE,
+    minval = 0,
+    maxval = 1,
+    conflicts.constraints = "edges"
+  )
 }
 
 ################################################################################
@@ -2326,7 +3313,7 @@ InitErgmTerm.density<-function(nw, arglist, ...) {
 #'   subtracted from which, with tail being the origin of a directed edge
 #'   and head being its destination, and bipartite networks' edges being
 #'   treated as going from the first part (b1) to the second (b2).
-#'   
+#'
 #'   If `pow==0` , the exponentiation is replaced by the signum
 #'   function: `+1` if the difference is positive, `0` if there
 #'   is no difference, and `-1` if the difference is negative. Note
@@ -2334,7 +3321,7 @@ InitErgmTerm.density<-function(nw, arglist, ...) {
 #'   `sign.action` . The comparison is exact, so when using
 #'   calculated values of `attr` , ensure that values that you
 #'   want to be considered equal are, in fact, equal.
-#'   
+#'
 #' @usage
 #' # binary: diff(attr, pow=1, dir="t-h", sign.action="identity")
 #'
@@ -2342,7 +3329,7 @@ InitErgmTerm.density<-function(nw, arglist, ...) {
 #' @param pow exponent for the node difference
 #' @param dir determines which vertix's attribute is subtracted from which. Accepts: `"t-h"` (the default), `"tail-head"` , `"b1-b2"`, `"h-t"` , `"head-tail"` , and `"b2-b1"` .
 #' @param sign.action one of `"identity"`, `"abs"`, `"posonly"`, `"negonly"`. The following `sign.actions` are possible:
-#'   
+#'
 #'   - `"identity"` (the default) no transformation of the
 #'   difference regardless of sign
 #'
@@ -2368,48 +3355,84 @@ InitErgmTerm.density<-function(nw, arglist, ...) {
 #' @concept undirected
 #' @concept bipartite
 #' @concept quantitative nodal attribute
-InitErgmTerm.diff <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.diff <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attrname","pow", "dir", "sign.action"),
-                        vartypes = c("character","numeric", "character", "character"),
-                        defaultvalues = list(NULL,1, "t-h", "identity"),
-                        required = c(TRUE, FALSE, FALSE, FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attrname", "pow", "dir", "sign.action"),
+      vartypes = c("character", "numeric", "character", "character"),
+      defaultvalues = list(NULL, 1, "t-h", "identity"),
+      required = c(TRUE, FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attr","pow", "dir", "sign.action"),
-                        vartypes = c(ERGM_VATTR_SPEC,"numeric", "character", "character"),
-                        defaultvalues = list(NULL,1, "t-h", "identity"),
-                        required = c(TRUE, FALSE, FALSE, FALSE))
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attr", "pow", "dir", "sign.action"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", "character", "character"),
+      defaultvalues = list(NULL, 1, "t-h", "identity"),
+      required = c(TRUE, FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-  }  
-                        
+  }
+
   ### Process the arguments
-  nodecov <- ergm_get_vattr(attrarg, nw, accept="numeric")
+  nodecov <- ergm_get_vattr(attrarg, nw, accept = "numeric")
   attrname <- attr(nodecov, "name")
-  DIRS <- c("t-h", "tail-head", "b1-b2",
-            "h-t", "head-tail", "b2-b1")
+  DIRS <- c("t-h", "tail-head", "b1-b2", "h-t", "head-tail", "b2-b1")
   dir <- match.arg(tolower(a$dir), DIRS)
-  dir.mul <- if(match(dir, DIRS)<=3) +1 else -1
-  
+  dir.mul <- if (match(dir, DIRS) <= 3) +1 else -1
+
   SIGN.ACTIONS <- c("identity", "abs", "posonly", "negonly")
   sign.action <- match.arg(tolower(a$sign.action), SIGN.ACTIONS)
   sign.code <- match(sign.action, SIGN.ACTIONS)
 
-  if(sign.action!="abs" && !is.directed(nw) && !is.bipartite(nw)) ergm_Init_message("Note that behavior of term ", sQuote("diff()"), " on unipartite, undirected networks may be unexpected. See", sQuote("ergmTerm?diff"),"for more information.")
-  
+  if (sign.action != "abs" && !is.directed(nw) && !is.bipartite(nw)) {
+    ergm_Init_message(
+      "Note that behavior of term ",
+      sQuote("diff()"),
+      " on unipartite, undirected networks may be unexpected. See",
+      sQuote("ergmTerm?diff"),
+      "for more information."
+    )
+  }
+
   # 1 and 4 are sign codes that allow negative differences.
-  if(sign.code %in% c(1, 4) &&  a$pow!=round(a$pow)) ergm_Init_stop("In term diff(attr, pow, sign=",a$sign,"), pow must be an integer.")
-  
+  if (sign.code %in% c(1, 4) && a$pow != round(a$pow)) {
+    ergm_Init_stop(
+      "In term diff(attr, pow, sign=",
+      a$sign,
+      "), pow must be an integer."
+    )
+  }
+
   ### Construct the list to return
-  list(name="diff",                                     #name: required
-       coef.names = paste0("diff", if(a$pow!=1) a$pow else "", if(sign.action!="identity") paste0(".", sign.action), if(sign.action!="abs") paste0(".", dir), ".", attrname), #coef.names: required
-       iinputs = c(dir.mul, sign.code),
-       inputs = c(a$pow, nodecov),
-       dependence = FALSE # So we don't use MCMC if not necessary
-       )
+  list(
+    name = "diff", #name: required
+    coef.names = paste0(
+      "diff",
+      if (a$pow != 1) a$pow else "",
+      if (sign.action != "identity") paste0(".", sign.action),
+      if (sign.action != "abs") paste0(".", dir),
+      ".",
+      attrname
+    ), #coef.names: required
+    iinputs = c(dir.mul, sign.code),
+    inputs = c(a$pow, nodecov),
+    dependence = FALSE # So we don't use MCMC if not necessary
+  )
 }
 
 ################################################################################
@@ -2439,43 +3462,52 @@ InitErgmTerm.diff <- function(nw, arglist, ..., version = namespaceVersion("ergm
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative dyadic attribute
-InitErgmTerm.dyadcov<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("x","attrname"),
-                      vartypes = c("matrix,network,character","character"),
-                      required = c(TRUE,FALSE),
-                      argexpr = substitute(arglist))
+InitErgmTerm.dyadcov <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("x", "attrname"),
+    vartypes = c("matrix,network,character", "character"),
+    required = c(TRUE, FALSE),
+    argexpr = substitute(arglist)
+  )
 
-  l <- ergm_edgecov_args("dyadcov", nw, a); xm <- l$xm; cn <- l$cn
+  l <- ergm_edgecov_args("dyadcov", nw, a)
+  xm <- l$xm
+  cn <- l$cn
 
-  if(is.directed(nw)){
-   #Check for symmetry
-   # DH:  Since nw is directed, why are we testing for symmetry here?  
-   if (any(xm[upper.tri(xm)]!=t(xm)[upper.tri(xm)])){
-     xm[lower.tri(xm)]<-t(xm)[lower.tri(xm)]
-     ergm_Init_warning("asymmetric covariate in dyadcov; using upper triangle only")
-   }
-   coef.names <- paste(cn, c("mutual","utri","ltri"),sep=".")
-  }else{
-#  So it is undirected
+  if (is.directed(nw)) {
+    #Check for symmetry
+    # DH:  Since nw is directed, why are we testing for symmetry here?
+    if (any(xm[upper.tri(xm)] != t(xm)[upper.tri(xm)])) {
+      xm[lower.tri(xm)] <- t(xm)[lower.tri(xm)]
+      ergm_Init_warning(
+        "asymmetric covariate in dyadcov; using upper triangle only"
+      )
+    }
+    coef.names <- paste(cn, c("mutual", "utri", "ltri"), sep = ".")
+  } else {
+    #  So it is undirected
     coef.names <- cn
   }
-   
-#  There is 1 input parameter before the covariate vector, so "ParamsBeforeCov"
-#  is set to 1 (although in this case, this is actually arbitrary since
-#  d_dyadcov ignores the value of inp->attrib).
 
-   inputs = c(NCOL(xm), as.double(xm))
-   attr(inputs, "ParamsBeforeCov") <- 1
-   
-   list(name = "dyadcov", coef.names=coef.names, inputs=inputs, dependence=FALSE)
+  #  There is 1 input parameter before the covariate vector, so "ParamsBeforeCov"
+  #  is set to 1 (although in this case, this is actually arbitrary since
+  #  d_dyadcov ignores the value of inp->attrib).
+
+  inputs <- c(NCOL(xm), as.double(xm))
+  attr(inputs, "ParamsBeforeCov") <- 1
+
+  list(
+    name = "dyadcov",
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = FALSE
+  )
 }
 
 
-
-
 #=======================InitErgmTerm functions:  E============================#
-
 
 ################################################################################
 
@@ -2502,25 +3534,33 @@ InitErgmTerm.dyadcov<-function (nw, arglist, ...) {
 #' @concept quantitative dyadic attribute
 InitErgmTerm.edgecov <- function(nw, arglist, ...) {
   ### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, 
-                      varnames = c("x", "attrname"),
-                      vartypes = c("matrix,network,character", "character"),
-                      defaultvalues = list(NULL, NULL),
-                      required = c(TRUE, FALSE),
-                      argexpr = substitute(arglist))
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("x", "attrname"),
+    vartypes = c("matrix,network,character", "character"),
+    defaultvalues = list(NULL, NULL),
+    required = c(TRUE, FALSE),
+    argexpr = substitute(arglist)
+  )
 
-  l <- ergm_edgecov_args("edgecov", nw, a); xm <- l$xm; cn <- l$cn
+  l <- ergm_edgecov_args("edgecov", nw, a)
+  xm <- l$xm
+  cn <- l$cn
 
   inputs <- c(NCOL(xm), as.double(xm))
   attr(inputs, "ParamsBeforeCov") <- 1
-  list(name="edgecov", coef.names = cn, inputs = inputs, dependence=FALSE,
-       minval = sum(c(xm)[c(xm)<0]),
-       maxval = sum(c(xm)[c(xm)>0])
-       )
+  list(
+    name = "edgecov",
+    coef.names = cn,
+    inputs = inputs,
+    dependence = FALSE,
+    minval = sum(c(xm)[c(xm) < 0]),
+    maxval = sum(c(xm)[c(xm) > 0])
+  )
 }
 
 ################################################################################
-
 
 #' @templateVar name edges
 #' @title Number of edges in the network
@@ -2531,21 +3571,30 @@ InitErgmTerm.edgecov <- function(nw, arglist, ...) {
 #'
 #' @usage
 #' # binary: edges
-#' 
+#'
 #' @template ergmTerm-general
 #'
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.edges<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  
-  list(name="edges", coef.names="edges", dependence=FALSE,
-       minval = 0, maxval = network.dyadcount(nw,FALSE), conflicts.constraints="edges")
+InitErgmTerm.edges <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+
+  list(
+    name = "edges",
+    coef.names = "edges",
+    dependence = FALSE,
+    minval = 0,
+    maxval = network.dyadcount(nw, FALSE),
+    conflicts.constraints = "edges"
+  )
 }
 
 
@@ -2559,7 +3608,7 @@ InitErgmTerm.edges<-function(nw, arglist, ...) {
 #'   degree distribution with decay controlled by the `decay` parameter, which should be non-negative,
 #'   for nodes in the first mode of a bipartite network. The first mode of a bipartite network
 #'   object is sometimes known as the "actor" mode.
-#'   
+#'
 #'   This term can only be used with undirected bipartite
 #'   networks.
 #'
@@ -2579,9 +3628,28 @@ InitErgmTerm.edges<-function(nw, arglist, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept curved
-InitErgmTerm.gwb1degree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
+InitErgmTerm.gwb1degree <- function(
+  nw,
+  arglist,
+  gw.cutoff = 30,
+  ...,
+  version = namespaceVersion("ergm")
+) {
   bip <- b1.size(nw)
-  .gwdegree_impl("b1", FALSE, TRUE, network.size(nw)-bip, bip, "mode-1 ", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version, degname="o")
+  .gwdegree_impl(
+    "b1",
+    FALSE,
+    TRUE,
+    network.size(nw) - bip,
+    bip,
+    "mode-1 ",
+    nw,
+    arglist,
+    ...,
+    gw.cutoff = gw.cutoff,
+    version = version,
+    degname = "o"
+  )
 }
 
 
@@ -2592,7 +3660,7 @@ InitErgmTerm.gwb1degree<-function(nw, arglist, gw.cutoff=30, ..., version = name
 #' @description This term adds one network statistic to the model equal to the geometrically
 #'   weighted dyadwise shared partner distribution for dyads in the first bipartition with decay parameter
 #'   `decay` parameter, which should be non-negative. This term can only be used with bipartite networks.
-#'   
+#'
 #' @usage
 #' # binary: gwb1dsp(decay=0, fixed=FALSE, cutoff=30)
 #'
@@ -2607,8 +3675,14 @@ InitErgmTerm.gwb1degree<-function(nw, arglist, gw.cutoff=30, ..., version = name
 #' @concept bipartite
 #' @concept undirected
 #' @concept curved
-InitErgmTerm.gwb1dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
-  .dgw_sp_impl("b1", nw, arglist, cache.sp, gw.cutoff=gw.cutoff, ...)
+InitErgmTerm.gwb1dsp <- function(
+  nw,
+  arglist,
+  cache.sp = TRUE,
+  gw.cutoff = 30,
+  ...
+) {
+  .dgw_sp_impl("b1", nw, arglist, cache.sp, gw.cutoff = gw.cutoff, ...)
 }
 
 ################################################################################
@@ -2639,8 +3713,27 @@ InitErgmTerm.gwb1dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept curved
-InitErgmTerm.gwb2degree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
-  .gwdegree_impl("b2", FALSE, TRUE, bip<-b1.size(nw), network.size(nw)-bip, "mode-2 ", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version, degname="i")
+InitErgmTerm.gwb2degree <- function(
+  nw,
+  arglist,
+  gw.cutoff = 30,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .gwdegree_impl(
+    "b2",
+    FALSE,
+    TRUE,
+    bip <- b1.size(nw),
+    network.size(nw) - bip,
+    "mode-2 ",
+    nw,
+    arglist,
+    ...,
+    gw.cutoff = gw.cutoff,
+    version = version,
+    degname = "i"
+  )
 }
 
 ################################################################################
@@ -2650,7 +3743,7 @@ InitErgmTerm.gwb2degree<-function(nw, arglist, gw.cutoff=30, ..., version = name
 #' @description This term adds one network statistic to the model equal to the geometrically
 #'   weighted dyadwise shared partner distribution for dyads in the second bipartition with decay parameter
 #'   `decay` parameter, which should be non-negative. This term can only be used with bipartite networks.
-#'   
+#'
 #' @usage
 #' # binary: gwb2dsp(decay=0, fixed=FALSE, cutoff=30)
 #'
@@ -2665,8 +3758,14 @@ InitErgmTerm.gwb2degree<-function(nw, arglist, gw.cutoff=30, ..., version = name
 #' @concept bipartite
 #' @concept undirected
 #' @concept curved
-InitErgmTerm.gwb2dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
-  .dgw_sp_impl("b2", nw, arglist, cache.sp, gw.cutoff=gw.cutoff, ...)
+InitErgmTerm.gwb2dsp <- function(
+  nw,
+  arglist,
+  cache.sp = TRUE,
+  gw.cutoff = 30,
+  ...
+) {
+  .dgw_sp_impl("b2", nw, arglist, cache.sp, gw.cutoff = gw.cutoff, ...)
 }
 
 ################################################################################
@@ -2675,7 +3774,7 @@ InitErgmTerm.gwb2dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
 #' @title Geometrically weighted degree distribution
 #' @description This term adds one network statistic to the model equal to the weighted
 #'   degree distribution with decay controlled by the `decay` parameter, which should be non-negative.
-#'   
+#'
 #' @usage
 #' # binary: gwdegree(decay, fixed=FALSE, attr=NULL, cutoff=30, levels=NULL)
 #'
@@ -2692,8 +3791,26 @@ InitErgmTerm.gwb2dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
 #' @concept undirected
 #' @concept curved
 #' @concept frequently-used
-InitErgmTerm.gwdegree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
-  .gwdegree_impl("", FALSE, FALSE, network.size(nw)-1, network.size(nw), "", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version)
+InitErgmTerm.gwdegree <- function(
+  nw,
+  arglist,
+  gw.cutoff = 30,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .gwdegree_impl(
+    "",
+    FALSE,
+    FALSE,
+    network.size(nw) - 1,
+    network.size(nw),
+    "",
+    nw,
+    arglist,
+    ...,
+    gw.cutoff = gw.cutoff,
+    version = version
+  )
 }
 
 ################################################################################
@@ -2704,7 +3821,7 @@ InitErgmTerm.gwdegree<-function(nw, arglist, gw.cutoff=30, ..., version = namesp
 #'   equal to the weighted in-degree distribution with decay parameter
 #'   `decay` parameter, which should be non-negative. This
 #'   term can only be used with directed networks.
-#'   
+#'
 #' @usage
 #' # binary: gwidegree(decay, fixed=FALSE, attr=NULL, cutoff=30, levels=NULL)
 #'
@@ -2720,8 +3837,26 @@ InitErgmTerm.gwdegree<-function(nw, arglist, gw.cutoff=30, ..., version = namesp
 #'
 #' @concept directed
 #' @concept curved
-InitErgmTerm.gwidegree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
-  .gwdegree_impl("i", TRUE, FALSE, network.size(nw)-1, network.size(nw), "in-", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version)
+InitErgmTerm.gwidegree <- function(
+  nw,
+  arglist,
+  gw.cutoff = 30,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .gwdegree_impl(
+    "i",
+    TRUE,
+    FALSE,
+    network.size(nw) - 1,
+    network.size(nw),
+    "in-",
+    nw,
+    arglist,
+    ...,
+    gw.cutoff = gw.cutoff,
+    version = version
+  )
 }
 
 ################################################################################
@@ -2732,7 +3867,7 @@ InitErgmTerm.gwidegree<-function(nw, arglist, gw.cutoff=30, ..., version = names
 #'   equal to the weighted out-degree distribution with decay parameter
 #'   `decay` parameter, which should be positive. This
 #'   term can only be used with directed networks.
-#'   
+#'
 #' @usage
 #' # binary: gwodegree(decay, fixed=FALSE, attr=NULL, cutoff=30, levels=NULL)
 #'
@@ -2748,14 +3883,30 @@ InitErgmTerm.gwidegree<-function(nw, arglist, gw.cutoff=30, ..., version = names
 #'
 #' @concept directed
 #' @concept curved
-InitErgmTerm.gwodegree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
-  .gwdegree_impl("o", TRUE, FALSE, network.size(nw)-1, network.size(nw), "out-", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version)
+InitErgmTerm.gwodegree <- function(
+  nw,
+  arglist,
+  gw.cutoff = 30,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .gwdegree_impl(
+    "o",
+    TRUE,
+    FALSE,
+    network.size(nw) - 1,
+    network.size(nw),
+    "out-",
+    nw,
+    arglist,
+    ...,
+    gw.cutoff = gw.cutoff,
+    version = version
+  )
 }
 
 
-
 #=======================InitErgmTerm functions:  H============================#
-
 
 ################################################################################
 
@@ -2788,91 +3939,127 @@ InitErgmTerm.gwodegree<-function(nw, arglist, gw.cutoff=30, ..., version = names
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.hamming<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm (nw, arglist,
-        varnames = c("x","cov","attrname","defaultweight"),
-        vartypes = c("matrix,network","matrix,network","character","numeric"),
-        defaultvalues = list(nw, NULL, NULL, NULL),
-        required = c(FALSE, FALSE, FALSE, FALSE))
+InitErgmTerm.hamming <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("x", "cov", "attrname", "defaultweight"),
+    vartypes = c("matrix,network", "matrix,network", "character", "numeric"),
+    defaultvalues = list(nw, NULL, NULL, NULL),
+    required = c(FALSE, FALSE, FALSE, FALSE)
+  )
 
   ## Process hamming network ##
-  if(is.network(a$x)){                                                    # Arg to hamming is a network
+  if (is.network(a$x)) {
+    # Arg to hamming is a network
     # check for attribute existance before creating matrix
-  
-    if( is.null(a$attrname) || is.null(get.edge.attribute(a$x,a$attrname))){ 
-      xm<-as.edgelist(a$x)  # so call the non attribute version
+
+    if (is.null(a$attrname) || is.null(get.edge.attribute(a$x, a$attrname))) {
+      xm <- as.edgelist(a$x) # so call the non attribute version
     } else {
-      xm<-as.edgelist(a$x,a$attrname)
+      xm <- as.edgelist(a$x, a$attrname)
     }
-    
-    
-  }else if(is.character(a$x)){                                                # Arg to hamming is the name of an attribute in nw
-    xm<-get.network.attribute(nw,a$x)
-    xm<-as.edgelist(xm)
-  }else if(is.null(a$x)){
-    xm<-as.edgelist(nw)                                # Arg to hamming does not exist; uses nw
-  }else if(is.matrix(a$x) && ncol(a$x)!=2){
-    xm<-as.edgelist(update(nw,a$x,matrix.type="adjacency"))
-  }else{
-    xm<-as.matrix(a$x)                                                    # Arg to hamming is anything else; attempts to coerce
+  } else if (is.character(a$x)) {
+    # Arg to hamming is the name of an attribute in nw
+    xm <- get.network.attribute(nw, a$x)
+    xm <- as.edgelist(xm)
+  } else if (is.null(a$x)) {
+    xm <- as.edgelist(nw) # Arg to hamming does not exist; uses nw
+  } else if (is.matrix(a$x) && ncol(a$x) != 2) {
+    xm <- as.edgelist(update(nw, a$x, matrix.type = "adjacency"))
+  } else {
+    xm <- as.matrix(a$x) # Arg to hamming is anything else; attempts to coerce
   }
-  if (is.vector(xm)) xm <- matrix(xm, ncol=2)
+  if (is.vector(xm)) {
+    xm <- matrix(xm, ncol = 2)
+  }
 
   ## Process case without dyadcov (i.e. unweighted) ##
   sc03 <- sys.call(0)[[3]]
-  coef.names <- "hamming"  # This might be modified later
+  coef.names <- "hamming" # This might be modified later
   if (is.null(a$cov)) {
     minval <- 0
-    maxval <- network.dyadcount(nw,FALSE)
-    if (length(sc03)>1) 
-      coef.names <- paste("hamming", as.character(sc03[[2]]), sep=".")
+    maxval <- network.dyadcount(nw, FALSE)
+    if (length(sc03) > 1) {
+      coef.names <- paste("hamming", as.character(sc03[[2]]), sep = ".")
+    }
     covm <- NULL
-    if (is.null(a$defaultweight))
+    if (is.null(a$defaultweight)) {
       a$defaultweight <- 1.0
+    }
     emptynwstats <- NROW(xm) * a$defaultweight
 
-  ## Process case with dyadcov (i.e. weighted) ##
+    ## Process case with dyadcov (i.e. weighted) ##
   } else {
     # Extract dyadic covariate
-    if(is.network(a$cov)){
-      covm<-as.edgelist(a$cov,a$attrname)
-      if(length(covm)==2){covm <- matrix(covm,ncol=2)}
-      if(length(covm)==3){covm <- matrix(covm,ncol=3)}
-      if (NCOL(covm)==2)
-        covm <- cbind(covm,1)
-    }else if(is.character(a$cov)){
-      covm<-get.dyad.attribute(nw,a$cov)
-      covm<-as.edgelist(covm) # DH:  Not really sure what should happen here
-    }else{
-      covm<-as.matrix(a$cov)
+    if (is.network(a$cov)) {
+      covm <- as.edgelist(a$cov, a$attrname)
+      if (length(covm) == 2) {
+        covm <- matrix(covm, ncol = 2)
+      }
+      if (length(covm) == 3) {
+        covm <- matrix(covm, ncol = 3)
+      }
+      if (NCOL(covm) == 2) {
+        covm <- cbind(covm, 1)
+      }
+    } else if (is.character(a$cov)) {
+      covm <- get.dyad.attribute(nw, a$cov)
+      covm <- as.edgelist(covm) # DH:  Not really sure what should happen here
+    } else {
+      covm <- as.matrix(a$cov)
     }
-    if (is.null(covm) || !is.matrix(covm) || NCOL(covm)!=3){
+    if (is.null(covm) || !is.matrix(covm) || NCOL(covm) != 3) {
       ergm_Init_stop("Improper dyadic covariate passed to hamming()")
     }
-    emptynwstats <- sum(apply(xm, 1, function(a,b) sum(b[(a[1]==b[,1] & a[2]==b[,2]),3]), covm))
-    if (is.null(a$defaultweight))
+    emptynwstats <- sum(apply(
+      xm,
+      1,
+      function(a, b) sum(b[(a[1] == b[, 1] & a[2] == b[, 2]), 3]),
+      covm
+    ))
+    if (is.null(a$defaultweight)) {
       a$defaultweight <- 0
-    if(!is.null(a$attrname) && length(sc03)>1){
-      coef.names<-paste("hamming", as.character(sc03[2]), "wt",
-                as.character(a$attrname), sep = ".")
-    }else if (length(sc03)>1) {
-      coef.names<-paste("hamming", as.character(sc03[2]), "wt",
-                as.character(sys.call(0)[[3]][3]), sep = ".")
     }
-    minval <- sum(c(covm)[c(covm)<0])
-    maxval <- sum(c(covm)[c(covm)<0])
+    if (!is.null(a$attrname) && length(sc03) > 1) {
+      coef.names <- paste(
+        "hamming",
+        as.character(sc03[2]),
+        "wt",
+        as.character(a$attrname),
+        sep = "."
+      )
+    } else if (length(sc03) > 1) {
+      coef.names <- paste(
+        "hamming",
+        as.character(sc03[2]),
+        "wt",
+        as.character(sys.call(0)[[3]][3]),
+        sep = "."
+      )
+    }
+    minval <- sum(c(covm)[c(covm) < 0])
+    maxval <- sum(c(covm)[c(covm) < 0])
   }
   ## Return ##
   if (!is.null(xm)) {
-    xm <- to_ergm_Cdouble(xm, prototype=nw)
+    xm <- to_ergm_Cdouble(xm, prototype = nw)
   }
   if (!is.null(covm)) {
-    covm <- to_ergm_Cdouble(covm, prototype=nw)
-  }else covm <- 0
+    covm <- to_ergm_Cdouble(covm, prototype = nw)
+  } else {
+    covm <- 0
+  }
   inputs <- c(xm, a$defaultweight, covm)
-  list(name="hamming", coef.names=coef.names, #name and coef.names: required 
-       inputs = inputs, emptynwstats = emptynwstats, dependence = FALSE,
-       minval = minval, maxval = maxval)
+  list(
+    name = "hamming",
+    coef.names = coef.names, #name and coef.names: required
+    inputs = inputs,
+    emptynwstats = emptynwstats,
+    dependence = FALSE,
+    minval = minval,
+    maxval = maxval
+  )
 }
 
 
@@ -2887,7 +4074,7 @@ InitErgmTerm.hamming<-function (nw, arglist, ...) {
 #'   such statistic equals the number of nodes in the network of in-degree
 #'   greater than or equal to `from[i]` but strictly less than `to[i]` , i.e. with
 #'   in-edge count in semiopen interval `[from,to)` .
-#'   
+#'
 #'   This term can only be used with directed networks; for undirected
 #'   networks (bipartite and not)
 #'   see `degrange` . For degrees of specific modes of bipartite
@@ -2904,8 +4091,13 @@ InitErgmTerm.hamming<-function (nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.idegrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degrange_impl("i", TRUE, NULL, nw, arglist, ..., version=version)
+InitErgmTerm.idegrange <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degrange_impl("i", TRUE, NULL, nw, arglist, ..., version = version)
 }
 
 ################################################################################
@@ -2915,7 +4107,7 @@ InitErgmTerm.idegrange<-function(nw, arglist, ..., version = namespaceVersion("e
 #' @description This term adds one network statistic to
 #'   the model for each element in `d` ; the \eqn{i} th such statistic equals
 #'   the number of nodes in the network of in-degree `d[i]` , i.e. the number
-#'   of nodes with exactly `d[i]` in-edges. 
+#'   of nodes with exactly `d[i]` in-edges.
 #'   This term can only be used with directed networks; for undirected networks
 #'   see `degree` .
 #'
@@ -2930,10 +4122,14 @@ InitErgmTerm.idegrange<-function(nw, arglist, ..., version = namespaceVersion("e
 #' @concept directed
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.idegree<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degree_impl("i", TRUE, NULL, nw, arglist, ..., version=version)
+InitErgmTerm.idegree <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degree_impl("i", TRUE, NULL, nw, arglist, ..., version = version)
 }
-
 
 
 ################################################################################
@@ -2952,14 +4148,23 @@ InitErgmTerm.idegree<-function(nw, arglist, ..., version = namespaceVersion("erg
 #' @template ergmTerm-general
 #'
 #' @concept directed
-InitErgmTerm.idegree1.5<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="idegreepopularity", coef.names="idegree1.5",
-       minval=0, maxval=network.dyadcount(nw,FALSE)*sqrt(network.size(nw)-1), conflicts.constraints="idegreedist")
+InitErgmTerm.idegree1.5 <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "idegreepopularity",
+    coef.names = "idegree1.5",
+    minval = 0,
+    maxval = network.dyadcount(nw, FALSE) * sqrt(network.size(nw) - 1),
+    conflicts.constraints = "idegreedist"
+  )
 }
 
 
@@ -2984,13 +4189,17 @@ InitErgmTerm.idegree1.5<-function (nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept triad-related
-InitErgmTerm.intransitive<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="intransitive", coef.names="intransitive", minval = 0)
+InitErgmTerm.intransitive <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(name = "intransitive", coef.names = "intransitive", minval = 0)
 }
 
 ################################################################################
@@ -3011,19 +4220,29 @@ InitErgmTerm.intransitive<-function (nw, arglist, ...) {
 #' @concept bipartite
 InitErgmTerm.isolatededges <- function(nw, arglist, ...) {
   ### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=NULL,
-                     varnames = NULL,
-                     vartypes = NULL,
-                     defaultvalues = list(),
-                     required = NULL)
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = FALSE,
+    bipartite = NULL,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
   ### Construct the list to return
-  list(name="isolatededges",                               #name: required
-       coef.names = "isolatededges",                       #coef.names: required
-       emptynwstats = 0,                                   #When nw is empty, isolatededges=0
-       minval = 0,
-       maxval = if(is.bipartite(nw)) min(b1.size(nw), b2.size(nw)) else floor(network.size(nw)/2),
-       dependence = TRUE
-       )                                                               
+  list(
+    name = "isolatededges", #name: required
+    coef.names = "isolatededges", #coef.names: required
+    emptynwstats = 0, #When nw is empty, isolatededges=0
+    minval = 0,
+    maxval = if (is.bipartite(nw)) {
+      min(b1.size(nw), b2.size(nw))
+    } else {
+      floor(network.size(nw) / 2)
+    },
+    dependence = TRUE
+  )
 }
 
 ################################################################################
@@ -3046,19 +4265,25 @@ InitErgmTerm.isolatededges <- function(nw, arglist, ...) {
 #' @concept frequently-used
 InitErgmTerm.isolates <- function(nw, arglist, ...) {
   ### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                     varnames = NULL,
-                     vartypes = NULL,
-                     defaultvalues = list(),
-                     required = NULL)
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = NULL,
+    bipartite = NULL,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
   ### Construct the list to return
-  list(name="isolates",                               #name: required
-       coef.names = "isolates",                       #coef.names: required
-       emptynwstats = network.size(nw), # When nw is empty, isolates=n, not 0,
-       minval = 0,
-       maxval = network.size(nw),
-       conflicts.constraints="degreedist"
-       )                                                               
+  list(
+    name = "isolates", #name: required
+    coef.names = "isolates", #coef.names: required
+    emptynwstats = network.size(nw), # When nw is empty, isolates=n, not 0,
+    minval = 0,
+    maxval = network.size(nw),
+    conflicts.constraints = "degreedist"
+  )
 }
 
 ################################################################################
@@ -3085,48 +4310,65 @@ InitErgmTerm.isolates <- function(nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.istar<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("k", "attrname", "levels"),
-                        vartypes = c("numeric", "character", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
+InitErgmTerm.istar <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("k", "attrname", "levels"),
+      vartypes = c("numeric", "character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL    
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("k", "attr", "levels"),
-                        vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("k", "attr", "levels"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels    
+    levels <- a$levels
   }
   k <- a$k
-  if(!is.null(attrarg)) {
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-#     Recode to numeric if necessary
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-  }else{
+    #     Recode to numeric if necessary
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+  } else {}
+  lk <- length(k)
+  if (lk == 0) {
+    return(NULL)
   }
-  lk<-length(k)
-  if(lk==0){return(NULL)}
-  if(!is.null(attrarg)){
-    coef.names <- paste("istar",k,".",attrname,sep="")
+  if (!is.null(attrarg)) {
+    coef.names <- paste("istar", k, ".", attrname, sep = "")
     inputs <- c(k, nodecov)
     attr(inputs, "ParamsBeforeCov") <- lk
-  }else{
-    coef.names <- paste("istar",k,sep="")
+  } else {
+    coef.names <- paste("istar", k, sep = "")
     inputs <- c(k)
   }
-  list(name="istar", coef.names=coef.names, inputs=inputs, minval = 0, conflicts.constraints="idegreedist")
+  list(
+    name = "istar",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0,
+    conflicts.constraints = "idegreedist"
+  )
 }
-
-
-
 
 
 #=======================InitErgmTerm functions:  K============================#
@@ -3155,46 +4397,65 @@ InitErgmTerm.istar<-function(nw, arglist, ..., version = namespaceVersion("ergm"
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.kstar<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("k", "attrname", "levels"),
-                        vartypes = c("numeric", "character", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
+InitErgmTerm.kstar <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("k", "attrname", "levels"),
+      vartypes = c("numeric", "character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL        
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("k", "attr", "levels"),
-                        vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("k", "attr", "levels"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels  
+    levels <- a$levels
   }
-  k<-a$k
-  if(!is.null(attrarg)) {
+  k <- a$k
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-#    Recode to numeric if necessary
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
+    #    Recode to numeric if necessary
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
   }
-  lk<-length(k)
-  if(lk==0){return(NULL)}
-  if(!is.null(attrarg)){
-    coef.names <- paste("kstar",k,".",attrname,sep="")
+  lk <- length(k)
+  if (lk == 0) {
+    return(NULL)
+  }
+  if (!is.null(attrarg)) {
+    coef.names <- paste("kstar", k, ".", attrname, sep = "")
     inputs <- c(k, nodecov)
     attr(inputs, "ParamsBeforeCov") <- lk
-  }else{
-    coef.names <- paste("kstar",k,sep="")
+  } else {
+    coef.names <- paste("kstar", k, sep = "")
     inputs <- c(k)
   }
-  list(name="kstar", coef.names=coef.names, inputs=inputs, minval = 0, conflicts.constraints="degreedist")
+  list(
+    name = "kstar",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0,
+    conflicts.constraints = "degreedist"
+  )
 }
-
-
 
 
 #=======================InitErgmTerm functions:  L============================#
@@ -3226,33 +4487,43 @@ InitErgmTerm.kstar<-function(nw, arglist, ..., version = namespaceVersion("ergm"
 #' @concept directed
 #' @concept undirected
 #' @concept categorical dyadic attribute
-InitErgmTerm.localtriangle<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("x", "attrname"),
-                      vartypes = c("matrix,network", "character"),
-                      defaultvalues = list(NULL, NULL),
-                      required = c(TRUE, FALSE))
-  x<-a$x;attrname<-a$attrname
-  if(is.network(x))
-    xm<-as.matrix(x, matrix.type="adjacency", attrname)
-  else if(is.character(x))
-    xm<-as.matrix(nw, matrix.type="adjacency", x)
-  else
-    xm<-as.matrix(x)
-  if(!isSymmetric(xm)){
-    ergm_Init_warning("localtriangle requires an undirected neighborhood. Using only mutual ties.")
-    xm <- pmin(xm[],(t(xm))[])
+InitErgmTerm.localtriangle <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("x", "attrname"),
+    vartypes = c("matrix,network", "character"),
+    defaultvalues = list(NULL, NULL),
+    required = c(TRUE, FALSE)
+  )
+  x <- a$x
+  attrname <- a$attrname
+  if (is.network(x)) {
+    xm <- as.matrix(x, matrix.type = "adjacency", attrname)
+  } else if (is.character(x)) {
+    xm <- as.matrix(nw, matrix.type = "adjacency", x)
+  } else {
+    xm <- as.matrix(x)
   }
-  if(!is.null(attrname))
+  if (!isSymmetric(xm)) {
+    ergm_Init_warning(
+      "localtriangle requires an undirected neighborhood. Using only mutual ties."
+    )
+    xm <- pmin(xm[], (t(xm))[])
+  }
+  if (!is.null(attrname)) {
     coef.names <- paste("localtriangle", attrname, sep = ".")
-  else
-    coef.names <- paste("localtriangle", as.character(sys.call(0)[[3]][2]),
-                        sep = ".")
+  } else {
+    coef.names <- paste(
+      "localtriangle",
+      as.character(sys.call(0)[[3]][2]),
+      sep = "."
+    )
+  }
   inputs <- c(NROW(xm), as.double(xm))
   attr(inputs, "ParamsBeforeCov") <- 1
-  list(name="localtriangle", coef.names=coef.names, inputs=inputs)
+  list(name = "localtriangle", coef.names = coef.names, inputs = inputs)
 }
-
 
 
 #=======================InitErgmTerm functions:  M============================#
@@ -3277,13 +4548,17 @@ InitErgmTerm.localtriangle<-function (nw, arglist, ...) {
 #' @template ergmTerm-general
 #'
 #' @concept directed
-InitErgmTerm.m2star<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="m2star", coef.names="m2star",dependence=TRUE, minval = 0) 
+InitErgmTerm.m2star <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(name = "m2star", coef.names = "m2star", dependence = TRUE, minval = 0)
 }
 
 
@@ -3303,13 +4578,23 @@ InitErgmTerm.m2star<-function(nw, arglist, ...) {
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.meandeg<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="meandeg", coef.names="meandeg", dependence=FALSE, minval=0, maxval=if(!is.bipartite(nw)) network.size(nw)-1, conflicts.constraints="edges")
+InitErgmTerm.meandeg <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "meandeg",
+    coef.names = "meandeg",
+    dependence = FALSE,
+    minval = 0,
+    maxval = if (!is.bipartite(nw)) network.size(nw) - 1,
+    conflicts.constraints = "edges"
+  )
 }
 
 
@@ -3345,106 +4630,181 @@ InitErgmTerm.meandeg<-function(nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.mm<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.11.0")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrs", "levels", "levels2"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrs", "levels", "levels2"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, -1),
-                        required = c(TRUE, FALSE, FALSE))
+InitErgmTerm.mm <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.11.0")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrs", "levels", "levels2"),
+      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrs", "levels", "levels2"),
+      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, -1),
+      required = c(TRUE, FALSE, FALSE)
+    )
   }
 
   # Some preprocessing steps are the same, so run together:
   #' @importFrom utils relist
   spec <-
     list(attrs = a$attrs, levels = a$levels) %>%
-    map_if(~!is(., "formula"), ~call("~", .)) %>% # Embed into RHS of formula.
-    map_if(~length(.)==2, ~call("~", .[[2]], .[[2]])) %>% # Convert ~X to X~X.
-    map(as.list) %>% map(~.[-1]) %>% # Convert to list(X,X).
+    map_if(~ !is(., "formula"), ~ call("~", .)) %>% # Embed into RHS of formula.
+    map_if(~ length(.) == 2, ~ call("~", .[[2]], .[[2]])) %>% # Convert ~X to X~X.
+    map(as.list) %>%
+    map(~ .[-1]) %>% # Convert to list(X,X).
     map(setNames, c("row", "col")) %>% # Name elements rowspec and colspec.
     transpose() %>%
-    unlist(recursive=FALSE) %>% # Convert into a flat list.
-    map_if(~is.name(.)&&.==".", ~NULL) %>% # If it's just a dot, convert to NULL.
-    map_if(~is.call(.)||(is.name(.)&&.!="."), ~as.formula(call("~", .))) %>% # If it's a call or a symbol, embed in formula.
-    relist(skeleton=list(row=c(attrs=NA, levels=NA), col=c(attrs=NA, levels=NA))) %>% # Reconstruct list.
+    unlist(recursive = FALSE) %>% # Convert into a flat list.
+    map_if(~ is.name(.) && . == ".", ~NULL) %>% # If it's just a dot, convert to NULL.
+    map_if(
+      ~ is.call(.) || (is.name(.) && . != "."),
+      ~ as.formula(call("~", .))
+    ) %>% # If it's a call or a symbol, embed in formula.
+    relist(
+      skeleton = list(
+        row = c(attrs = NA, levels = NA),
+        col = c(attrs = NA, levels = NA)
+      )
+    ) %>% # Reconstruct list.
     transpose()
 
-  if(is(a$attrs, "formula"))
-    spec[["attrs"]] <- lapply(spec[["attrs"]], function(x){if(is(x,"formula")) environment(x) <- environment(a$attrs); x})
-  if(is(a$levels, "formula"))
-    spec[["levels"]] <- lapply(spec[["levels"]], function(x){if(is(x,"formula")) environment(x) <- environment(a$levels); x})
+  if (is(a$attrs, "formula")) {
+    spec[["attrs"]] <- lapply(spec[["attrs"]], function(x) {
+      if (is(x, "formula")) {
+        environment(x) <- environment(a$attrs)
+      }
+      x
+    })
+  }
+  if (is(a$levels, "formula")) {
+    spec[["levels"]] <- lapply(spec[["levels"]], function(x) {
+      if (is(x, "formula")) {
+        environment(x) <- environment(a$levels)
+      }
+      x
+    })
+  }
   spec <- transpose(spec)
-  
+
   # Extract attribute values.
   attrval <-
     spec %>%
-    imap(function(spec, whose){
-      if(is.null(spec$attrs)){
-        list(valcodes =
-               rep(0L,
-                   if(!is.bipartite(nw)) network.size(nw)
-                   else if(whose=="row") b1.size(nw)
-                   else if(whose=="col") b2.size(nw)
-                   ),
-             name = ".",
-             levels = NA,
-             levelcodes = 0
-             )
-      }else{
-        x <- ergm_get_vattr(spec$attrs, nw, bip = if(is.bipartite(nw)) c(row="b1",col="b2")[whose] else "n")
+    imap(function(spec, whose) {
+      if (is.null(spec$attrs)) {
+        list(
+          valcodes = rep(
+            0L,
+            if (!is.bipartite(nw)) {
+              network.size(nw)
+            } else if (whose == "row") {
+              b1.size(nw)
+            } else if (whose == "col") {
+              b2.size(nw)
+            }
+          ),
+          name = ".",
+          levels = NA,
+          levelcodes = 0
+        )
+      } else {
+        x <- ergm_get_vattr(
+          spec$attrs,
+          nw,
+          bip = if (is.bipartite(nw)) c(row = "b1", col = "b2")[whose] else "n"
+        )
         name <- attr(x, "name")
-        list(name=name, val=x, levels=spec$levels, unique=sort(unique(x)))
+        list(
+          name = name,
+          val = x,
+          levels = spec$levels,
+          unique = sort(unique(x))
+        )
       }
     })
 
   # Undirected unipartite networks with identical attribute
   # specification produce square, symmetric mixing matrices. All
   # others do not.
-  symm <- !is.directed(nw) && !is.bipartite(nw) && identical(spec$row$attrs, spec$col$attrs)
+  symm <- !is.directed(nw) &&
+    !is.bipartite(nw) &&
+    identical(spec$row$attrs, spec$col$attrs)
   # Are we evaluating the margin?
-  marg <- length(attrval$row$unique)==0 || length(attrval$col$unique)==0
-  
+  marg <- length(attrval$row$unique) == 0 || length(attrval$col$unique) == 0
+
   # Filter the final level set and encode the attribute values.
   attrval <- attrval %>%
-    map_if(~is.null(.$levelcodes), function(v){
-      v$levels <- ergm_attr_levels(v$levels, v$val, nw, levels=v$unique)
+    map_if(~ is.null(.$levelcodes), function(v) {
+      v$levels <- ergm_attr_levels(v$levels, v$val, nw, levels = v$unique)
       v$levelcodes <- seq_along(v$levels)
-      v$valcodes <- match(v$val, v$levels, nomatch=0)
+      v$valcodes <- match(v$val, v$levels, nomatch = 0)
       v
     })
 
   # Construct all pairwise level combinations (table cells) and their numeric codes.
-  levels2codes <- expand.grid(row=attrval$row$levelcodes, col=attrval$col$levelcodes) %>% transpose()
-  levels2 <- expand.grid(row=attrval$row$levels, col=attrval$col$levels, stringsAsFactors=FALSE) %>% transpose()
+  levels2codes <- expand.grid(
+    row = attrval$row$levelcodes,
+    col = attrval$col$levelcodes
+  ) %>%
+    transpose()
+  levels2 <- expand.grid(
+    row = attrval$row$levels,
+    col = attrval$col$levels,
+    stringsAsFactors = FALSE
+  ) %>%
+    transpose()
 
   # Drop redundant table cells if symmetrising.
-  if(symm){
+  if (symm) {
     levels2keep <- levels2codes %>% map_lgl(with, row <= col)
     levels2codes <- levels2codes[levels2keep]
     levels2 <- levels2[levels2keep]
   }
 
   # Run the table cell list through the cell filter, and standardize the structure and names.
-  levels2sel <- ergm_attr_levels(a$levels2, list(row=attrval$row$val, col=attrval$col$val), nw, levels=levels2) |>
-    map(as.list) |> map(setNames, c("row", "col"))
-  if(length(levels2sel) == 0) return(NULL)
-  levels2codes <- levels2codes[match(levels2sel,levels2, NA)]
+  levels2sel <- ergm_attr_levels(
+    a$levels2,
+    list(row = attrval$row$val, col = attrval$col$val),
+    nw,
+    levels = levels2
+  ) |>
+    map(as.list) |>
+    map(setNames, c("row", "col"))
+  if (length(levels2sel) == 0) {
+    return(NULL)
+  }
+  levels2codes <- levels2codes[match(levels2sel, levels2, NA)]
   levels2missing <- map_lgl(levels2codes, is.null)
-  if(any(levels2missing) && symm){
-    rev_matches <- levels2sel[levels2missing] %>% map(function(cell) list(row = cell$col, col = cell$row)) %in% levels2
-    if(any(rev_matches)){
-      rev_matches <- map_chr(levels2sel[levels2missing][rev_matches], function(cell) paste0("[", cell$row, ",", cell$col, "]"))
-      ergm_Init_warn("Selected cells ", paste.and(sQuote(rev_matches)), " are redundant (below the diagonal) in the mixing matrix and will have count 0.")
+  if (any(levels2missing) && symm) {
+    rev_matches <- levels2sel[levels2missing] %>%
+      map(function(cell) list(row = cell$col, col = cell$row)) %in%
+      levels2
+    if (any(rev_matches)) {
+      rev_matches <- map_chr(
+        levels2sel[levels2missing][rev_matches],
+        function(cell) paste0("[", cell$row, ",", cell$col, "]")
+      )
+      ergm_Init_warn(
+        "Selected cells ",
+        paste.and(sQuote(rev_matches)),
+        " are redundant (below the diagonal) in the mixing matrix and will have count 0."
+      )
     }
   }
   levels2codes[levels2missing] <- list(list(row = 0, col = 0))
-  levels2 <- levels2sel; rm(levels2sel)
+  levels2 <- levels2sel
+  rm(levels2sel)
 
   # Construct the level names
   levels2names <-
@@ -3453,22 +4813,34 @@ InitErgmTerm.mm<-function (nw, arglist, ..., version = namespaceVersion("ergm"))
     map(unlist) %>%
     with(paste0(
       "[",
-      if(attrval$row$name!=".")
+      if (attrval$row$name != ".") {
         paste0(attrval$row$name, "=", .$row)
-      else ".",
+      } else {
+        "."
+      },
       ",",
-      if(attrval$col$name!=".")
+      if (attrval$col$name != ".") {
         paste0(attrval$col$name, "=", .$col)
-      else ".",
-      "]"))
-  
-  coef.names <- paste0("mm",levels2names)
+      } else {
+        "."
+      },
+      "]"
+    ))
 
-  list(name = "mixmat",
-       coef.names = coef.names,
-       iinputs = c(symm+marg*2, attrval$row$valcodes, attrval$col$valcodes, unlist(levels2codes)),
-       dependence = FALSE,
-       minval = 0)
+  coef.names <- paste0("mm", levels2names)
+
+  list(
+    name = "mixmat",
+    coef.names = coef.names,
+    iinputs = c(
+      symm + marg * 2,
+      attrval$row$valcodes,
+      attrval$col$valcodes,
+      unlist(levels2codes)
+    ),
+    dependence = FALSE,
+    minval = 0
+  )
 }
 
 
@@ -3479,7 +4851,7 @@ InitErgmTerm.mm<-function (nw, arglist, ..., version = namespaceVersion("ergm"))
 #' @description In binary ERGMs, equal to the number of
 #'   pairs of actors \eqn{i} and \eqn{j} for which \eqn{(i{\rightarrow}j)}{(i,j)}
 #'   and \eqn{(j{\rightarrow}i)}{(j,i)} both exist.
-#'   
+#'
 #' @usage
 #' # binary: mutual(same=NULL, by=NULL, diff=FALSE, keep=NULL, levels=NULL)
 #'
@@ -3487,14 +4859,14 @@ InitErgmTerm.mm<-function (nw, arglist, ..., version = namespaceVersion("ergm"))
 #'   (see Specifying Vertex attributes and Levels (`?nodal_attributes`) for details),
 #'   only mutual pairs that match on the attribute are counted;
 #'   separate counts for each unique matching value can be obtained by using
-#'   `diff=TRUE` with `same`. Only one of `same` or `by` may be used. If both parameters are used, `by` is 
+#'   `diff=TRUE` with `same`. Only one of `same` or `by` may be used. If both parameters are used, `by` is
 #'   ignored. This paramer is affected by `diff`.
 #'
 #' @param by if the optional argument is passed (see Specifying Vertex attributes and Levels (`?nodal_attributes`) for details),
 #'   then each node is counted separately for each mutual pair in which it
 #'   occurs and the counts are tabulated by unique values of the attribute.
 #'   This means that the sum of the mutual statistics when `by` is used
-#'   will equal twice the standard mutual statistic. Only one of `same` or `by` may be used. If both parameters are used, `by` is 
+#'   will equal twice the standard mutual statistic. Only one of `same` or `by` may be used. If both parameters are used, `by` is
 #'   ignored. This paramer is not affected by `diff`.
 #' @param keep deprecated
 #' @templateVar explain which statistics should be kept whenever the `mutual` term would ordinarily result in multiple statistics.
@@ -3506,85 +4878,115 @@ InitErgmTerm.mm<-function (nw, arglist, ..., version = namespaceVersion("ergm"))
 #'
 #' @concept directed
 #' @concept frequently-used
-InitErgmTerm.mutual<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.mutual <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
-                        varnames = c("same", "by", "diff", "keep"),
-                        vartypes = c("character", "character", "logical", "numeric"),
-                        defaultvalues = list(NULL, NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, FALSE, "levels"))
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
-                        varnames = c("same", "by", "diff", "keep", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, FALSE, NULL, NULL),
-                        required = c(FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, FALSE, "levels", FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      bipartite = NULL,
+      varnames = c("same", "by", "diff", "keep"),
+      vartypes = c("character", "character", "logical", "numeric"),
+      defaultvalues = list(NULL, NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, FALSE, "levels")
+    )
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      bipartite = NULL,
+      varnames = c("same", "by", "diff", "keep", "levels"),
+      vartypes = c(
+        ERGM_VATTR_SPEC,
+        ERGM_VATTR_SPEC,
+        "logical",
+        "numeric",
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, NULL, FALSE, NULL, NULL),
+      required = c(FALSE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, FALSE, "levels", FALSE)
+    )
   }
-  
-  
+
   ### Process the arguments
   if (!is.null(a$same) || !is.null(a$by)) {
     if (!is.null(a$same)) {
-     attrarg <- a$same
-     if (!is.null(a$by)) 
-       ergm_Init_warning("Ignoring 'by' argument to mutual because 'same' exists")
-    }else{
-     attrarg <- a$by
+      attrarg <- a$same
+      if (!is.null(a$by)) {
+        ergm_Init_warning(
+          "Ignoring 'by' argument to mutual because 'same' exists"
+        )
+      }
+    } else {
+      attrarg <- a$by
     }
-    
+
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(a$levels, nodecov, nw, levels = sort(unique(nodecov)))
-    if((!hasName(attr(a,"missing"), "levels") || attr(a,"missing")["levels"]) && !is.null(a$keep)) u <- u[a$keep]
-    
+    if (
+      (!hasName(attr(a, "missing"), "levels") ||
+        attr(a, "missing")["levels"]) &&
+        !is.null(a$keep)
+    ) {
+      u <- u[a$keep]
+    }
+
     #   Recode to numeric
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
     # All of the "nomatch" should be given unique IDs so they never match:
-    dontmatch <- nodecov==(length(u)+1)
+    dontmatch <- nodecov == (length(u) + 1)
     nodecov[dontmatch] <- length(u) + (1:sum(dontmatch))
-    ui <- seq(along=u)
+    ui <- seq(along = u)
   }
 
   ### Construct the list to return
   if (!is.null(a$same) || !is.null(a$by)) {
     if (is.null(a$same)) {
-      coef.names <- paste("mutual.by", attrname, u, sep=".")
+      coef.names <- paste("mutual.by", attrname, u, sep = ".")
       inputs <- c(ui, nodecov)
-    }else{
-     if (a$diff) {
-      coef.names <- paste("mutual.same", attrname, u, sep=".")
-      inputs <- c(ui, nodecov)
-     }else{ 
-      coef.names <- paste("mutual", attrname, sep=".")
-      inputs <- nodecov
-     }
+    } else {
+      if (a$diff) {
+        coef.names <- paste("mutual.same", attrname, u, sep = ".")
+        inputs <- c(ui, nodecov)
+      } else {
+        coef.names <- paste("mutual", attrname, sep = ".")
+        inputs <- nodecov
+      }
     }
     if (is.null(a$same) && !is.null(a$by)) {
-     name <- "mutual_by_attr"
-    }else{
-     name <- "mutual"
+      name <- "mutual_by_attr"
+    } else {
+      name <- "mutual"
     }
-  }else{
-     name <- "mutual"
-     coef.names <- "mutual"
-     inputs <- NULL
+  } else {
+    name <- "mutual"
+    coef.names <- "mutual"
+    inputs <- NULL
   }
 
-  maxval <- network.dyadcount(nw,FALSE)/2
+  maxval <- network.dyadcount(nw, FALSE) / 2
 
-  list(name=name,                      #name: required
-       coef.names = coef.names,        #coef.names: required
-       inputs=inputs,
-       minval = 0,
-       maxval = maxval) 
+  list(
+    name = name, #name: required
+    coef.names = coef.names, #coef.names: required
+    inputs = inputs,
+    minval = 0,
+    maxval = maxval
+  )
 }
 
 
 #=======================InitErgmTerm functions:  N============================#
-
 
 ################################################################################
 
@@ -3603,13 +5005,22 @@ InitErgmTerm.mutual<-function (nw, arglist, ..., version = namespaceVersion("erg
 #'
 #' @concept directed
 #' @concept triad-related
-InitErgmTerm.nearsimmelian<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="nearsimmelian", coef.names="nearsimmelian", minval=0, maxval=network.dyadcount(nw,FALSE)*network.size(nw)*0.5)
+InitErgmTerm.nearsimmelian <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "nearsimmelian",
+    coef.names = "nearsimmelian",
+    minval = 0,
+    maxval = network.dyadcount(nw, FALSE) * network.size(nw) * 0.5
+  )
 }
 
 
@@ -3637,28 +5048,51 @@ InitErgmTerm.nearsimmelian<-function (nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodecov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname","transform","transformname"),
-                        vartypes = c("character","function","character"),
-                        defaultvalues = list(NULL,function(x)x,""),
-                        required = c(TRUE,FALSE,FALSE))
-    attrname<-a$attrname
-    f<-a$transform
-    f.name<-a$transformname
-    coef.names <- paste(paste("nodecov",f.name,sep=""),attrname,sep=".")
-    nodecov <- f(get.node.attr(nw, attrname, "nodecov", numeric=TRUE))
-  }else{
+InitErgmTerm.nodecov <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "transform", "transformname"),
+      vartypes = c("character", "function", "character"),
+      defaultvalues = list(NULL, function(x) x, ""),
+      required = c(TRUE, FALSE, FALSE)
+    )
+    attrname <- a$attrname
+    f <- a$transform
+    f.name <- a$transformname
+    coef.names <- paste(paste("nodecov", f.name, sep = ""), attrname, sep = ".")
+    nodecov <- f(get.node.attr(nw, attrname, "nodecov", numeric = TRUE))
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                        varnames = c("attr"),
-                        vartypes = c(ERGM_VATTR_SPEC))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = NULL,
+      bipartite = NULL,
+      varnames = c("attr"),
+      vartypes = c(ERGM_VATTR_SPEC)
+    )
     ### Process the arguments
-    nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", multiple="matrix")
+    nodecov <- ergm_get_vattr(
+      a$attr,
+      nw,
+      accept = "numeric",
+      multiple = "matrix"
+    )
     coef.names <- nodecov_names(nodecov, "nodecov")
   }
-  list(name="nodecov", coef.names=coef.names, inputs=c(nodecov), dependence=FALSE)
+  list(
+    name = "nodecov",
+    coef.names = coef.names,
+    inputs = c(nodecov),
+    dependence = FALSE
+  )
 }
 
 #' @templateVar name nodecov
@@ -3666,7 +5100,7 @@ InitErgmTerm.nodecov<-function (nw, arglist, ..., version = namespaceVersion("er
 #' @aliases nodemain-ergmTerm
 #' @usage
 #' # binary: nodemain(attr)
-InitErgmTerm.nodemain<-InitErgmTerm.nodecov
+InitErgmTerm.nodemain <- InitErgmTerm.nodecov
 
 ################################################################################
 
@@ -3678,7 +5112,7 @@ InitErgmTerm.nodemain<-InitErgmTerm.nodecov
 #'   given). Each of these statistics gives the number of times a node
 #'   with that attribute or those attributes appears in an edge in the
 #'   network.
-#'   
+#'
 #' @usage
 #' # binary: nodefactor(attr, base=1, levels=-1)
 #'
@@ -3698,48 +5132,66 @@ InitErgmTerm.nodemain<-InitErgmTerm.nodecov
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.nodefactor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname", "base", "levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, 1, NULL),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
+InitErgmTerm.nodefactor <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "base", "levels"),
+      vartypes = c("character", "numeric", "character,numeric,logical"),
+      defaultvalues = list(NULL, 1, NULL),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "base", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, 1, LEVELS_BASE1),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
-    attrarg <- a$attr                        
-    levels <- a$levels    
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "base", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, 1, LEVELS_BASE1),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
 
   nodecov <- ergm_get_vattr(attrarg, nw)
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-  if (attr(a,"missing")["levels"] && any(NVL(a$base,0)!=0)) {
+  if (attr(a, "missing")["levels"] && any(NVL(a$base, 0) != 0)) {
     u <- u[-a$base]
   }
 
-  if (length(u)==0) { # Get outta here!  (can happen if user passes attribute with one value)
+  if (length(u) == 0) {
+    # Get outta here!  (can happen if user passes attribute with one value)
     return()
-  } 
+  }
   #   Recode to numeric
-  nodepos <- match(nodecov,u,nomatch=0)-1
+  nodepos <- match(nodecov, u, nomatch = 0) - 1
   ### Construct the list to return
   inputs <- nodepos
-  list(name="nodefactor",                                        #required
-       coef.names = paste("nodefactor", paste(attrname,collapse="."), u, sep="."), #required
-       iinputs = inputs,
-       dependence = FALSE, # So we don't use MCMC if not necessary
-       minval = 0
-       )
+  list(
+    name = "nodefactor", #required
+    coef.names = paste(
+      "nodefactor",
+      paste(attrname, collapse = "."),
+      u,
+      sep = "."
+    ), #required
+    iinputs = inputs,
+    dependence = FALSE, # So we don't use MCMC if not necessary
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -3763,32 +5215,58 @@ InitErgmTerm.nodefactor<-function (nw, arglist, ..., version = namespaceVersion(
 #' @concept directed
 #' @concept quantitative nodal attribute
 #' @concept frequently-used
-InitErgmTerm.nodeicov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.nodeicov <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("attrname","transform","transformname"),
-                        vartypes = c("character","function","character"),
-                        defaultvalues = list(NULL,function(x)x,""),
-                        required = c(TRUE,FALSE,FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attrname", "transform", "transformname"),
+      vartypes = c("character", "function", "character"),
+      defaultvalues = list(NULL, function(x) x, ""),
+      required = c(TRUE, FALSE, FALSE)
+    )
     ### Process the arguments
-    attrname<-a$attrname
-    f<-a$transform
-    f.name<-a$transformname
-    coef.names <- paste(paste("nodeicov",f.name,sep=""),attrname,sep=".")
-    nodecov <- f(get.node.attr(nw, attrname, "nodeicov", numeric=TRUE))
-  }else{
+    attrname <- a$attrname
+    f <- a$transform
+    f.name <- a$transformname
+    coef.names <- paste(
+      paste("nodeicov", f.name, sep = ""),
+      attrname,
+      sep = "."
+    )
+    nodecov <- f(get.node.attr(nw, attrname, "nodeicov", numeric = TRUE))
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("attr"),
-                        vartypes = c(ERGM_VATTR_SPEC))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attr"),
+      vartypes = c(ERGM_VATTR_SPEC)
+    )
     ### Process the arguments
-    nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", multiple="matrix")
+    nodecov <- ergm_get_vattr(
+      a$attr,
+      nw,
+      accept = "numeric",
+      multiple = "matrix"
+    )
     coef.names <- nodecov_names(nodecov, "nodeicov")
   }
-  list(name="nodeicov", coef.names=coef.names, inputs=c(nodecov), dependence=FALSE)
+  list(
+    name = "nodeicov",
+    coef.names = coef.names,
+    inputs = c(nodecov),
+    dependence = FALSE
+  )
 }
-
 
 
 ################################################################################
@@ -3801,7 +5279,7 @@ InitErgmTerm.nodeicov<-function (nw, arglist, ..., version = namespaceVersion("e
 #'   attributes given). Each of these statistics gives the number of
 #'   times a node with that attribute or those attributes appears as the
 #'   terminal node of a directed tie.
-#'   
+#'
 #'   For an analogous term for quantitative vertex attributes, see `nodeicov` .
 #'
 #' @usage
@@ -3822,48 +5300,68 @@ InitErgmTerm.nodeicov<-function (nw, arglist, ..., version = namespaceVersion("e
 #' @concept directed
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                        varnames = c("attrname", "base", "levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, 1, NULL),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
+InitErgmTerm.nodeifactor <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attrname", "base", "levels"),
+      vartypes = c("character", "numeric", "character,numeric,logical"),
+      defaultvalues = list(NULL, 1, NULL),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                        varnames = c("attr", "base", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, 1, LEVELS_BASE1),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
-    attrarg <- a$attr                        
-    levels <- a$levels    
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attr", "base", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, 1, LEVELS_BASE1),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
 
   nodecov <- ergm_get_vattr(attrarg, nw)
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-  if (attr(a,"missing")["levels"] && any(NVL(a$base,0)!=0)) {
+  if (attr(a, "missing")["levels"] && any(NVL(a$base, 0) != 0)) {
     u <- u[-a$base]
   }
 
-  if (length(u)==0) { # Get outta here!  (can happen if user passes attribute with one value)
+  if (length(u) == 0) {
+    # Get outta here!  (can happen if user passes attribute with one value)
     return()
-  } 
+  }
   #   Recode to numeric
-  nodepos <- match(nodecov,u,nomatch=0)-1
+  nodepos <- match(nodecov, u, nomatch = 0) - 1
   ### Construct the list to return
   inputs <- nodepos
-  list(name="nodeifactor",                                        #required
-       coef.names = paste("nodeifactor", paste(attrname,collapse="."), u, sep="."), #required
-       inputs = inputs,
-       dependence = FALSE, # So we don't use MCMC if not necessary
-       minval = 0
-       )
+  list(
+    name = "nodeifactor", #required
+    coef.names = paste(
+      "nodeifactor",
+      paste(attrname, collapse = "."),
+      u,
+      sep = "."
+    ), #required
+    inputs = inputs,
+    dependence = FALSE, # So we don't use MCMC if not necessary
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -3879,7 +5377,7 @@ InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version = namespaceVersion
 #'   `attr` attribute. The \eqn{k} th such statistic counts the
 #'   number of edges \eqn{(i,j)} for which `attr(i) == attr(j) == value(k)` , where `value(k)` is the \eqn{k} th
 #'   smallest unique value of the `attr` attribute. This is also called \dQuote{differential homophily}, because each group is allowed to have a unique propensity for within-group ties. Note that a statistical test of uniform vs. differential homophily should be conducted using the ANOVA function.
-#'   
+#'
 #'   By default, matches on all levels \eqn{k} are
 #'   counted. This works for both
 #'   `diff=TRUE` and `diff=FALSE` .
@@ -3902,54 +5400,78 @@ InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version = namespaceVersion
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.nodematch <- InitErgmTerm.match <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, 
-                        varnames = c("attrname", "diff", "keep", "levels"),
-                        vartypes = c("character", "logical", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, "levels", FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "diff", "keep", "levels"),
+      vartypes = c(
+        "character",
+        "logical",
+        "numeric",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, FALSE, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels", FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, 
-                        varnames = c("attr", "diff", "keep", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, FALSE, "levels", FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "diff", "keep", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, FALSE, "levels", FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels  
+    levels <- a$levels
   }
-                        
+
   ### Process the arguments
   nodecov <- ergm_get_vattr(attrarg, nw)
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-  if(attr(a,"missing")["levels"] && !is.null(a$keep)) u <- u[a$keep]
-  
+  if (attr(a, "missing")["levels"] && !is.null(a$keep)) {
+    u <- u[a$keep]
+  }
+
   #   Recode to numeric
-  nodecov <- match(nodecov,u,nomatch=length(u)+1)
+  nodecov <- match(nodecov, u, nomatch = length(u) + 1)
   # All of the "nomatch" should be given unique IDs so they never match:
-  dontmatch <- nodecov==(length(u)+1)
+  dontmatch <- nodecov == (length(u) + 1)
   nodecov[dontmatch] <- length(u) + (1:sum(dontmatch))
-  ui <- seq(along=u)
+  ui <- seq(along = u)
   ### Construct the list to return
   if (a$diff) {
-    coef.names <- paste("nodematch", paste(attrname,collapse="."), u, sep=".")
+    coef.names <- paste(
+      "nodematch",
+      paste(attrname, collapse = "."),
+      u,
+      sep = "."
+    )
     inputs <- c(ui, nodecov)
   } else {
-    coef.names <- paste("nodematch", paste(attrname,collapse="."), sep=".")
+    coef.names <- paste("nodematch", paste(attrname, collapse = "."), sep = ".")
     inputs <- nodecov
   }
-  list(name="nodematch",                                 #name: required
-       coef.names = coef.names,                          #coef.names: required
-       inputs =  inputs,
-       dependence = FALSE, # So we don't use MCMC if not necessary
-       minval = 0
-       )
+  list(
+    name = "nodematch", #name: required
+    coef.names = coef.names, #coef.names: required
+    inputs = inputs,
+    dependence = FALSE, # So we don't use MCMC if not necessary
+    minval = 0
+  )
 }
 
 ################################################################################
@@ -3965,7 +5487,7 @@ InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version 
 #'   every entry in the mixing matrix for the attribute(s). By default, the ordering of
 #'   the attribute values is lexicographic: alphabetical (for nominal categories) or
 #'   numerical (for ordered categories).
-#'   
+#'
 #' @usage
 #' # binary: nodemix(attr, base=NULL, b1levels=NULL, b2levels=NULL, levels=NULL, levels2=-1)
 #'
@@ -3985,34 +5507,67 @@ InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version 
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname", "base", "b1levels", "b2levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels2", FALSE, FALSE))
+InitErgmTerm.nodemix <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "base", "b1levels", "b2levels"),
+      vartypes = c(
+        "character",
+        "numeric",
+        "character,numeric,logical",
+        "character,numeric,logical"
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels2", FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    b1levels <- if(!is.null(a$b1levels)) I(a$b1levels) else NULL
-    b2levels <- if(!is.null(a$b2levels)) I(a$b2levels) else NULL
-  }else if(version <= as.package_version("3.11.0")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "base", "b1levels", "b2levels", "levels", "levels2"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE))
+    b1levels <- if (!is.null(a$b1levels)) I(a$b1levels) else NULL
+    b2levels <- if (!is.null(a$b2levels)) I(a$b2levels) else NULL
+  } else if (version <= as.package_version("3.11.0")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "base", "b1levels", "b2levels", "levels", "levels2"),
+      vartypes = c(
+        ERGM_VATTR_SPEC,
+        "numeric",
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
     b1levels <- a$b1levels
     b2levels <- a$b2levels
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "base", "b1levels", "b2levels", "levels", "levels2"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, NULL, NULL, NULL, -1),
-                        required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE))
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "base", "b1levels", "b2levels", "levels", "levels2"),
+      vartypes = c(
+        ERGM_VATTR_SPEC,
+        "numeric",
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, NULL, NULL, NULL, NULL, -1),
+      required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
     b1levels <- a$b1levels
     b2levels <- a$b2levels
@@ -4025,31 +5580,60 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("er
 
   nodecov <- ergm_get_vattr(attrarg, nw)
   attrname <- attr(nodecov, "name")
-  
+
   if (is.bipartite(nw)) {
     #  So undirected network storage but directed mixing
-    
+
     b1nodecov <- ergm_get_vattr(attrarg, nw, bip = "b1")
     b2nodecov <- ergm_get_vattr(attrarg, nw, bip = "b2")
-    
-    b1namescov <- ergm_attr_levels(b1levels, b1nodecov, nw, sort(unique(b1nodecov)))
-    b2namescov <- ergm_attr_levels(b2levels, b2nodecov, nw, sort(unique(b2nodecov)))
-    
+
+    b1namescov <- ergm_attr_levels(
+      b1levels,
+      b1nodecov,
+      nw,
+      sort(unique(b1nodecov))
+    )
+    b2namescov <- ergm_attr_levels(
+      b2levels,
+      b2nodecov,
+      nw,
+      sort(unique(b2nodecov))
+    )
+
     nr <- length(b1namescov)
     nc <- length(b2namescov)
-    
-    levels2.list <- transpose(expand.grid(row = b1namescov, col = b2namescov, stringsAsFactors=FALSE))
+
+    levels2.list <- transpose(expand.grid(
+      row = b1namescov,
+      col = b2namescov,
+      stringsAsFactors = FALSE
+    ))
     indices2.grid <- expand.grid(row = 1:nr, col = nr + 1:nc)
 
-    if ((!hasName(attr(a,"missing"), "levels2") || attr(a,"missing")["levels2"]) && any(NVL(a$base,0)!=0)) {
+    if (
+      (!hasName(attr(a, "missing"), "levels2") ||
+        attr(a, "missing")["levels2"]) &&
+        any(NVL(a$base, 0) != 0)
+    ) {
       levels2.sel <- levels2.list[-a$base]
       has.groups <- FALSE
     } else if (!is.character(a$levels2)) {
-      levels2.sel <- ergm_attr_levels(a$levels2, list(row = b1nodecov, col = b2nodecov), nw, levels2.list) |>
-        map(as.list) |> map(setNames, c("row", "col"))
+      levels2.sel <- ergm_attr_levels(
+        a$levels2,
+        list(row = b1nodecov, col = b2nodecov),
+        nw,
+        levels2.list
+      ) |>
+        map(as.list) |>
+        map(setNames, c("row", "col"))
       has.groups <- FALSE
     } else {
-      levels2.sel <- ergm_attr_levels(!is.na(a$levels2) & (a$levels2 == ''), list(row = b1nodecov, col = b2nodecov), nw, levels2.list)
+      levels2.sel <- ergm_attr_levels(
+        !is.na(a$levels2) & (a$levels2 == ''),
+        list(row = b1nodecov, col = b2nodecov),
+        nw,
+        levels2.list
+      )
       has.groups <- TRUE
     }
 
@@ -4057,12 +5641,16 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("er
     cn <- c()
 
     if (has.groups) {
-      for (g in a$levels2 %[.]% (!is.na(.) & . != "") |>
-                as.vector() |>
-                unique() |>
-                sort()) {
+      for (g in a$levels2 %[.]%
+        (!is.na(.) & . != "") |>
+        as.vector() |>
+        unique() |>
+        sort()) {
         if (g != "") {
-          cn <- c(cn, paste("mix", paste(attrname, collapse="."), g, sep="."))
+          cn <- c(
+            cn,
+            paste("mix", paste(attrname, collapse = "."), g, sep = ".")
+          )
           indmat[a$levels2 == g] <- length(cn)
           if (!is.directed(nw)) {
             indmat[t(a$levels2 == g)] <- length(cn)
@@ -4072,68 +5660,103 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("er
     }
 
     if (length(levels2.sel) > 0) {
-      rows2keep <- match(levels2.sel,levels2.list, NA)
+      rows2keep <- match(levels2.sel, levels2.list, NA)
       rows2keep <- rows2keep %[!f]% is.na
 
-      u <- indices2.grid[rows2keep,]
+      u <- indices2.grid[rows2keep, ]
 
       ## the +1 for nrow and ncol are needed by the way we code non-included b1 and b2 levels above
-      u[,2L] <- u[,2L] - nr
+      u[, 2L] <- u[, 2L] - nr
       indmat[as.matrix(u)] <- seq_len(NROW(u)) + length(cn)
 
       namescov <- c(b1namescov, b2namescov)
-      u[,2L] <- u[,2L] + nr
-      cn <- c(cn, paste("mix", paste(attrname,collapse="."), apply(matrix(namescov[as.matrix(u)],ncol=2),
-                                         1,paste,collapse="."), sep="."))
+      u[, 2L] <- u[, 2L] + nr
+      cn <- c(
+        cn,
+        paste(
+          "mix",
+          paste(attrname, collapse = "."),
+          apply(
+            matrix(namescov[as.matrix(u)], ncol = 2),
+            1,
+            paste,
+            collapse = "."
+          ),
+          sep = "."
+        )
+      )
     }
 
     # Recode to numeric
-    b1nodecov <- match(b1nodecov,b1namescov,nomatch=length(b1namescov)+1)
-    b2nodecov <- match(b2nodecov,b2namescov,nomatch=length(b2namescov)+1)
+    b1nodecov <- match(b1nodecov, b1namescov, nomatch = length(b1namescov) + 1)
+    b2nodecov <- match(b2nodecov, b2namescov, nomatch = length(b2namescov) + 1)
     nodecov <- c(b1nodecov, b2nodecov)
 
     indmat <- cbind(rbind(indmat, 0L), 0L) - 1L
-
-  } else { # So one mode, but could be directed or undirected
+  } else {
+    # So one mode, but could be directed or undirected
     u <- ergm_attr_levels(a$levels, nodecov, nw, sort(unique(nodecov)))
     namescov <- u
-    
+
     nr <- length(u)
     nc <- length(u)
 
-    levels2.list <- transpose(expand.grid(row = u, col = u, stringsAsFactors=FALSE))
+    levels2.list <- transpose(expand.grid(
+      row = u,
+      col = u,
+      stringsAsFactors = FALSE
+    ))
     indices2.grid <- expand.grid(row = 1:nr, col = 1:nc)
-    uun <- as.vector(outer(u,u,paste,sep="."))
-    
+    uun <- as.vector(outer(u, u, paste, sep = "."))
+
     if (!is.directed(nw)) {
-        rowleqcol <- indices2.grid$row <= indices2.grid$col
-        levels2.list <- levels2.list[rowleqcol]
-        indices2.grid <- indices2.grid[rowleqcol,]
-        uun <- uun[rowleqcol]
+      rowleqcol <- indices2.grid$row <= indices2.grid$col
+      levels2.list <- levels2.list[rowleqcol]
+      indices2.grid <- indices2.grid[rowleqcol, ]
+      uun <- uun[rowleqcol]
     }
 
-    if ((!hasName(attr(a,"missing"), "levels2") || attr(a,"missing")["levels2"]) && any(NVL(a$base,0)!=0)) {
+    if (
+      (!hasName(attr(a, "missing"), "levels2") ||
+        attr(a, "missing")["levels2"]) &&
+        any(NVL(a$base, 0) != 0)
+    ) {
       levels2.sel <- levels2.list[-a$base]
       has.groups <- FALSE
     } else if (!is.character(a$levels2)) {
-      levels2.sel <- ergm_attr_levels(a$levels2, list(row = nodecov, col = nodecov), nw, levels2.list) |>
-        map(as.list) |> map(setNames, c("row", "col"))
+      levels2.sel <- ergm_attr_levels(
+        a$levels2,
+        list(row = nodecov, col = nodecov),
+        nw,
+        levels2.list
+      ) |>
+        map(as.list) |>
+        map(setNames, c("row", "col"))
       has.groups <- FALSE
     } else {
-      levels2.sel <- ergm_attr_levels(!is.na(a$levels2) & (a$levels2 == ''), list(row = nodecov, col = nodecov), nw, levels2.list)
+      levels2.sel <- ergm_attr_levels(
+        !is.na(a$levels2) & (a$levels2 == ''),
+        list(row = nodecov, col = nodecov),
+        nw,
+        levels2.list
+      )
       has.groups <- TRUE
     }
 
-    indmat <- matrix(0L, nrow=nr, ncol=nc)
+    indmat <- matrix(0L, nrow = nr, ncol = nc)
     cn <- c()
 
     if (has.groups) {
-      for (g in a$levels2 %[.]% (!is.na(.) & . != "") |>
-                as.vector() |>
-                unique() |>
-                sort()) {
+      for (g in a$levels2 %[.]%
+        (!is.na(.) & . != "") |>
+        as.vector() |>
+        unique() |>
+        sort()) {
         if (g != "") {
-          cn <- c(cn, paste("mix", paste(attrname, collapse="."), g, sep="."))
+          cn <- c(
+            cn,
+            paste("mix", paste(attrname, collapse = "."), g, sep = ".")
+          )
           indmat[a$levels2 == g] <- length(cn)
           if (!is.directed(nw)) {
             indmat[t(a$levels2 == g)] <- length(cn)
@@ -4143,35 +5766,41 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("er
     }
 
     if (length(levels2.sel) > 0) {
-      indmat.ungrouped <- matrix(0L, nrow=nr, ncol=nc)
-      rows2keep <- match(levels2.sel,levels2.list, NA)
+      indmat.ungrouped <- matrix(0L, nrow = nr, ncol = nc)
+      rows2keep <- match(levels2.sel, levels2.list, NA)
       rows2keep <- rows2keep %[!f]% is.na
 
-      u <- indices2.grid[rows2keep,]
+      u <- indices2.grid[rows2keep, ]
       uun <- uun[rows2keep]
 
       ## the +1 for nrow and ncol are needed by the way we code non-included b1 and b2 levels above
       indmat.ungrouped[as.matrix(u)] <- seq_len(NROW(u)) + length(cn)
-      if(!is.directed(nw)) indmat.ungrouped <- indmat.ungrouped + t(indmat.ungrouped) - diag(diag(indmat.ungrouped))
+      if (!is.directed(nw)) {
+        indmat.ungrouped <- indmat.ungrouped +
+          t(indmat.ungrouped) -
+          diag(diag(indmat.ungrouped))
+      }
 
-      cn <- c(cn, paste("mix", paste(attrname,collapse="."), uun, sep="."))
+      cn <- c(cn, paste("mix", paste(attrname, collapse = "."), uun, sep = "."))
       indmat <- indmat + indmat.ungrouped
     }
 
     indmat <- cbind(rbind(indmat, 0), 0) - 1L
-    nodecov <- match(nodecov,namescov,nomatch=length(namescov)+1)
+    nodecov <- match(nodecov, namescov, nomatch = length(namescov) + 1)
   }
 
   ### Construct the list to return
-  list(name = "nodemix", coef.names = cn, # required
-       dependence = FALSE, # So we don't use MCMC if not necessary
-       minval = 0,
-       inputs = NULL, # passed by name below
-       nr = as.integer(nr + 1),
-       nc = as.integer(nc + 1),
-       indmat = as.integer(t(indmat)),
-       nodecov = as.integer(c(0L, nodecov) - 1L) # two shifts to make the C code cleaner
-       )
+  list(
+    name = "nodemix",
+    coef.names = cn, # required
+    dependence = FALSE, # So we don't use MCMC if not necessary
+    minval = 0,
+    inputs = NULL, # passed by name below
+    nr = as.integer(nr + 1),
+    nc = as.integer(nc + 1),
+    indmat = as.integer(t(indmat)),
+    nodecov = as.integer(c(0L, nodecov) - 1L) # two shifts to make the C code cleaner
+  )
 }
 
 ################################################################################
@@ -4182,7 +5811,7 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("er
 #'   value of `attr(i)` for all edges \eqn{(i,j)} in the network. This
 #'   term may only be used with directed networks. For categorical attributes,
 #'   see `nodeofactor` .
-#'   
+#'
 #' @usage
 #' # binary: nodeocov(attr)
 #'
@@ -4195,32 +5824,58 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("er
 #' @concept directed
 #' @concept dyad-independent
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodeocov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.nodeocov <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                        varnames = c("attrname","transform","transformname"),
-                        vartypes = c("character","function","character"),
-                        defaultvalues = list(NULL,function(x)x,""),
-                        required = c(TRUE,FALSE,FALSE))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attrname", "transform", "transformname"),
+      vartypes = c("character", "function", "character"),
+      defaultvalues = list(NULL, function(x) x, ""),
+      required = c(TRUE, FALSE, FALSE)
+    )
     ### Process the arguments
-    attrname<-a$attrname
-    f<-a$transform
-    f.name<-a$transformname
-    coef.names <- paste(paste("nodeocov",f.name,sep=""),attrname,sep=".")
-    nodecov <- f(get.node.attr(nw, attrname, "nodeocov", numeric=TRUE))
-  }else{
+    attrname <- a$attrname
+    f <- a$transform
+    f.name <- a$transformname
+    coef.names <- paste(
+      paste("nodeocov", f.name, sep = ""),
+      attrname,
+      sep = "."
+    )
+    nodecov <- f(get.node.attr(nw, attrname, "nodeocov", numeric = TRUE))
+  } else {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                        varnames = c("attr"),
-                        vartypes = c(ERGM_VATTR_SPEC))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attr"),
+      vartypes = c(ERGM_VATTR_SPEC)
+    )
     ### Process the arguments
-    nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", multiple="matrix")
+    nodecov <- ergm_get_vattr(
+      a$attr,
+      nw,
+      accept = "numeric",
+      multiple = "matrix"
+    )
     coef.names <- nodecov_names(nodecov, "nodeocov")
   }
-  list(name="nodeocov", coef.names=coef.names, inputs=c(nodecov), dependence=FALSE)
+  list(
+    name = "nodeocov",
+    coef.names = coef.names,
+    inputs = c(nodecov),
+    dependence = FALSE
+  )
 }
-
 
 
 ################################################################################
@@ -4233,7 +5888,7 @@ InitErgmTerm.nodeocov<-function (nw, arglist, ..., version = namespaceVersion("e
 #'   attributes given). Each of these statistics gives the number of
 #'   times a node with that attribute or those attributes appears as the
 #'   node of origin of a directed tie.
-#'   
+#'
 #' @usage
 #' # binary: nodeofactor(attr, base=1, levels=-1)
 #'
@@ -4253,49 +5908,69 @@ InitErgmTerm.nodeocov<-function (nw, arglist, ..., version = namespaceVersion("e
 #' @concept dyad-independent
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                        varnames = c("attrname", "base", "levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, 1, NULL),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
+InitErgmTerm.nodeofactor <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attrname", "base", "levels"),
+      vartypes = c("character", "numeric", "character,numeric,logical"),
+      defaultvalues = list(NULL, 1, NULL),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
-                        varnames = c("attr", "base", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, 1, LEVELS_BASE1),
-                        required = c(TRUE, FALSE, FALSE),
-                        dep.warn = list(FALSE, "levels", FALSE))
-    attrarg <- a$attr                        
-    levels <- a$levels    
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attr", "base", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, 1, LEVELS_BASE1),
+      required = c(TRUE, FALSE, FALSE),
+      dep.warn = list(FALSE, "levels", FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
 
   nodecov <- ergm_get_vattr(attrarg, nw)
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-  if (attr(a,"missing")["levels"] && any(NVL(a$base,0)!=0)) {
+  if (attr(a, "missing")["levels"] && any(NVL(a$base, 0) != 0)) {
     u <- u[-a$base]
   }
 
-  if (length(u)==0) { # Get outta here!  (can happen if user passes attribute with one value)
+  if (length(u) == 0) {
+    # Get outta here!  (can happen if user passes attribute with one value)
     return()
-  }  
+  }
   #   Recode to numeric
-  nodepos <- match(nodecov,u,nomatch=0)-1
+  nodepos <- match(nodecov, u, nomatch = 0) - 1
 
   ### Construct the list to return
   inputs <- nodepos
-  list(name="nodeofactor",                                        #required
-       coef.names = paste("nodeofactor", paste(attrname,collapse="."), u, sep="."), #required
-       inputs = inputs,
-       dependence = FALSE, # So we don't use MCMC if not necessary
-       minval = 0
-       )
+  list(
+    name = "nodeofactor", #required
+    coef.names = paste(
+      "nodeofactor",
+      paste(attrname, collapse = "."),
+      u,
+      sep = "."
+    ), #required
+    inputs = inputs,
+    dependence = FALSE, # So we don't use MCMC if not necessary
+    minval = 0
+  )
 }
 
 
@@ -4311,7 +5986,7 @@ InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version = namespaceVersion
 #'   greater than or equal to
 #'   `from[i]` but strictly less than `to[i]` , i.e. with
 #'   out-edge count
-#'   in semiopen interval `[from,to)` . 
+#'   in semiopen interval `[from,to)` .
 #'
 #'   This term can only be used with directed networks; for undirected
 #'   networks (bipartite and not)
@@ -4331,8 +6006,13 @@ InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version = namespaceVersion
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.odegrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degrange_impl("o", TRUE, NULL, nw, arglist, ..., version=version)
+InitErgmTerm.odegrange <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degrange_impl("o", TRUE, NULL, nw, arglist, ..., version = version)
 }
 
 ################################################################################
@@ -4342,7 +6022,7 @@ InitErgmTerm.odegrange<-function(nw, arglist, ..., version = namespaceVersion("e
 #' @description This term adds one network statistic to
 #'   the model for each element in `d` ; the \eqn{i} th such statistic equals
 #'   the number of nodes in the network of out-degree `d[i]` , i.e. the
-#'   number of nodes with exactly `d[i]` out-edges. 
+#'   number of nodes with exactly `d[i]` out-edges.
 #'   This term can only be used with directed networks; for undirected networks
 #'   see `degree` .
 #'
@@ -4357,10 +6037,14 @@ InitErgmTerm.odegrange<-function(nw, arglist, ..., version = namespaceVersion("e
 #' @concept directed
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.odegree<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  .degree_impl("o", TRUE, NULL, nw, arglist, ..., version=version)
+InitErgmTerm.odegree <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  .degree_impl("o", TRUE, NULL, nw, arglist, ..., version = version)
 }
-
 
 
 ################################################################################
@@ -4379,14 +6063,23 @@ InitErgmTerm.odegree<-function(nw, arglist, ..., version = namespaceVersion("erg
 #' @template ergmTerm-general
 #'
 #' @concept directed
-InitErgmTerm.odegree1.5<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="odegreepopularity", coef.names="odegree1.5",
-       minval=0, maxval=network.dyadcount(nw,FALSE)*sqrt(network.size(nw)-1), conflicts.constraints="odegreedist")
+InitErgmTerm.odegree1.5 <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "odegreepopularity",
+    coef.names = "odegree1.5",
+    minval = 0,
+    maxval = network.dyadcount(nw, FALSE) * sqrt(network.size(nw) - 1),
+    conflicts.constraints = "odegreedist"
+  )
 }
 
 
@@ -4406,13 +6099,17 @@ InitErgmTerm.odegree1.5<-function (nw, arglist, ...) {
 #'
 #' @concept undirected
 #' @concept triad-related
-InitErgmTerm.opentriad<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                      varnames = c(),
-                      vartypes = c(),
-                      defaultvalues = list(),
-                      required = c())
-  list(name="opentriad", coef.names="opentriad", inputs=NULL)
+InitErgmTerm.opentriad <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = FALSE,
+    varnames = c(),
+    vartypes = c(),
+    defaultvalues = list(),
+    required = c()
+  )
+  list(name = "opentriad", coef.names = "opentriad", inputs = NULL)
 }
 
 
@@ -4441,56 +6138,71 @@ InitErgmTerm.opentriad<-function (nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.ostar<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("k", "attrname", "levels"),
-                        vartypes = c("numeric", "character", "character,numeric,logical"),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
+InitErgmTerm.ostar <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("k", "attrname", "levels"),
+      vartypes = c("numeric", "character", "character,numeric,logical"),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL    
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("k", "attr", "levels"),
-                        vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, NULL, NULL),
-                        required = c(TRUE, FALSE, FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("k", "attr", "levels"),
+      vartypes = c("numeric", ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL, NULL),
+      required = c(TRUE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels    
+    levels <- a$levels
   }
-  k<-a$k
-  if(!is.null(attrarg)) {
+  k <- a$k
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
     # Recode to numeric
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
   }
-  lk<-length(k)
-  if(lk==0){return(NULL)}
+  lk <- length(k)
+  if (lk == 0) {
+    return(NULL)
+  }
 
-  if(!is.null(attrarg)){
-    coef.names <- paste("ostar",k,".",attrname,sep="")
+  if (!is.null(attrarg)) {
+    coef.names <- paste("ostar", k, ".", attrname, sep = "")
     inputs <- c(k, nodecov)
     attr(inputs, "ParamsBeforeCov") <- lk
-  }else{
-    coef.names <- paste("ostar",k,sep="")
+  } else {
+    coef.names <- paste("ostar", k, sep = "")
     inputs <- c(k)
   }
-  list(name="ostar", coef.names=coef.names, inputs=inputs, minval=0, conflicts.constraints="odegreedist")  
+  list(
+    name = "ostar",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0,
+    conflicts.constraints = "odegreedist"
+  )
 }
-
 
 
 #=======================InitErgmTerm functions:  P============================#
 
-
-
-
 #=======================InitErgmTerm functions:  R============================#
-
-
 
 ################################################################################
 
@@ -4519,29 +6231,57 @@ InitErgmTerm.ostar<-function(nw, arglist, ..., version = namespaceVersion("ergm"
 #'
 #' @concept directed
 #' @concept dyad-independent
-InitErgmTerm.receiver<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("base"),
-                        vartypes = c("numeric"),
-                        defaultvalues = list(1),
-                        required = c(FALSE),
-                        dep.warn = list("nodes"))
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("base", "nodes"),
-                        vartypes = c("numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(1, LEVELS_BASE1),
-                        required = c(FALSE, FALSE),
-                        dep.warn = list("nodes", FALSE))
+InitErgmTerm.receiver <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("base"),
+      vartypes = c("numeric"),
+      defaultvalues = list(1),
+      required = c(FALSE),
+      dep.warn = list("nodes")
+    )
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("base", "nodes"),
+      vartypes = c("numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(1, LEVELS_BASE1),
+      required = c(FALSE, FALSE),
+      dep.warn = list("nodes", FALSE)
+    )
   }
   d <- ergm_attr_levels(a$nodes, 1:network.size(nw), nw, 1:network.size(nw))
-  if((!hasName(attr(a,"missing"), "nodes") || attr(a,"missing")["nodes"]) && any(NVL(a$base,0)!=0)) d <- d[-a$base]
-  
-  ld<-length(d)
-  if(ld==0){return(NULL)}
-  list(name="receiver", coef.names=paste("receiver",d,sep=""),
-       inputs=c(d), emptynwstats=rep_along(d, 0), dependence=FALSE, minval=0, maxval=network.size(nw)-1, conflicts.constraints="idegrees")
+  if (
+    (!hasName(attr(a, "missing"), "nodes") || attr(a, "missing")["nodes"]) &&
+      any(NVL(a$base, 0) != 0)
+  ) {
+    d <- d[-a$base]
+  }
+
+  ld <- length(d)
+  if (ld == 0) {
+    return(NULL)
+  }
+  list(
+    name = "receiver",
+    coef.names = paste("receiver", d, sep = ""),
+    inputs = c(d),
+    emptynwstats = rep_along(d, 0),
+    dependence = FALSE,
+    minval = 0,
+    maxval = network.size(nw) - 1,
+    conflicts.constraints = "idegrees"
+  )
 }
 
 
@@ -4558,8 +6298,8 @@ InitErgmTerm.receiver<-function(nw, arglist, ..., version = namespaceVersion("er
 #'   can be computed as the negative of the sum of the coefficients of all the
 #'   other actors. That is, the average coefficient is zero, following the
 #'   Holland-Leinhardt parametrization of the $p_1$ model (Holland and Leinhardt,
-#'   1981). 
-#'   
+#'   1981).
+#'
 #'   For undirected networks, see `sociality` .
 #'
 #' @usage
@@ -4576,29 +6316,57 @@ InitErgmTerm.receiver<-function(nw, arglist, ..., version = namespaceVersion("er
 #'
 #' @concept directed
 #' @concept dyad-independent
-InitErgmTerm.sender<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("base"),
-                        vartypes = c("numeric"),
-                        defaultvalues = list(1),
-                        required = c(FALSE),
-                        dep.warn = list("nodes"))
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("base", "nodes"),
-                        vartypes = c("numeric", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(1, LEVELS_BASE1),
-                        required = c(FALSE, FALSE),
-                        dep.warn = list("nodes", FALSE))
+InitErgmTerm.sender <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("base"),
+      vartypes = c("numeric"),
+      defaultvalues = list(1),
+      required = c(FALSE),
+      dep.warn = list("nodes")
+    )
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("base", "nodes"),
+      vartypes = c("numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(1, LEVELS_BASE1),
+      required = c(FALSE, FALSE),
+      dep.warn = list("nodes", FALSE)
+    )
   }
   d <- ergm_attr_levels(a$nodes, 1:network.size(nw), nw, 1:network.size(nw))
-  if((!hasName(attr(a,"missing"), "nodes") || attr(a,"missing")["nodes"]) && any(NVL(a$base,0)!=0)) d <- d[-a$base]
-  
-  ld<-length(d)
-  if(ld==0){return(NULL)}
-  list(name="sender", coef.names=paste("sender",d,sep=""),
-       inputs=c(d), emptynwstats=rep_along(d, 0), dependence=FALSE, minval=0, maxval=network.size(nw)-1, conflicts.constraints="odegrees")
+  if (
+    (!hasName(attr(a, "missing"), "nodes") || attr(a, "missing")["nodes"]) &&
+      any(NVL(a$base, 0) != 0)
+  ) {
+    d <- d[-a$base]
+  }
+
+  ld <- length(d)
+  if (ld == 0) {
+    return(NULL)
+  }
+  list(
+    name = "sender",
+    coef.names = paste("sender", d, sep = ""),
+    inputs = c(d),
+    emptynwstats = rep_along(d, 0),
+    dependence = FALSE,
+    minval = 0,
+    maxval = network.size(nw) - 1,
+    conflicts.constraints = "odegrees"
+  )
 }
 
 ################################################################################
@@ -4619,13 +6387,22 @@ InitErgmTerm.sender<-function(nw, arglist, ..., version = namespaceVersion("ergm
 #'
 #' @concept directed
 #' @concept triad-related
-InitErgmTerm.simmelian<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="simmelian", coef.names="simmelian", minval=0, maxval=network.edgecount(nw)*network.size(nw)*0.5)
+InitErgmTerm.simmelian <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "simmelian",
+    coef.names = "simmelian",
+    minval = 0,
+    maxval = network.edgecount(nw) * network.size(nw) * 0.5
+  )
 }
 
 
@@ -4651,15 +6428,23 @@ InitErgmTerm.simmelian<-function (nw, arglist, ...) {
 #'
 #' @concept triad-related
 #' @concept directed
-InitErgmTerm.simmelianties<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="simmelianties", coef.names="simmelianties", minval=0, maxval=network.edgecount(nw)) # TODO: Is this correct?
+InitErgmTerm.simmelianties <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(
+    name = "simmelianties",
+    coef.names = "simmelianties",
+    minval = 0,
+    maxval = network.edgecount(nw)
+  ) # TODO: Is this correct?
 }
-
 
 
 ################################################################################
@@ -4684,35 +6469,49 @@ InitErgmTerm.simmelianties<-function (nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.smalldiff<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname", "cutoff"),
-                        vartypes = c("character", "numeric"))
+InitErgmTerm.smalldiff <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "cutoff"),
+      vartypes = c("character", "numeric")
+    )
     attrarg <- a$attrname
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "cutoff"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric"))
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "cutoff"),
+      vartypes = c(ERGM_VATTR_SPEC, "numeric")
+    )
     attrarg <- a$attr
   }
-  
-  cutoff <- a$cutoff
-  if (length(cutoff)>1)
-    ergm_Init_stop("cutoff for smalldiff() must be a scalar.")
 
-  nodecov <- ergm_get_vattr(attrarg, nw, accept="numeric")
+  cutoff <- a$cutoff
+  if (length(cutoff) > 1) {
+    ergm_Init_stop("cutoff for smalldiff() must be a scalar.")
+  }
+
+  nodecov <- ergm_get_vattr(attrarg, nw, accept = "numeric")
   attrname <- attr(nodecov, "name")
-  
-  coef.names <- paste("smalldiff.", attrname, cutoff, sep="")
+
+  coef.names <- paste("smalldiff.", attrname, cutoff, sep = "")
   inputs <- c(cutoff, nodecov)
   attr(inputs, "ParamsBeforeCov") <- 1
-  list(name="smalldiff", coef.names=coef.names, inputs=inputs,
-       dependence=FALSE)
+  list(
+    name = "smalldiff",
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = FALSE
+  )
 }
 
-
-  
 
 ################################################################################
 
@@ -4720,7 +6519,7 @@ InitErgmTerm.smalldiff<-function (nw, arglist, ..., version = namespaceVersion("
 #' @title Undirected degree
 #' @description This term adds one network statistic for each node equal to the number of
 #'   ties of that node. For directed networks, see `sender` and
-#'   `receiver` . 
+#'   `receiver` .
 #'
 #' @usage
 #' # binary: sociality(attr=NULL, base=1, levels=NULL, nodes=-1)
@@ -4743,51 +6542,83 @@ InitErgmTerm.smalldiff<-function (nw, arglist, ..., version = namespaceVersion("
 #' @concept undirected
 #' @concept dyad-independent
 #' @concept categorical nodal attribute
-InitErgmTerm.sociality<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("attrname", "base", "levels"),
-                        vartypes = c("character", "numeric", "character,numeric,logical"),
-                        defaultvalues = list(NULL, 1, NULL),
-                        required = c(FALSE, FALSE, FALSE),
-                        dep.warn = list(TRUE, "nodes", TRUE))
-    attrarg <- a$attrname    
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL        
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("attr", "base", "levels", "nodes"),
-                        vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, 1, NULL, LEVELS_BASE1),
-                        required = c(FALSE, FALSE, FALSE, FALSE),
-                        dep.warn = list(TRUE, "nodes", TRUE, FALSE))
+InitErgmTerm.sociality <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("attrname", "base", "levels"),
+      vartypes = c("character", "numeric", "character,numeric,logical"),
+      defaultvalues = list(NULL, 1, NULL),
+      required = c(FALSE, FALSE, FALSE),
+      dep.warn = list(TRUE, "nodes", TRUE)
+    )
+    attrarg <- a$attrname
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("attr", "base", "levels", "nodes"),
+      vartypes = c(
+        ERGM_VATTR_SPEC,
+        "numeric",
+        ERGM_LEVELS_SPEC,
+        ERGM_LEVELS_SPEC
+      ),
+      defaultvalues = list(NULL, 1, NULL, LEVELS_BASE1),
+      required = c(FALSE, FALSE, FALSE, FALSE),
+      dep.warn = list(TRUE, "nodes", TRUE, FALSE)
+    )
     attrarg <- a$attr
     levels <- a$levels
   }
-  
+
   d <- ergm_attr_levels(a$nodes, 1:network.size(nw), nw, 1:network.size(nw))
-  if((!hasName(attr(a,"missing"), "nodes") || attr(a,"missing")["nodes"]) && any(NVL(a$base,0)!=0)) d <- d[-a$base]
-  
-  if(!is.null(attrarg)) {
+  if (
+    (!hasName(attr(a, "missing"), "nodes") || attr(a, "missing")["nodes"]) &&
+      any(NVL(a$base, 0) != 0)
+  ) {
+    d <- d[-a$base]
+  }
+
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-    ui <- seq(along=u)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+    ui <- seq(along = u)
   }
-  ld<-length(d)
-  if(ld==0){return(NULL)}
-  if(!is.null(attrarg)){
-    coef.names <- paste("sociality",d,".",attrname,sep="")
+  ld <- length(d)
+  if (ld == 0) {
+    return(NULL)
+  }
+  if (!is.null(attrarg)) {
+    coef.names <- paste("sociality", d, ".", attrname, sep = "")
     inputs <- c(d, 0, nodecov) # Input requires a "guard" value.
-  }else{
-    coef.names <- paste("sociality",d,sep="")
-    inputs <- c(d,0) # Input requires a "guard" value.
+  } else {
+    coef.names <- paste("sociality", d, sep = "")
+    inputs <- c(d, 0) # Input requires a "guard" value.
   }
-  list(name="sociality", coef.names=coef.names, inputs=inputs, minval=0, maxval=network.size(nw)-1, conflicts.constraints="degrees", dependence=FALSE)
+  list(
+    name = "sociality",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0,
+    maxval = network.size(nw) - 1,
+    conflicts.constraints = "degrees",
+    dependence = FALSE
+  )
 }
 
 #=======================InitErgmTerm functions:  T============================#
-
 
 ################################################################################
 
@@ -4817,7 +6648,7 @@ InitErgmTerm.sociality<-function(nw, arglist, ..., version = namespaceVersion("e
 #'   ( \eqn{k\leftarrow j\rightarrow i\leftarrow j}{k<--j-->i-->j} )
 #'   and one RRR
 #'   ( \eqn{j\rightarrow i\rightarrow j\leftarrow k}{k<--j-->i-->j} ).
-#'   
+#'
 #' @usage
 #' # binary: threetrail(keep=NULL, levels=NULL)
 #'
@@ -4835,33 +6666,51 @@ InitErgmTerm.sociality<-function(nw, arglist, ..., version = namespaceVersion("e
 #' @concept directed
 #' @concept undirected
 #' @concept triad-related
-InitErgmTerm.threetrail <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
+InitErgmTerm.threetrail <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
     ### Check the network and arguments to make sure they are appropriate.
-    a <- check.ErgmTerm (nw, arglist, 
-                         varnames = c("keep"),
-                         vartypes = c("numeric"),
-                         defaultvalues = list(NULL),
-                         required = c(FALSE),
-                         dep.warn = list("levels"))
-  }else{
-    a <- check.ErgmTerm (nw, arglist, 
-                         varnames = c("keep", "levels"),
-                         vartypes = c("numeric", ERGM_LEVELS_SPEC),
-                         defaultvalues = list(NULL, NULL),
-                         required = c(FALSE, FALSE),
-                         dep.warn = list("levels", FALSE))
-  }  
-  vals = c("RRR","RRL","LRR","LRL")
-  types <- ergm_attr_levels(a$levels, vals, nw, levels = vals)
-  if((!hasName(attr(a,"missing"), "levels") || attr(a,"missing")["levels"]) && !is.null(a$keep)) types <- types[a$keep]
-  indices = match(types, vals)
-  if (is.directed(nw)) {
-    return(list(name = "threetrail", 
-                coef.names = paste("threetrail", types, sep="."),
-                inputs=indices, minval = 0))
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("keep"),
+      vartypes = c("numeric"),
+      defaultvalues = list(NULL),
+      required = c(FALSE),
+      dep.warn = list("levels")
+    )
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("keep", "levels"),
+      vartypes = c("numeric", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, NULL),
+      required = c(FALSE, FALSE),
+      dep.warn = list("levels", FALSE)
+    )
   }
-  else {
+  vals <- c("RRR", "RRL", "LRR", "LRL")
+  types <- ergm_attr_levels(a$levels, vals, nw, levels = vals)
+  if (
+    (!hasName(attr(a, "missing"), "levels") || attr(a, "missing")["levels"]) &&
+      !is.null(a$keep)
+  ) {
+    types <- types[a$keep]
+  }
+  indices <- match(types, vals)
+  if (is.directed(nw)) {
+    return(list(
+      name = "threetrail",
+      coef.names = paste("threetrail", types, sep = "."),
+      inputs = indices,
+      minval = 0
+    ))
+  } else {
     return(list(name = "threetrail", coef.names = "threetrail", minval = 0))
   }
 }
@@ -4871,11 +6720,22 @@ InitErgmTerm.threetrail <- function(nw, arglist, ..., version = namespaceVersion
 #' @aliases threepath-ergmTerm
 #' @usage
 #' # binary: threepath(keep=NULL, levels=NULL)
-InitErgmTerm.threepath <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  ergm_Init_warning("This term is inaccurately named and actually refers to a '3-trail' in that it counts repeated vertices: i-j-k-i is a 3-trail but not a 3-path. See ", sQuote("ergmTerm?treepath"), " help for more information. This name has been deprecated and will be removed in a future version: if a 3-trail is what you want, use the term ", sQuote("threetrail"), ".")
+InitErgmTerm.threepath <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  ergm_Init_warning(
+    "This term is inaccurately named and actually refers to a '3-trail' in that it counts repeated vertices: i-j-k-i is a 3-trail but not a 3-path. See ",
+    sQuote("ergmTerm?treepath"),
+    " help for more information. This name has been deprecated and will be removed in a future version: if a 3-trail is what you want, use the term ",
+    sQuote("threetrail"),
+    "."
+  )
 
   f <- InitErgmTerm.threetrail
-  f(nw, arglist, ..., version=version)
+  f(nw, arglist, ..., version = version)
 }
 
 ################################################################################
@@ -4897,13 +6757,17 @@ InitErgmTerm.threepath <- function(nw, arglist, ..., version = namespaceVersion(
 #'
 #' @concept directed
 #' @concept triad-related
-InitErgmTerm.transitive<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  list(name="transitive", coef.names="transitive", minval = 0)
+InitErgmTerm.transitive <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  list(name = "transitive", coef.names = "transitive", minval = 0)
 }
 
 ################################################################################
@@ -4935,66 +6799,104 @@ InitErgmTerm.transitive<-function (nw, arglist, ...) {
 #' @concept triad-related
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.triadcensus<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("d"),
-                        vartypes = c("numeric"),
-                        defaultvalues = list(NULL),
-                        required = c(FALSE))
-    d <- a$d                    
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("levels"),
-                        vartypes = c(ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL),
-                        required = c(FALSE))
-    d <- a$levels                      
+InitErgmTerm.triadcensus <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("d"),
+      vartypes = c("numeric"),
+      defaultvalues = list(NULL),
+      required = c(FALSE)
+    )
+    d <- a$d
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("levels"),
+      vartypes = c(ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL),
+      required = c(FALSE)
+    )
+    d <- a$levels
   }
 
-  emptynwstats<-NULL
+  emptynwstats <- NULL
 
-  if(is.directed(nw)){
-   tcn <- c("003","012", "102", "021D", "021U", "021C", "111D",
-            "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300")
-  }else{
-#  Undirected
-   tcn <- c("0", "1", "2", "3")
+  if (is.directed(nw)) {
+    tcn <- c(
+      "003",
+      "012",
+      "102",
+      "021D",
+      "021U",
+      "021C",
+      "111D",
+      "111U",
+      "030T",
+      "030C",
+      "201",
+      "120D",
+      "120U",
+      "120C",
+      "210",
+      "300"
+    )
+  } else {
+    #  Undirected
+    tcn <- c("0", "1", "2", "3")
   }
-  
-  if(is.null(d)){
+
+  if (is.null(d)) {
     d <- 1:(length(tcn) - 1)
   }
-  
-  if(is.numeric(d)){
+
+  if (is.numeric(d)) {
     d <- d + 1
   }
-  
+
   d <- ergm_attr_levels(d, tcn, nw, levels = tcn)
-  
+
   d <- match(d, tcn) - 1
-  
-  if (any(d==0)) {
+
+  if (any(d == 0)) {
     emptynwstats <- rep_along(d, 0)
     nwsize <- network.size(nw)
     # SEARCH_ON_THIS_TO_TRACK_DOWN_TRIADCENSUS_CHANGE
     # to undo triadcensus change, comment out next line:
-    emptynwstats[d==0] <- nwsize * (nwsize-1) * (nwsize-2) / 6
+    emptynwstats[d == 0] <- nwsize * (nwsize - 1) * (nwsize - 2) / 6
   }
   d <- d + 1
-  lengthd<-length(d)
-  if(lengthd==0){return(NULL)}
+  lengthd <- length(d)
+  if (lengthd == 0) {
+    return(NULL)
+  }
   # No covariates here, so "ParamsBeforeCov" unnecessary
-  coef.names <- paste("triadcensus",tcn,sep=".")[d]
-  if (!is.null(emptynwstats)){
-    list(name="triadcensus", coef.names=coef.names, inputs=c(d),
-         emptynwstats=emptynwstats, dependence=TRUE)
-  }else{
-    list(name="triadcensus", coef.names=coef.names, inputs=c(d),
-         dependence=TRUE, minval = 0)
+  coef.names <- paste("triadcensus", tcn, sep = ".")[d]
+  if (!is.null(emptynwstats)) {
+    list(
+      name = "triadcensus",
+      coef.names = coef.names,
+      inputs = c(d),
+      emptynwstats = emptynwstats,
+      dependence = TRUE
+    )
+  } else {
+    list(
+      name = "triadcensus",
+      coef.names = coef.names,
+      inputs = c(d),
+      dependence = TRUE,
+      minval = 0
+    )
   }
 }
-
 
 
 ################################################################################
@@ -5010,7 +6912,7 @@ InitErgmTerm.triadcensus<-function (nw, arglist, ..., version = namespaceVersion
 #'   or \eqn{(k{\leftarrow}i)}{(i,k)} . The former case is called a "transitive
 #'   triple" and the latter is called a "cyclic triple", so in the case of a
 #'   directed network, `triangle` equals `ttriple` plus `ctriple`
-#'   --- thus at most two of these three terms can be in a model. 
+#'   --- thus at most two of these three terms can be in a model.
 #'
 #' @usage
 #' # binary: triangle(attr=NULL, diff=FALSE, levels=NULL)
@@ -5032,46 +6934,56 @@ InitErgmTerm.triadcensus<-function (nw, arglist, ..., version = namespaceVersion
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname", "diff", "levels"),
-                        vartypes = c("character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))
+InitErgmTerm.triangle <- InitErgmTerm.triangles <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "diff", "levels"),
+      vartypes = c("character", "logical", "character,numeric,logical"),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL    
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "diff", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "diff", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels      
+    levels <- a$levels
   }
 
   name <- "triangle"
 
   diff <- a$diff
-  if(!is.null(attrarg)) {
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
     nodecov <- match(nodecov, u, nomatch = 0)
     if (!diff) {
-      coef.names <- paste("triangle",attrname,sep=".")
+      coef.names <- paste("triangle", attrname, sep = ".")
     } else {
-      coef.names <- paste("triangle",attrname, u, sep=".")
+      coef.names <- paste("triangle", attrname, u, sep = ".")
     }
     inputs <- c(diff, nodecov)
-  }else{
+  } else {
     coef.names <- "triangle"
     inputs <- NULL
   }
-  list(name=name, coef.names=coef.names, iinputs=inputs, minval=0)
+  list(name = name, coef.names = coef.names, iinputs = inputs, minval = 0)
 }
-
 
 
 ################################################################################
@@ -5104,45 +7016,63 @@ InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., versi
 #' @concept undirected
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.tripercent<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("attrname", "diff", "levels"),
-                        vartypes = c("character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))
+InitErgmTerm.tripercent <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("attrname", "diff", "levels"),
+      vartypes = c("character", "logical", "character,numeric,logical"),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL                            
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,
-                        varnames = c("attr", "diff", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      varnames = c("attr", "diff", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
     levels <- a$levels
-  }  
+  }
   diff <- a$diff
-  if(!is.null(attrarg)) {
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-    ui <- seq(along=u)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+    ui <- seq(along = u)
     if (!diff) {
-      coef.names <- paste("tripercent",attrname,sep=".")
+      coef.names <- paste("tripercent", attrname, sep = ".")
       inputs <- c(1, nodecov)
       attr(inputs, "ParamsBeforeCov") <- 1
     } else {
-      coef.names <- paste("tripercent",attrname, u, sep=".")
+      coef.names <- paste("tripercent", attrname, u, sep = ".")
       inputs <- c(ui, nodecov)
       attr(inputs, "ParamsBeforeCov") <- length(ui)
     }
-  }else{
+  } else {
     coef.names <- "tripercent"
     inputs <- NULL
   }
-  list(name="tripercent", coef.names=coef.names, inputs=inputs, minval = 0)
+  list(
+    name = "tripercent",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0
+  )
 }
 
 
@@ -5154,7 +7084,7 @@ InitErgmTerm.tripercent<-function (nw, arglist, ..., version = namespaceVersion(
 #'   triples in the network, defined as a set of edges \eqn{\{(i{\rightarrow}j),
 #'   j{\rightarrow}k), (i{\rightarrow}k)\}}{\{(i,j), (j,k), (i,k)\}} . Note that
 #'   `triangle` equals `ttriple+ctriple` for a directed network, so at
-#'   most two of the three terms can be in a model. 
+#'   most two of the three terms can be in a model.
 #'
 #' @usage
 #' # binary: ttriple(attr=NULL, diff=FALSE, levels=NULL)
@@ -5175,44 +7105,57 @@ InitErgmTerm.tripercent<-function (nw, arglist, ..., version = namespaceVersion(
 #' @concept directed
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.ttriple<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("attrname", "diff", "levels"),
-                        vartypes = c("character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))
+InitErgmTerm.ttriple <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attrname", "diff", "levels"),
+      vartypes = c("character", "logical", "character,numeric,logical"),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attrname
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=TRUE,
-                        varnames = c("attr", "diff", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = TRUE,
+      varnames = c("attr", "diff", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
     attrarg <- a$attr
-    levels <- a$levels  
+    levels <- a$levels
   }
   diff <- a$diff
-  if(!is.null(attrarg)) {
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
     attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-    ui <- seq(along=u)
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+    ui <- seq(along = u)
     if (!diff) {
-      coef.names <- paste("ttriple",attrname,sep=".")
+      coef.names <- paste("ttriple", attrname, sep = ".")
       inputs <- c(nodecov)
-     } else {
-       coef.names <- paste("ttriple",attrname, u, sep=".")
-       inputs <- c(ui, nodecov)
-       attr(inputs, "ParamsBeforeCov") <- length(ui)
-     }
-  }else{
+    } else {
+      coef.names <- paste("ttriple", attrname, u, sep = ".")
+      inputs <- c(ui, nodecov)
+      attr(inputs, "ParamsBeforeCov") <- length(ui)
+    }
+  } else {
     coef.names <- "ttriple"
     inputs <- NULL
   }
-  list(name="ttriple", coef.names=coef.names, inputs=inputs, minval = 0)
+  list(name = "ttriple", coef.names = coef.names, inputs = inputs, minval = 0)
 }
 
 #' @templateVar name ttriple
@@ -5220,7 +7163,7 @@ InitErgmTerm.ttriple<-function (nw, arglist, ..., version = namespaceVersion("er
 #' @aliases ttriad-ergmTerm
 #' @usage
 #' # binary: ttriad
-InitErgmTerm.ttriad<-InitErgmTerm.ttriple
+InitErgmTerm.ttriad <- InitErgmTerm.ttriple
 
 ################################################################################
 
@@ -5243,18 +7186,23 @@ InitErgmTerm.ttriad<-InitErgmTerm.ttriple
 #'
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.twopath<-function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = NULL,
-                      vartypes = NULL,
-                      defaultvalues = list(),
-                      required = NULL)
-  if(is.directed(nw)){
-   list(name="m2star", coef.names="twopath", dependence=TRUE, minval=0)
-  }else{
-   k<-2
-   lk<-length(k)
-   if(lk==0){return(NULL)}
-   list(name="kstar", coef.names="twopath", inputs=c(k), minval=0)
+InitErgmTerm.twopath <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = NULL,
+    vartypes = NULL,
+    defaultvalues = list(),
+    required = NULL
+  )
+  if (is.directed(nw)) {
+    list(name = "m2star", coef.names = "twopath", dependence = TRUE, minval = 0)
+  } else {
+    k <- 2
+    lk <- length(k)
+    if (lk == 0) {
+      return(NULL)
+    }
+    list(name = "kstar", coef.names = "twopath", inputs = c(k), minval = 0)
   }
 }

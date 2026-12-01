@@ -28,43 +28,69 @@
 #' @concept operator
 #' @concept directed
 #' @concept undirected
-InitErgmConstraint.Dyads<-function(nw, arglist, ..., verify_dind = TRUE){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("fix", "vary"),
-                      vartypes = c("formula", "formula"),
-                      required = c(FALSE, FALSE))
-  fix <- a$fix; vary <- a$vary
+InitErgmConstraint.Dyads <- function(nw, arglist, ..., verify_dind = TRUE) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("fix", "vary"),
+    vartypes = c("formula", "formula"),
+    required = c(FALSE, FALSE)
+  )
+  fix <- a$fix
+  vary <- a$vary
 
-  if(is.null(fix) & is.null(vary))
-    ergm_Init_stop(sQuote("Dyads()"), " constraint takes at least one argument, either ",sQuote("fix"), " or ", sQuote("vary"), " or both.")
+  if (is.null(fix) & is.null(vary)) {
+    ergm_Init_stop(
+      sQuote("Dyads()"),
+      " constraint takes at least one argument, either ",
+      sQuote("fix"),
+      " or ",
+      sQuote("vary"),
+      " or both."
+    )
+  }
 
   if (is.valued(nw)) {
-    ergm_Init_message("Note that constraint ", sQuote("Dyads()"), " will treat the ERGM terms as binary even if the model is valued.")
+    ergm_Init_message(
+      "Note that constraint ",
+      sQuote("Dyads()"),
+      " will treat the ERGM terms as binary even if the model is valued."
+    )
     nw %ergmlhs% "response" <- NULL
   }
 
-  if (verify_dind)
-    for(f in c(fix, vary)){
-      if (!is.dyad.independent(f, basis = nw))
-        ergm_Init_stop("Terms passed to the ", sQuote("Dyads"), " constraint must be dyad-independent.")
+  if (verify_dind) {
+    for (f in c(fix, vary)) {
+      if (!is.dyad.independent(f, basis = nw)) {
+        ergm_Init_stop(
+          "Terms passed to the ",
+          sQuote("Dyads"),
+          " constraint must be dyad-independent."
+        )
+      }
     }
+  }
 
   list(
-    free_dyads = function(){
-      fd <- lapply(list(fix=fix,vary=vary),
-                   function(f){
-                     if(!is.null(f)){
-                       nw %ergmlhs% "constraints" <- nw %ergmlhs% "obs.constraints" <- NULL
-                       m <- ergmMPLE(f, basis = nw, expand.bipartite=TRUE, output="array")$predictor
-                       m <- (m != 0) %|% FALSE
-                       if(!is.directed(nw)){
-                         m <- m | aperm(m, c(2L,1L,3L))
-                       }
-                       lapply(seq_len(dim(m)[3]), function(i) as.rlebdm(m[,,i]))
-                     }
-                   })
-      fd$fix <- if(length(fd$fix)) fd$fix %>% map(`!`) %>% reduce(`&`)
-      fd$vary <- if(length(fd$vary)) fd$vary %>% reduce(`|`)
+    free_dyads = function() {
+      fd <- lapply(list(fix = fix, vary = vary), function(f) {
+        if (!is.null(f)) {
+          nw %ergmlhs% "constraints" <- nw %ergmlhs% "obs.constraints" <- NULL
+          m <- ergmMPLE(
+            f,
+            basis = nw,
+            expand.bipartite = TRUE,
+            output = "array"
+          )$predictor
+          m <- (m != 0) %|% FALSE
+          if (!is.directed(nw)) {
+            m <- m | aperm(m, c(2L, 1L, 3L))
+          }
+          lapply(seq_len(dim(m)[3]), function(i) as.rlebdm(m[,, i]))
+        }
+      })
+      fd$fix <- if (length(fd$fix)) fd$fix %>% map(`!`) %>% reduce(`&`)
+      fd$vary <- if (length(fd$vary)) fd$vary %>% reduce(`|`)
       fd <- Reduce(`|`, fd)
 
       compress(fd)
@@ -95,16 +121,23 @@ InitErgmConstraint.Dyads<-function(nw, arglist, ..., verify_dind = TRUE){
 #'
 #' @concept operator
 InitErgmConstraint.I <- function(nw, arglist, ..., env) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("formula"),
-                      vartypes = c("formula,character,term_list"))
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("formula"),
+    vartypes = c("formula,character,term_list")
+  )
 
   f <- a$formula
 
   if (is.character(f)) {
-    if (length(f) > 1) f <- paste(f, collapse = " + ")
+    if (length(f) > 1) {
+      f <- paste(f, collapse = " + ")
+    }
 
-    if (!startsWith(trimws(f, "left"), "~")) f <- paste0("~", f)
+    if (!startsWith(trimws(f, "left"), "~")) {
+      f <- paste0("~", f)
+    }
 
     f <- as.formula(f, env)
   }
@@ -161,17 +194,25 @@ InitErgmConstraint.I <- function(nw, arglist, ..., env) {
 #' @concept directed
 #' @concept undirected
 InitErgmConstraint.ChangeStats <- function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("fix", "check_dind"),
-                      vartypes = c("formula", "logical"),
-                      defaultvalues = list(NULL, TRUE),
-                      required = c(TRUE, FALSE))
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("fix", "check_dind"),
+    vartypes = c("formula", "logical"),
+    defaultvalues = list(NULL, TRUE),
+    required = c(TRUE, FALSE)
+  )
 
   # For valued networks, dyad independence doesn't guarantee Dyads()
   # will work.
   if (!is.valued(nw) && a$check_dind) {
     if (is.dyad.independent(a$fix, basis = nw)) {
-      message(sQuote("ChangeStats()"), " constraint formula is dyad-independent; falling back to ", sQuote("Dyads()"), ".")
+      message(
+        sQuote("ChangeStats()"),
+        " constraint formula is dyad-independent; falling back to ",
+        sQuote("Dyads()"),
+        "."
+      )
       return(InitErgmConstraint.Dyads(nw, arglist, ..., verify_dind = FALSE))
     }
   }
@@ -204,26 +245,35 @@ EMPTY_TERM_LIST <- term_list(~.)[-1]
 #'
 #' @keywords internal
 #' @export
-ergm_constrain_changestats <- function(arguments,
-                                       aux_before = EMPTY_TERM_LIST,
-                                       aux_after = EMPTY_TERM_LIST) {
+ergm_constrain_changestats <- function(
+  arguments,
+  aux_before = EMPTY_TERM_LIST,
+  aux_after = EMPTY_TERM_LIST
+) {
   conlist <- arguments$constraints
-  terms <- if (hasName(conlist, "changestats"))
-             conlist[names(conlist) == "changestats"] |>
-               map("fix") |>
-               map(list_rhs.formula) |>
-               unname() |>
-               do.call(c, args = _)
-           else EMPTY_TERM_LIST
+  terms <- if (hasName(conlist, "changestats")) {
+    conlist[names(conlist) == "changestats"] |>
+      map("fix") |>
+      map(list_rhs.formula) |>
+      unname() |>
+      do.call(c, args = _)
+  } else {
+    EMPTY_TERM_LIST
+  }
 
-  if (is(aux_before, "formula")) aux_before <- list_rhs.formula(aux_before)
-  if (is(aux_after, "formula")) aux_after <- list_rhs.formula(aux_after)
+  if (is(aux_before, "formula")) {
+    aux_before <- list_rhs.formula(aux_before)
+  }
+  if (is(aux_after, "formula")) {
+    aux_after <- list_rhs.formula(aux_after)
+  }
 
   list(
-    auxiliaries =
-      c(aux_before,
-        if (length(terms)) list_rhs.formula(~.submodel(terms)),
-        aux_after),
+    auxiliaries = c(
+      aux_before,
+      if (length(terms)) list_rhs.formula(~ .submodel(terms)),
+      aux_after
+    ),
     ChangeStat_pos = if (length(terms)) as.integer(length(aux_before))
   )
 }

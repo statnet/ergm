@@ -10,16 +10,15 @@
 #===========================================================================
 # The <InitErgmProposal> file contains the following 24 functions for
 # initializing the proposal object; each is prepended with 'InitErgmProposal.'
-#       <randomtoggle>      <CondOutDegreeDist> 
-#       <TNT>               <ConstantEdges>    
+#       <randomtoggle>      <CondOutDegreeDist>
+#       <TNT>               <ConstantEdges>
 #       <CondInDegree>      <CondDegree>
-#       <CondOutDegree>     <HammingTNT>   
+#       <CondOutDegree>     <HammingTNT>
 #       <CondDegreeTetrad>         <HammingConstantEdges>
 #       <CondDegreeHexad>            <randomtoggleNonObserved>
 #       <CondDegreeDist>          <nobetweengroupties>
-#       <CondInDegreeDist>  
+#       <CondInDegreeDist>
 #============================================================================
-
 
 ########################################################################
 # Each of the <InitErgmProposal.X> functions initializes and returns a
@@ -48,9 +47,15 @@
 #' @description Propose a randomly selected dyad to toggle
 #' @template ergmProposal-general
 NULL
-InitErgmProposal.randomtoggle <- function(arguments, nw){
-  c(list(name = "randomtoggle", dyadgen = ergm_dyadgen_select(arguments, nw), bd = ergm_bd_init(arguments, nw)),
-    ergm_constrain_changestats(arguments))
+InitErgmProposal.randomtoggle <- function(arguments, nw) {
+  c(
+    list(
+      name = "randomtoggle",
+      dyadgen = ergm_dyadgen_select(arguments, nw),
+      bd = ergm_bd_init(arguments, nw)
+    ),
+    ergm_constrain_changestats(arguments)
+  )
 }
 
 #' @templateVar name TNT
@@ -62,9 +67,15 @@ InitErgmProposal.randomtoggle <- function(arguments, nw){
 #'   because it gives at least 50\% chance of proposing a toggle of an existing edge.
 #' @template ergmProposal-general
 NULL
-InitErgmProposal.TNT <- function(nw, arguments, ...){
-  c(list(name = "TNT", dyadgen = ergm_dyadgen_select(arguments, nw), bd = ergm_bd_init(arguments, nw)),
-    ergm_constrain_changestats(arguments))
+InitErgmProposal.TNT <- function(nw, arguments, ...) {
+  c(
+    list(
+      name = "TNT",
+      dyadgen = ergm_dyadgen_select(arguments, nw),
+      bd = ergm_bd_init(arguments, nw)
+    ),
+    ergm_constrain_changestats(arguments)
+  )
 }
 
 #' @templateVar name BDStratTNT
@@ -85,19 +96,33 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
 
   ## handle defaults for hints
   NVL(arguments$constraints$bd) <- InitErgmConstraint.bd(nw, list())
-  NVL(arguments$constraints$blocks) <- InitErgmConstraint.blocks(nw, list(attr = trim_env(~0)))
-  NVL(arguments$constraints$strat) <- InitErgmConstraint.strat(nw, list(attr = trim_env(~0)))
+  NVL(arguments$constraints$blocks) <- InitErgmConstraint.blocks(
+    nw,
+    list(attr = trim_env(~0))
+  )
+  NVL(arguments$constraints$strat) <- InitErgmConstraint.strat(
+    nw,
+    list(attr = trim_env(~0))
+  )
 
-  attribs <- NVL(arguments$constraints$bd$attribs,
-                 matrix(TRUE, ncol = 1L, nrow = network.size(nw)))
+  attribs <- NVL(
+    arguments$constraints$bd$attribs,
+    matrix(TRUE, ncol = 1L, nrow = network.size(nw))
+  )
 
   maxout <- NVL(arguments$constraints$bd$maxout, network.size(nw))
   maxout %[f]% is.na <- network.size(nw)
-  maxout <- matrix(rep(maxout, length.out = length(attribs)), ncol = ncol(attribs))
+  maxout <- matrix(
+    rep(maxout, length.out = length(attribs)),
+    ncol = ncol(attribs)
+  )
 
   maxin <- NVL(arguments$constraints$bd$maxin, network.size(nw))
   maxin %[f]% is.na <- network.size(nw)
-  maxin <- matrix(rep(maxin, length.out = length(attribs)), ncol = ncol(attribs))
+  maxin <- matrix(
+    rep(maxin, length.out = length(attribs)),
+    ncol = ncol(attribs)
+  )
 
   bd_vattr <- which(attribs, arr.ind = TRUE)
   bd_vattr <- bd_vattr[order(bd_vattr[, 1L]), 2L]
@@ -105,7 +130,7 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
 
   ## allowed bd pairings
   bd_mixmat <- matrix(TRUE, nrow = NCOL(attribs), ncol = NCOL(attribs))
-  if(!is.directed(nw)) {
+  if (!is.directed(nw)) {
     bd_mixmat[lower.tri(bd_mixmat, diag = FALSE)] <- FALSE
   }
 
@@ -116,8 +141,14 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
   ## need to handle undirected case as for blocks, but bipartite along with unip for now
   bd_offdiag_pairs <- which(bd_tails != bd_heads)
 
-  bd_allowed_tails <- c(bd_tails, if(!is.directed(nw)) bd_heads[bd_offdiag_pairs])
-  bd_allowed_heads <- c(bd_heads, if(!is.directed(nw)) bd_tails[bd_offdiag_pairs])
+  bd_allowed_tails <- c(
+    bd_tails,
+    if (!is.directed(nw)) bd_heads[bd_offdiag_pairs]
+  )
+  bd_allowed_heads <- c(
+    bd_heads,
+    if (!is.directed(nw)) bd_tails[bd_offdiag_pairs]
+  )
 
   ## number of bd mixtypes that need to be considered when strat and blocks
   ## mixing types are off-diag and on-diag, respectively
@@ -127,8 +158,12 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
   amat <- arguments$constraints$blocks$amat
 
   blocks_pairs <- which(amat, arr.ind = TRUE)
-  if(!is.directed(nw) && !is.bipartite(nw)) {
-    blocks_pairs <- blocks_pairs[blocks_pairs[, 1L] <= blocks_pairs[, 2L], , drop = FALSE]
+  if (!is.directed(nw) && !is.bipartite(nw)) {
+    blocks_pairs <- blocks_pairs[
+      blocks_pairs[, 1L] <= blocks_pairs[, 2L],
+      ,
+      drop = FALSE
+    ]
   }
   blocks_tails <- blocks_pairs[, 1L]
   blocks_heads <- blocks_pairs[, 2L]
@@ -136,20 +171,27 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
   blocks_nlevels <- NROW(amat)
   blocks_node_counts <- tabulate(blocks_vattr, nbins = blocks_nlevels)
 
-  pairs_to_keep <- (blocks_tails != blocks_heads
-                    & blocks_node_counts[blocks_tails] > 0
-                    & blocks_node_counts[blocks_heads] > 0) |
-                   (blocks_tails == blocks_heads
-                    & blocks_node_counts[blocks_tails] > 1)
+  pairs_to_keep <- (blocks_tails != blocks_heads &
+    blocks_node_counts[blocks_tails] > 0 &
+    blocks_node_counts[blocks_heads] > 0) |
+    (blocks_tails == blocks_heads & blocks_node_counts[blocks_tails] > 1)
   blocks_tails <- blocks_tails[pairs_to_keep]
   blocks_heads <- blocks_heads[pairs_to_keep]
 
   blocks_offdiag_pairs <- which(blocks_tails != blocks_heads)
 
-  blocks_allowed_tails <- c(blocks_tails,
-                            if(!is.bipartite(nw) && !is.directed(nw)) blocks_heads[blocks_offdiag_pairs])
-  blocks_allowed_heads <- c(blocks_heads,
-                            if(!is.bipartite(nw) && !is.directed(nw)) blocks_tails[blocks_offdiag_pairs])
+  blocks_allowed_tails <- c(
+    blocks_tails,
+    if (!is.bipartite(nw) && !is.directed(nw)) {
+      blocks_heads[blocks_offdiag_pairs]
+    }
+  )
+  blocks_allowed_heads <- c(
+    blocks_heads,
+    if (!is.bipartite(nw) && !is.directed(nw)) {
+      blocks_tails[blocks_offdiag_pairs]
+    }
+  )
 
   ## number of blocks mixtypes that need to be considered
   ## when strat mixing type is off-diag and on-diag, respectively
@@ -162,35 +204,44 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
   blocks_vattr <- blocks_vattr - 1L
   bd_vattr <- bd_vattr - 1L
 
-  combined_vattr <- strat_vattr*blocks_nlevels*bd_nlevels + blocks_vattr*bd_nlevels + bd_vattr
-  combined_nlevels <- strat_nlevels*blocks_nlevels*bd_nlevels
-  combined_vattr_counts <- tabulate(combined_vattr + 1L, nbins = combined_nlevels)  
+  combined_vattr <- strat_vattr *
+    blocks_nlevels *
+    bd_nlevels +
+    blocks_vattr * bd_nlevels +
+    bd_vattr
+  combined_nlevels <- strat_nlevels * blocks_nlevels * bd_nlevels
+  combined_vattr_counts <- tabulate(
+    combined_vattr + 1L,
+    nbins = combined_nlevels
+  )
 
-  proposal <- list(name = "BDStratTNT",
-                   inputs = NULL, # passed by name below
-                   strat_vattr = as.integer(strat_vattr),
-                   strat_nlevels = as.integer(strat_nlevels),
-                   strat_tails = as.integer(arguments$constraints$strat$tailattrs - 1L),
-                   strat_heads = as.integer(arguments$constraints$strat$headattrs - 1L),
-                   blocks_vattr = as.integer(blocks_vattr),
-                   blocks_nlevels = as.integer(blocks_nlevels),
-                   blocks_tails = as.integer(blocks_allowed_tails - 1L),
-                   blocks_heads = as.integer(blocks_allowed_heads - 1L),
-                   blocks_nmixtypes = as.integer(blocks_nmixtypes),
-                   bd_vattr = as.integer(bd_vattr),
-                   bd_nlevels = as.integer(bd_nlevels),
-                   bd_tails = as.integer(bd_allowed_tails - 1L),
-                   bd_heads = as.integer(bd_allowed_heads - 1L),
-                   bd_nmixtypes = as.integer(bd_nmixtypes),
-                   combined_vattr = as.integer(combined_vattr),
-                   combined_nlevels = as.integer(combined_nlevels),
-                   combined_vattr_counts = as.integer(combined_vattr_counts),
-                   maxout = as.integer(maxout),
-                   maxin = as.integer(maxin),
-                   probvec = as.double(arguments$constraints$strat$probvec),
-                   empirical_flag = as.integer(arguments$constraints$strat$empirical),
-                   amat = as.integer(t(amat)),
-                   dyad_indep = as.integer(dyad_indep))
+  proposal <- list(
+    name = "BDStratTNT",
+    inputs = NULL, # passed by name below
+    strat_vattr = as.integer(strat_vattr),
+    strat_nlevels = as.integer(strat_nlevels),
+    strat_tails = as.integer(arguments$constraints$strat$tailattrs - 1L),
+    strat_heads = as.integer(arguments$constraints$strat$headattrs - 1L),
+    blocks_vattr = as.integer(blocks_vattr),
+    blocks_nlevels = as.integer(blocks_nlevels),
+    blocks_tails = as.integer(blocks_allowed_tails - 1L),
+    blocks_heads = as.integer(blocks_allowed_heads - 1L),
+    blocks_nmixtypes = as.integer(blocks_nmixtypes),
+    bd_vattr = as.integer(bd_vattr),
+    bd_nlevels = as.integer(bd_nlevels),
+    bd_tails = as.integer(bd_allowed_tails - 1L),
+    bd_heads = as.integer(bd_allowed_heads - 1L),
+    bd_nmixtypes = as.integer(bd_nmixtypes),
+    combined_vattr = as.integer(combined_vattr),
+    combined_nlevels = as.integer(combined_nlevels),
+    combined_vattr_counts = as.integer(combined_vattr_counts),
+    maxout = as.integer(maxout),
+    maxin = as.integer(maxin),
+    probvec = as.double(arguments$constraints$strat$probvec),
+    empirical_flag = as.integer(arguments$constraints$strat$empirical),
+    amat = as.integer(t(amat)),
+    dyad_indep = as.integer(dyad_indep)
+  )
 
   proposal
 }
@@ -206,7 +257,7 @@ InitErgmProposal.BDStratTNT <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondDegree <- function(arguments, nw) {
-  proposal <- list(name = "CondDegree", inputs=NULL)
+  proposal <- list(name = "CondDegree", inputs = NULL)
   proposal
 }
 
@@ -218,8 +269,10 @@ InitErgmProposal.CondDegree <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondDegreeMix <- function(arguments, nw) {
-  proposal <- list(name = "CondDegreeMix",
-    inputs=get.vertex.attribute(nw,arguments$constraints$degreesmix$attrib))
+  proposal <- list(
+    name = "CondDegreeMix",
+    inputs = get.vertex.attribute(nw, arguments$constraints$degreesmix$attrib)
+  )
   proposal
 }
 
@@ -231,10 +284,14 @@ InitErgmProposal.CondDegreeMix <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondOutDegree <- function(arguments, nw) {
-  proposal <- list(name = "CondOutDegree", inputs=NULL)
-  if (!is.directed(nw)) # Really, this should never trigger, since the InitErgmConstraint function should check.
-    ergm_Init_stop("The CondOutDegree proposal function does not work with an",
-          "undirected network.")
+  proposal <- list(name = "CondOutDegree", inputs = NULL)
+  if (!is.directed(nw)) {
+    # Really, this should never trigger, since the InitErgmConstraint function should check.
+    ergm_Init_stop(
+      "The CondOutDegree proposal function does not work with an",
+      "undirected network."
+    )
+  }
   proposal
 }
 
@@ -246,10 +303,14 @@ InitErgmProposal.CondOutDegree <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondInDegree <- function(arguments, nw) {
-  proposal <- list(name = "CondInDegree", inputs=NULL)
-  if (!is.directed(nw)) # Really, this should never trigger, since the InitErgmConstraint function should check.
-    ergm_Init_stop("The CondInDegree proposal function does not work with an",
-          "undirected network.")
+  proposal <- list(name = "CondInDegree", inputs = NULL)
+  if (!is.directed(nw)) {
+    # Really, this should never trigger, since the InitErgmConstraint function should check.
+    ergm_Init_stop(
+      "The CondInDegree proposal function does not work with an",
+      "undirected network."
+    )
+  }
   proposal
 }
 
@@ -262,10 +323,14 @@ InitErgmProposal.CondInDegree <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondB1Degree <- function(arguments, nw) {
-  proposal <- list(name = "CondB1Degree", inputs=NULL)
-  if (!is.bipartite(nw)) # Really, this should never trigger, since the InitErgmConstraint function should check.
-    ergm_Init_stop("The CondB1Degree proposal function does not work with a non-bipartite network.")
-  
+  proposal <- list(name = "CondB1Degree", inputs = NULL)
+  if (!is.bipartite(nw)) {
+    # Really, this should never trigger, since the InitErgmConstraint function should check.
+    ergm_Init_stop(
+      "The CondB1Degree proposal function does not work with a non-bipartite network."
+    )
+  }
+
   proposal
 }
 
@@ -278,9 +343,13 @@ InitErgmProposal.CondB1Degree <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondB2Degree <- function(arguments, nw) {
-  proposal <- list(name = "CondB2Degree", inputs=NULL)
-  if (!is.bipartite(nw)) # Really, this should never trigger, since the InitErgmConstraint function should check.
-    ergm_Init_stop("The CondB2Degree proposal function does not work with a non-bipartite network.")
+  proposal <- list(name = "CondB2Degree", inputs = NULL)
+  if (!is.bipartite(nw)) {
+    # Really, this should never trigger, since the InitErgmConstraint function should check.
+    ergm_Init_stop(
+      "The CondB2Degree proposal function does not work with a non-bipartite network."
+    )
+  }
   proposal
 }
 
@@ -293,14 +362,16 @@ InitErgmProposal.CondB2Degree <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondDegreeDist <- function(arguments, nw) {
-  proposal <- list(name = "CondDegreeDist", inputs=NULL)
+  proposal <- list(name = "CondDegreeDist", inputs = NULL)
   if (is.directed(nw)) {
-    ergm_Init_warning("Using the 'degreedist' constraint with a directed network ",
-          "is currently perilous.  We recommend that you use 'outdegree' or ",
-          "'idegrees' instead.")
+    ergm_Init_warning(
+      "Using the 'degreedist' constraint with a directed network ",
+      "is currently perilous.  We recommend that you use 'outdegree' or ",
+      "'idegrees' instead."
+    )
   }
-  if(is.bipartite(nw)){
-     proposal$name <- "BipartiteCondDegreeDist"
+  if (is.bipartite(nw)) {
+    proposal$name <- "BipartiteCondDegreeDist"
   }
   proposal
 }
@@ -313,14 +384,16 @@ InitErgmProposal.CondDegreeDist <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondInDegreeDist <- function(arguments, nw) {
-  proposal <- list(name = "CondInDegreeDist", inputs=NULL)
+  proposal <- list(name = "CondInDegreeDist", inputs = NULL)
   if (!is.directed(nw)) {
-    ergm_Init_warning("Using the 'idegreedist' constraint with an undirected network ",
-          "is currently perilous.  We recommend that you use 'degreedist' ",
-          " instead.")
+    ergm_Init_warning(
+      "Using the 'idegreedist' constraint with an undirected network ",
+      "is currently perilous.  We recommend that you use 'degreedist' ",
+      " instead."
+    )
   }
-  if(is.bipartite(nw)){
-     proposal$name <- "BipartiteCondDegreeDist"
+  if (is.bipartite(nw)) {
+    proposal$name <- "BipartiteCondDegreeDist"
   }
   proposal
 }
@@ -333,14 +406,16 @@ InitErgmProposal.CondInDegreeDist <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.CondOutDegreeDist <- function(arguments, nw) {
-  proposal <- list(name = "CondOutDegreeDist", inputs=NULL)
+  proposal <- list(name = "CondOutDegreeDist", inputs = NULL)
   if (!is.directed(nw)) {
-    ergm_Init_warning("Using the 'odegreedist' constraint with an undirected network n",
-          "is currently perilous.  We recommend that you use 'degreedist' ",
-          " instead.")
+    ergm_Init_warning(
+      "Using the 'odegreedist' constraint with an undirected network n",
+      "is currently perilous.  We recommend that you use 'degreedist' ",
+      " instead."
+    )
   }
-  if(is.bipartite(nw)){
-     proposal$name <- "BipartiteCondDegreeDist"
+  if (is.bipartite(nw)) {
+    proposal$name <- "BipartiteCondDegreeDist"
   }
   proposals$bd <- ergm_bd_init(arguments, nw)
   proposal
@@ -358,7 +433,11 @@ InitErgmProposal.CondOutDegreeDist <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.ConstantEdges <- function(nw, arguments, ...) {
-  list(name = "ConstantEdges", dyadgen = ergm_dyadgen_select(arguments, nw), bd = ergm_bd_init(arguments, nw))
+  list(
+    name = "ConstantEdges",
+    dyadgen = ergm_dyadgen_select(arguments, nw),
+    bd = ergm_bd_init(arguments, nw)
+  )
 }
 
 #' @templateVar name HammingConstantEdges
@@ -368,8 +447,8 @@ InitErgmProposal.ConstantEdges <- function(nw, arguments, ...) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.HammingConstantEdges <- function(arguments, nw) {
-  proposal <- list(name = "HammingConstantEdges", inputs=NULL)
-  if(is.bipartite(nw)){
+  proposal <- list(name = "HammingConstantEdges", inputs = NULL)
+  if (is.bipartite(nw)) {
     proposal$name <- "BipartiteHammingConstantEdges"
   }
   proposal
@@ -382,8 +461,8 @@ InitErgmProposal.HammingConstantEdges <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.HammingTNT <- function(arguments, nw) {
-  proposal <- list(name = "HammingTNT", inputs=NULL)
-  if(is.bipartite(nw)){
+  proposal <- list(name = "HammingTNT", inputs = NULL)
+  if (is.bipartite(nw)) {
     proposal$name <- "BipartiteHammingTNT"
   }
   proposal
@@ -405,9 +484,17 @@ InitErgmProposal.HammingTNT <- function(arguments, nw) {
 #' @template ergmProposal-general
 NULL
 InitErgmProposal.SPDyad <- function(arguments, nw) {
-  c(list(name = "SPDyad",
-         inputs = c(NVL(arguments$constraints$triadic$triFocus,0.25)),
-         iinputs = SPTYPE_CODE[arguments$constraints$triadic$type],
-         dyadgen = ergm_dyadgen_select(arguments, nw), bd = ergm_bd_init(arguments, nw)),
-    ergm_constrain_changestats(arguments, .spcache.aux(arguments$constraints$triadic$type)))
+  c(
+    list(
+      name = "SPDyad",
+      inputs = c(NVL(arguments$constraints$triadic$triFocus, 0.25)),
+      iinputs = SPTYPE_CODE[arguments$constraints$triadic$type],
+      dyadgen = ergm_dyadgen_select(arguments, nw),
+      bd = ergm_bd_init(arguments, nw)
+    ),
+    ergm_constrain_changestats(
+      arguments,
+      .spcache.aux(arguments$constraints$triadic$type)
+    )
+  )
 }

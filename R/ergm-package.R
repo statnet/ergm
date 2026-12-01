@@ -12,13 +12,13 @@
 #' For a complete list of the functions, use \code{library(help="ergm")} or
 #' read the rest of the manual. For a simple demonstration, use
 #' \code{demo(packages="ergm")}.
-#' 
+#'
 #' When publishing results obtained using this package, please cite the
 #' original authors as described in \code{citation(package="ergm")}.
-#' 
+#'
 #' All programs derived from this package must cite it. Please see the
 #' file `LICENSE` and [`https://statnet.org/attribution`](https://statnet.org/attribution).
-#' 
+#'
 #' Recent advances in the statistical modeling of random networks have had an
 #' impact on the empirical study of social networks. Statistical exponential
 #' family models \insertCite{StIk90p;textual}{ergm} are a generalization of the Markov
@@ -29,7 +29,7 @@
 #' three interrelated factors: the complexity of realistic models, the lack of
 #' simulation tools for inference and validation, and a poor understanding of
 #' the inferential properties of nontrivial models.
-#' 
+#'
 #' This manual introduces software tools for the representation, visualization,
 #' and analysis of network data that address each of these previous
 #' shortcomings.  The package relies on the [`network`]
@@ -49,7 +49,7 @@
 #' counts; and
 #' \pkg{ergm.userterms}, available on GitHub at \url{https://github.com/statnet/ergm.userterms}, which
 #' allows users to implement their own ERGM terms.
-#' 
+#'
 #' For detailed information on how to download and install the software, go to
 #' the \CRANpkg{ergm} website: \url{https://statnet.org}. A
 #' tutorial, support newsgroup, references and links to further resources are
@@ -61,7 +61,7 @@
 #' @seealso [`ergmTerm`], [`ergmConstraint`], [`ergmReference`],
 #'   [`ergmHint`], and [`ergmProposal`] for indices of model
 #'   specification and estimation components visible to the \CRANpkg{ergm}'s API at any given time.
-#' 
+#'
 #' @references \insertAllCited{}
 #' @keywords models
 "_PACKAGE"
@@ -84,27 +84,27 @@
 #' from the list given below.  To create a network object in , use the
 #' [`network`] function, then add nodal attributes to it
 #' using the `%v%` operator if necessary.
-#' 
+#'
 #' ## Term operators
 #' Operator terms like \ergmTerm{ergm}{B}{()} and \ergmTerm{ergm}{F}{()} take
 #' formulas with other [`ergm`] terms as their arguments and transform them
 #' by modifying their inputs (e.g., the network they evaluate) and/or their
 #' outputs.
-#' 
+#'
 #' By convention, their names are capitalized and CamelCased.
-#' 
+#'
 #' ## Interactions
 #' For binary ERGMs, interactions between [`ergm`] terms can be
 #' specified in a manner similar to [`lm`] and others, as using the
 #' `:` and `*` operators. However, they must be interpreted
 #' carefully, especially for dyad-dependent terms. (Interactions involving
 #' curved terms are not supported at this time.)
-#' 
+#'
 #' Generally, if term `a` has \eqn{p_a}{p[a]} statistics and `b` has
 #' \eqn{p_b}{p[b]}, `a:b` will add \eqn{p_a \times p_b}{p[a]*p[b]}
 #' statistics to the model, corresponding to each element of
 #' \eqn{g_a(y)}{g[a](y)} interacted with each element of \eqn{g_b(y)}{g[b](y)}.
-#' 
+#'
 #' The interaction is defined as follows. Dyad-independent terms can be
 #' expressed in the general form \eqn{g(y;x)=\sum_{i,j} }{sum[i,j]
 #' x[i,j]*y[i,j]}\eqn{ x_{i,j}y_{i,j}}{sum[i,j] x[i,j]*y[i,j]} for some edge
@@ -113,7 +113,7 @@
 #' In other words, rather than being a product of their sufficient statistics
 #' (\eqn{g_{a}(y)g_{b}(y)}{g[a](y)*g[b](y)}), it is a dyadwise product of their
 #' dyad-level effects.
-#' 
+#'
 #' This means that an interaction between two dyad-independent terms can be
 #' interpreted the same way as it would be in the corresponding logistic
 #' regression for each potential edge. However, for undirected networks in
@@ -125,7 +125,7 @@
 #' `nodecov("b")`, so `nodecov("a"):nodecov("b")` produces
 #' \deqn{\sum_{i,j} (a_{i}+a_{j}) (b_{i}+b_{j}) y_{i,j}.}{sum[i,j]
 #' (a[i]+a[j])*(b[i]+b[j])*y[i,j].}
-#' 
+#'
 #' ## Binary and valued ERGM terms
 #'
 #' [`ergm`][ergm-package] functions such as [`ergm`] and
@@ -133,7 +133,7 @@
 #' modes: binary and weighted/valued, with the latter activated by passing a
 #' non-NULL value as the `response` argument, giving the edge attribute
 #' name to be modeled/simulated.
-#' 
+#'
 #' ### Generalizations of binary terms
 #'
 #' Binary ERGM statistics cannot be
@@ -151,7 +151,7 @@
 #' binary ERGM terms have an argument `threshold`, which sets the value
 #' above which a dyad is conidered to have a tie. (Value less than or equal to
 #' `threshold` is considered a nontie.)
-#' 
+#'
 #' The \ergmTerm{ergm}{B}{()} operator term documented below can be used to pass other
 #' binary terms to valued models, and is more flexible, at the cost of being
 #' somewhat slower.
@@ -163,7 +163,7 @@
 #' specified by `EXPR` to edge values. At this time, `"sqrt"` is the
 #' only transformation supported (e.g., `("sqrt" ~ sum)` is equivalent
 #' to `sum(pow = 1/2)`).
-#' 
+#'
 #' ## Nodal attribute levels and indices
 #'
 #' Terms taking a categorical nodal covariate also take the `levels`
@@ -171,17 +171,17 @@
 #' arguments for some terms that apply to bipartite networks, and the
 #' `levels2` argument for mixing terms.)  The `levels` argument can
 #' be used to control the set and the ordering of attribute levels.
-#' 
+#'
 #' Terms that allow the selection of nodes do so with the `nodes`
 #' argument, which is interpreted in the same way as the `levels`
 #' argument, where the categories are the relevant nodal indices themselves.
-#' 
+#'
 #' Both `levels` and `nodes` use the new level selection UI. (See
 #' \link[=nodal_attributes]{Specifying Vertex attributes and Levels} (\verb{?
 #' nodal_attributes}) for details.)
-#' 
+#'
 #' ### Legacy arguments
-#' 
+#'
 #' The legacy `base` and `keep` arguments are deprecated as of
 #' version 3.10, and replaced by the `levels` UI. The `levels`
 #' argument provides consistent and flexible mechanisms for specifying which
@@ -189,20 +189,20 @@
 #' (previously handled by `keep`).  If `levels` or `nodes`
 #' argument is given, then `base` and `keep` arguments are ignored.
 #' The legacy arguments will most likely be removed in a future version.
-#' 
+#'
 #' Note that this exact behavior is new in version 3.10, and it differs
 #' slightly from older versions: previously if both `levels` and
 #' `base`/`keep` were given, `levels` argument was applied first
 #' and then applied the `base`/`keep` argument. Since version 3.10,
 #' `base`/`keep` would be ignored, even if old term behavior is
 #' invoked (as described in the next section).
-#' 
+#'
 #' ## Term versioning
 #' When a term's behavior has changed from prior version, it is often possible
 #' to invoke the old behavior by setting and/or passing a `version` term
 #' option, giving the verison (constructed by [`as.package_version`])
 #' desired.
-#' 
+#'
 #' ## Custom `ergm` terms
 #' Users and other packages may build custom terms, and package
 #' \pkg{ergm.userterms} (\url{https://github.com/statnet/ergm.userterms}) provides
@@ -212,7 +212,7 @@
 #' not have statistics of their own but provide data structures useful
 #' to other terms. For auxiliaries currently visible to
 #' \CRANpkg{ergm}, see [`ergmAuxiliary`].
-#' 
+#'
 #' The current recommendation for any package implementing additional terms is
 #' to document the term with Roxygen comments and a name in the form
 #' `termName-ergmTerm`. This ensures that \code{help("ergmTerm")} will list ERGM
@@ -245,12 +245,12 @@
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixLatex(ergm:::.termMatrix("ergmTerm", keywords=~"operator"%in%., display.keywords = subset(ergm::ergm_keyword(), popular & name!="operator")$name))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixText(ergm:::.termMatrix("ergmTerm", keywords=~"operator"%in%., display.keywords = subset(ergm::ergm_keyword(), popular & name!="operator")$name))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixHtml(ergm:::.termMatrix("ergmTerm", keywords=~"operator"%in%., display.keywords = subset(ergm::ergm_keyword(), popular & name!="operator")$name))}}
-#' 
+#'
 #' ## All terms
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixLatex(ergm:::.termMatrix("ergmTerm"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixText(ergm:::.termMatrix("ergmTerm"))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixHtml(ergm:::.termMatrix("ergmTerm"))}}
-#' 
+#'
 #' ## Terms by keywords
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocLatex(ergm:::.termToc("ergmTerm"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocText(ergm:::.termToc("ergmTerm"))}}
@@ -259,13 +259,13 @@
 #' @seealso [`ergm`][ergm-package] package, [`search.ergmTerms`], [`ergm`], [`network`], [`%v%`], [`%n%`]
 #'
 #' @references \insertAllCited{}
-#' 
+#'
 #' @keywords models
-#' 
+#'
 #' @examples
 #' \dontrun{
 #' ergm(flomarriage ~ kstar(1:2) + absdiff("wealth") + triangle)
-#' 
+#'
 #' ergm(molecule ~ edges + kstar(2:3) + triangle
 #'                       + nodematch("atomic type",diff=TRUE)
 #'                       + triangle + absdiff("atomic type"))
@@ -293,7 +293,7 @@ NULL
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixLatex(ergm:::.termMatrix("ergmAuxiliary"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixText(ergm:::.termMatrix("ergmAuxiliary"))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixHtml(ergm:::.termMatrix("ergmAuxiliary"))}}
-#' 
+#'
 #' ## Terms by keywords
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocLatex(ergm:::.termToc("ergmAuxiliary"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocText(ergm:::.termToc("ergmAuxiliary"))}}
@@ -317,39 +317,39 @@ NULL
 #'
 #' @section Specifying constraints:
 #' \ERGMspec
-#' Constraints typically affect \eqn{Y}, or, equivalently, set \eqn{h(y)=0} for some \eqn{y}, but some (\dQuote{soft} constraints) set 
+#' Constraints typically affect \eqn{Y}, or, equivalently, set \eqn{h(y)=0} for some \eqn{y}, but some (\dQuote{soft} constraints) set
 #' \eqn{h(y)} to values other than 0 and 1.
-#' 
+#'
 #' A constraints formula is a one- or two-sided formula whose left-hand side is
 #' an optional direct selection of the `InitErgmProposal` function and
 #' whose right-hand side is a series of one or more terms separated by
 #' `"+"` and `"-"` operators, specifying the constraint.
-#' 
+#'
 #' The sample space (over and above the reference distribution) is determined
 #' by iterating over the constraints terms from left to right, each term
-#' updating it as follows: 
+#' updating it as follows:
 #' - If the constraint introduces complex
 #' dependence structure (e.g., constrains degree or number of edges in the
 #' network), then this constraint always restricts the sample space. It may
 #' only have a `"+"` sign.
-#' 
+#'
 #' - If the constraint only restricts the set of dyads that may vary in the
 #' sample space (e.g., block-diagonal structure or fixing specific dyads at
 #' specific values) and has a `"+"` sign, the set of dyads that may
 #' vary is restricted to those that may vary according to this constraint
 #' *and* all the constraints to date.
-#' 
+#'
 #' - If the constraint only restricts the set of dyads that may vary in the
 #' sample space but has a `"-"` sign, the set of dyads that may
 #' vary is expanded to those that may vary according to this constraint
 #' *or* all the constraints up to date.
-#' 
+#'
 #' For example, a constraints formula `~a-b+c-d` with all constraints
 #' dyadic will allow dyads permitted by either `a` or `b` but only if they are
 #' also permitted by `c`; as well as all dyads permitted by `d`. If `A`, `B`,
 #' `C`, and `D` were logical matrices, the matrix of variable dyads would be
 #' equal to `((A|B)&C)|D`.
-#' 
+#'
 #' Terms with a positive sign can be viewed as "adding" a constraint
 #' while those with a negative sign can be viewed as "relaxing" a constraint.
 #'
@@ -383,7 +383,7 @@ NULL
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixLatex(ergm:::.termMatrix("ergmConstraint"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixText(ergm:::.termMatrix("ergmConstraint"))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixHtml(ergm:::.termMatrix("ergmConstraint"))}}
-#' 
+#'
 #' ## Constraints by keywords
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocLatex(ergm:::.termToc("ergmConstraint"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocText(ergm:::.termToc("ergmConstraint"))}}
@@ -443,7 +443,7 @@ NULL
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatIndexLatex(ergm:::.buildTermsDataframe("ergmHint"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatIndexText(ergm:::.buildTermsDataframe("ergmHint"))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatIndexHtml(ergm:::.buildTermsDataframe("ergmHint"))}}
-#' 
+#'
 #' @references \insertAllCited{}
 #' @keywords models
 NULL
@@ -477,14 +477,14 @@ NULL
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixLatex(ergm:::.termMatrix("ergmReference"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixText(ergm:::.termMatrix("ergmReference"))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatMatrixHtml(ergm:::.termMatrix("ergmReference"))}}
-#' 
+#'
 #' ## References by keywords
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocLatex(ergm:::.termToc("ergmReference"))}}
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocText(ergm:::.termToc("ergmReference"))}}
 #' \if{html}{\Sexpr[results=rd,stage=render]{ergm:::.formatTocHtml(ergm:::.termToc("ergmReference"))}}
 #'
 #' @seealso [`ergm`][ergm-package], [`network`], \CRANpkg{sna}, [`summary.ergm`], [`print.ergm`], `\%v\%`, `\%n\%`
-#' 
+#'
 #' @references \insertAllCited{}
 #'
 #' @keywords models

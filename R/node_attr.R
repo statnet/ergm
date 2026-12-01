@@ -10,8 +10,8 @@
 ###############################################################################
 # The <get.node.attr> function returns the vector of covariates for the given
 # network and specified attribute if the attribute exists - execution will
-# halt if the attribute is not correctly given as a single string or is not 
-# found in the vertex attribute list; optionally <get.node.attr> will also 
+# halt if the attribute is not correctly given as a single string or is not
+# found in the vertex attribute list; optionally <get.node.attr> will also
 # check that return vector is numeric, halting execution if not
 #
 # --PARAMETERS--
@@ -21,13 +21,11 @@
 #                 the warning messages that accompany a halt
 #   numeric     : whether to halt execution if the return vector is not
 #                 numeric; default=FALSE
-#   
+#
 # --RETURNED--
 #   out:  the vector of 'attrname' covariates
 #
 ###############################################################################
-
-
 
 #' Retrieve and check assumptions about vertex attributes (nodal covariates) in
 #' a network
@@ -57,8 +55,8 @@
 #' get.node.attr(faux.mesa.high,'Grade')
 #' @keywords internal
 #' @export get.node.attr
-get.node.attr <- function(nw, attrname, functionname=NULL, numeric=FALSE) {  
-  ergm_get_vattr(attrname, nw, accept=if(numeric)"numeric"else"character")
+get.node.attr <- function(nw, attrname, functionname = NULL, numeric = FALSE) {
+  ergm_get_vattr(attrname, nw, accept = if (numeric) "numeric" else "character")
 }
 
 #' @name nodal_attributes
@@ -94,7 +92,7 @@ get.node.attr <- function(nw, attrname, functionname=NULL, numeric=FALSE) {
 #' additional arguments to [ergm_get_vattr()], expected to return a
 #' vector or matrix of appropriate dimension. (Shorter vectors and
 #' matrix columns will be recycled as needed.)}
-#' 
+#'
 #' \item{a formula}{The expression on the RHS of the formula is
 #' evaluated in an environment of the vertex attributes of the
 #' network, expected to return a vector or matrix of appropriate
@@ -223,7 +221,7 @@ get.node.attr <- function(nw, attrname, functionname=NULL, numeric=FALSE) {
 #' faux.mesa.high %v% "Plans" <-
 #'     sample(rep(c("College", "Trade School", "Apprenticeship", "Undecided"), c(80,80,20,25)))
 #' summary(faux.mesa.high ~ nodefactor("Plans", levels = -LARGEST))
-#' 
+#'
 #' # Mixing between lower and upper grades:
 #' summary(faux.mesa.high~mm(~Grade>=10))
 #' # Mixing between grades 7 and 8 only:
@@ -342,17 +340,17 @@ NULL
 #'
 #' \item{`"character"`}{Accept any mode or class (since it can
 #' be converted to character).}
-#' 
+#'
 #' \item{`"numeric"`}{Accept real, integer, or logical.}
-#' 
+#'
 #' \item{`"logical"`}{Accept logical.}
-#' 
+#'
 #' \item{`"integer"`}{Accept integer or logical.}
-#' 
+#'
 #' \item{`"natural"`}{Accept a strictly positive integer.}
-#' 
+#'
 #' \item{`"0natural"`}{Accept a nonnegative integer or logical.}
-#' 
+#'
 #' \item{`"nonnegative"`}{Accept a nonnegative number or logical.}
 #'
 #' \item{`"positive"`}{Accept a strictly positive number or logical.}
@@ -364,9 +362,9 @@ NULL
 #' Given that, the `multiple` argument controls how passing multiple
 #' attributes or functions that result in vectors of appropriate
 #' dimension are handled: \describe{
-#' 
+#'
 #' \item{`"paste"`}{Paste together with dot as the separator.}
-#' 
+#'
 #' \item{`"stop"`}{Fail with an error message.}
 #'
 #' \item{`"matrix"`}{Construct and/or return a matrix whose rows correspond to vertices.}
@@ -387,7 +385,7 @@ ERGM_GET_VATTR_MULTIPLE_TYPES <- c("paste", "matrix", "stop")
 #'   [check.ErgmTerm()]'s corresponding
 #'   `vartype="function,formula,character"` (using the
 #'   `ERGM_VATTR_SPEC` constant).
-#' 
+#'
 #' @return `ergm_get_vattr` returns a vector of length equal to the
 #'   number of nodes giving the selected attribute function or, if
 #'   `multiple="matrix"`, a matrix whose number of row equals the
@@ -407,97 +405,190 @@ ERGM_GET_VATTR_MULTIPLE_TYPES <- c("paste", "matrix", "stop")
 #' (a <- ergm_get_vattr(~cut(priorates,c(-Inf,0,20,40,60,Inf),label=FALSE)-1, flomarriage))
 #' @keywords internal
 #' @export
-ergm_get_vattr <- function(object, nw, accept="character", bip=c("n","b1","b2","a"), multiple=if(accept=="character") "paste" else "stop", ...){
+ergm_get_vattr <- function(
+  object,
+  nw,
+  accept = "character",
+  bip = c("n", "b1", "b2", "a"),
+  multiple = if (accept == "character") "paste" else "stop",
+  ...
+) {
   bip <- match.arg(bip)
   multiple <- match.arg(multiple, ERGM_GET_VATTR_MULTIPLE_TYPES)
   UseMethod("ergm_get_vattr")
 }
 
-.handle_multiple <- function(a, multiple){
+.handle_multiple <- function(a, multiple) {
   name <- attr(a, "name")
-  if(!is.list(a)) a <- list(a)
+  if (!is.list(a)) {
+    a <- list(a)
+  }
   a <- do.call(cbind, a)
   structure(
-    if(ncol(a)>1)
-      switch(multiple,
-             paste =  apply(a, 1, paste, collapse="."),
-             matrix = a,
-             stop = ergm_Init_stop("This term does not accept multiple vertex attributes or matrix vertex attribute functions."))
-    else c(a),
-    name = name)
+    if (ncol(a) > 1) {
+      switch(
+        multiple,
+        paste = apply(a, 1, paste, collapse = "."),
+        matrix = a,
+        stop = ergm_Init_stop(
+          "This term does not accept multiple vertex attributes or matrix vertex attribute functions."
+        )
+      )
+    } else {
+      c(a)
+    },
+    name = name
+  )
 }
 
-.rightsize_vattr <- function(a, nw, bip, accept){
-  if(bip=="a") return(a)
+.rightsize_vattr <- function(a, nw, bip, accept) {
+  if (bip == "a") {
+    return(a)
+  }
 
-  if(!is.bipartite(nw)) bip <- "n"
+  if (!is.bipartite(nw)) {
+    bip <- "n"
+  }
 
   name <- attr(a, "name")
 
-  if(accept=="index" && is.numeric(a)){
-    a <- a[a!=0]
-    if(all(a>0)) return(a)
+  if (accept == "index" && is.numeric(a)) {
+    a <- a[a != 0]
+    if (all(a > 0)) {
+      return(a)
+    }
 
-    if(!is.null(nrow(a))) ergm_Init_stop("Subtractive (negative) index matrices are not supported at this time.")
+    if (!is.null(nrow(a))) {
+      ergm_Init_stop(
+        "Subtractive (negative) index matrices are not supported at this time."
+      )
+    }
     # Now it's negative indices.
-    l <- switch(bip,
-                n=seq_len(network.size(nw)),
-                b1=seq_len(b1.size(nw)),
-                b2=seq_len(b2.size(nw))+b1.size(nw))
-    if(bip=="b2" && any(-a > b1.size(nw))) a <- a + b1.size(nw)
-    if(!all(-a%in%seq_along(l))) ergm_Init_warning("Vertex index is out of bound.")
+    l <- switch(
+      bip,
+      n = seq_len(network.size(nw)),
+      b1 = seq_len(b1.size(nw)),
+      b2 = seq_len(b2.size(nw)) + b1.size(nw)
+    )
+    if (bip == "b2" && any(-a > b1.size(nw))) {
+      a <- a + b1.size(nw)
+    }
+    if (!all(-a %in% seq_along(l))) {
+      ergm_Init_warning("Vertex index is out of bound.")
+    }
 
-    structure(l[a], name=name)
-  }else{
-    rep_len_warn <- function(x, length.out){
-      if(length.out%%NVL(nrow(x), length(x))) ergm_Init_warning("Network size or bipartite group size is not a multiple of the length of vertex attributes.")
-      if(is.null(nrow(x))) rep_len(x, length.out) else apply(x, 2, rep_len, length.out)
+    structure(l[a], name = name)
+  } else {
+    rep_len_warn <- function(x, length.out) {
+      if (length.out %% NVL(nrow(x), length(x))) {
+        ergm_Init_warning(
+          "Network size or bipartite group size is not a multiple of the length of vertex attributes."
+        )
+      }
+      if (is.null(nrow(x))) {
+        rep_len(x, length.out)
+      } else {
+        apply(x, 2, rep_len, length.out)
+      }
     }
 
     structure(
-      if(bip=="n") rep_len_warn(a, network.size(nw))
-      else if(NVL(nrow(a), length(a))==network.size(nw)) # Input vector is n-long, need to trim.
-        switch(bip,
-               b1 = if(is.null(nrow(a))) a[seq_len(b1.size(nw))] else a[seq_len(b1.size(nw)),,drop=FALSE],
-               b2 = if(is.null(nrow(a))) a[-seq_len(b1.size(nw))] else a[-seq_len(b1.size(nw)),,drop=FALSE])
-      else # Othewise, recycle until the right length.
-        rep_len_warn(a, switch(bip,
-                               b1=b1.size(nw),
-                               b2=b2.size(nw))),
-      name = name)
+      if (bip == "n") {
+        rep_len_warn(a, network.size(nw))
+      } else if (NVL(nrow(a), length(a)) == network.size(nw)) {
+        # Input vector is n-long, need to trim.
+        switch(
+          bip,
+          b1 = if (is.null(nrow(a))) {
+            a[seq_len(b1.size(nw))]
+          } else {
+            a[seq_len(b1.size(nw)), , drop = FALSE]
+          },
+          b2 = if (is.null(nrow(a))) {
+            a[-seq_len(b1.size(nw))]
+          } else {
+            a[-seq_len(b1.size(nw)), , drop = FALSE]
+          }
+        )
+      } else {
+        # Othewise, recycle until the right length.
+        rep_len_warn(a, switch(bip, b1 = b1.size(nw), b2 = b2.size(nw)))
+      },
+      name = name
+    )
   }
 }
 
-.check_acceptable <- function(x, accept=c("character", "numeric", "logical", "integer", "natural", "0natural", "nonnegative", "index"), xspec=NULL){
+.check_acceptable <- function(
+  x,
+  accept = c(
+    "character",
+    "numeric",
+    "logical",
+    "integer",
+    "natural",
+    "0natural",
+    "nonnegative",
+    "index"
+  ),
+  xspec = NULL
+) {
   accept <- match.arg(accept)
 
-  ACCNAME <- list(character = "a character",
-                  logical = "a logical",
-                  numeric = "a numeric or logical",
-                  integer = "an integer or logical",
-                  natural = "a natural (positive integer) numeric",
-                  `0natural` = "a nonnegative integer or logical",
-                  nonnegative = "a nonnegative numeric or logical",
-                  positive = "a positive numeric or logical",
-                  index = "an integer (of the same sign) or logical")
+  ACCNAME <- list(
+    character = "a character",
+    logical = "a logical",
+    numeric = "a numeric or logical",
+    integer = "an integer or logical",
+    natural = "a natural (positive integer) numeric",
+    `0natural` = "a nonnegative integer or logical",
+    nonnegative = "a nonnegative numeric or logical",
+    positive = "a positive numeric or logical",
+    index = "an integer (of the same sign) or logical"
+  )
   OK <-
-    if(accept == "character") TRUE
-    else if(!is.numeric(x) && !is.logical(x)) FALSE
-    else switch(accept,
-                numeric = TRUE,
-                logical = all(x %in% c(FALSE, TRUE)),
-                integer = all(round(x)==x),
-                natural = all(round(x)==x) && x>0,
-                `0natural` = all(round(x)==x) && x>=0,
-                nonnegative = x>=0,
-                positive = x>0,
-                index = is.logical(x) || (all(round(x)==x) && (all(x>0) || all(x<0))))
+    if (accept == "character") {
+      TRUE
+    } else if (!is.numeric(x) && !is.logical(x)) {
+      FALSE
+    } else {
+      switch(
+        accept,
+        numeric = TRUE,
+        logical = all(x %in% c(FALSE, TRUE)),
+        integer = all(round(x) == x),
+        natural = all(round(x) == x) && x > 0,
+        `0natural` = all(round(x) == x) && x >= 0,
+        nonnegative = x >= 0,
+        positive = x > 0,
+        index = is.logical(x) ||
+          (all(round(x) == x) && (all(x > 0) || all(x < 0)))
+      )
+    }
 
-  if(!OK) ergm_Init_stop("Attribute ", NVL3(xspec, paste0(sQuote(paste(deparse(.),collapse="\n")), " ")), "is not ", ACCNAME[[accept]], " vector as required.")
-  if(any(is.na(x))) ergm_Init_stop("Attribute ", NVL3(xspec, paste0(sQuote(paste(deparse(.),collapse="\n")), " ")), "has missing data, which is not currently supported by ergm.")
-  if(is.matrix(x) && !is.null(cn <- colnames(x))){
-    if(any(cn=="")){
-      ergm_Init_warning("Attribute specification ", NVL3(xspec, paste0(sQuote(paste(deparse(.),collapse="\n")), " ")), "is a matrix with some column names set and others not; you may need to set them manually. See example(nodal_attributes) for more information.")
+  if (!OK) {
+    ergm_Init_stop(
+      "Attribute ",
+      NVL3(xspec, paste0(sQuote(paste(deparse(.), collapse = "\n")), " ")),
+      "is not ",
+      ACCNAME[[accept]],
+      " vector as required."
+    )
+  }
+  if (any(is.na(x))) {
+    ergm_Init_stop(
+      "Attribute ",
+      NVL3(xspec, paste0(sQuote(paste(deparse(.), collapse = "\n")), " ")),
+      "has missing data, which is not currently supported by ergm."
+    )
+  }
+  if (is.matrix(x) && !is.null(cn <- colnames(x))) {
+    if (any(cn == "")) {
+      ergm_Init_warning(
+        "Attribute specification ",
+        NVL3(xspec, paste0(sQuote(paste(deparse(.), collapse = "\n")), " ")),
+        "is a matrix with some column names set and others not; you may need to set them manually. See example(nodal_attributes) for more information."
+      )
       colnames(x) <- NULL
     }
   }
@@ -506,74 +597,163 @@ ergm_get_vattr <- function(object, nw, accept="character", bip=c("n","b1","b2","
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_get_vattr.AsIs <- function(object, nw, accept="character", bip=c("n","b1","b2","a"), multiple=if(accept=="character") "paste" else "stop", ...){
+ergm_get_vattr.AsIs <- function(
+  object,
+  nw,
+  accept = "character",
+  bip = c("n", "b1", "b2", "a"),
+  multiple = if (accept == "character") "paste" else "stop",
+  ...
+) {
   bip <- match.arg(bip)
   multiple <- match.arg(multiple, ERGM_GET_VATTR_MULTIPLE_TYPES)
 
-  object %>% .handle_multiple(multiple=multiple) %>%
-    .rightsize_vattr(nw, bip, accept) %>% structure(name=attr(object,"name")) %>%
-    structure(class = class(object) %>% discard(~(.=="AsIs")) %>%
-    map_chr(identity)) %>% .check_acceptable(accept=accept, xspec=object)
+  object %>%
+    .handle_multiple(multiple = multiple) %>%
+    .rightsize_vattr(nw, bip, accept) %>%
+    structure(name = attr(object, "name")) %>%
+    structure(
+      class = class(object) %>% discard(~ (. == "AsIs")) %>% map_chr(identity)
+    ) %>%
+    .check_acceptable(accept = accept, xspec = object)
 }
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_get_vattr.character <- function(object, nw, accept="character", bip=c("n","b1","b2","a"), multiple=if(accept=="character") "paste" else "stop", ...){
+ergm_get_vattr.character <- function(
+  object,
+  nw,
+  accept = "character",
+  bip = c("n", "b1", "b2", "a"),
+  multiple = if (accept == "character") "paste" else "stop",
+  ...
+) {
   bip <- match.arg(bip)
   multiple <- match.arg(multiple, ERGM_GET_VATTR_MULTIPLE_TYPES)
 
   missing_attr <- setdiff(object, list.vertex.attributes(nw))
-  if(length(missing_attr)){
-    ergm_Init_stop(paste.and(sQuote(missing_attr)), " is/are not valid nodal attribute(s).")
+  if (length(missing_attr)) {
+    ergm_Init_stop(
+      paste.and(sQuote(missing_attr)),
+      " is/are not valid nodal attribute(s)."
+    )
   }
 
-  object |> map(\(a) get.vertex.attribute(nw, a, unlist = FALSE)) |>
-    map(simplify2array) |> map_if(is.array, t) |>
-    setNames(object) |> .handle_multiple(multiple=multiple) |>
-    .rightsize_vattr(nw, bip, accept) |> structure(name=paste(object, collapse=".")) |>
-    .check_acceptable(accept=accept, xspec=object)
+  object |>
+    map(\(a) get.vertex.attribute(nw, a, unlist = FALSE)) |>
+    map(simplify2array) |>
+    map_if(is.array, t) |>
+    setNames(object) |>
+    .handle_multiple(multiple = multiple) |>
+    .rightsize_vattr(nw, bip, accept) |>
+    structure(name = paste(object, collapse = ".")) |>
+    .check_acceptable(accept = accept, xspec = object)
 }
 
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_get_vattr.function <- function(object, nw, accept="character", bip=c("n","b1","b2","a"), multiple=if(accept=="character") "paste" else "stop", ...){
+ergm_get_vattr.function <- function(
+  object,
+  nw,
+  accept = "character",
+  bip = c("n", "b1", "b2", "a"),
+  multiple = if (accept == "character") "paste" else "stop",
+  ...
+) {
   bip <- match.arg(bip)
   multiple <- match.arg(multiple, ERGM_GET_VATTR_MULTIPLE_TYPES)
 
   args <- list()
-  for(aname in c("accept", "bip", "multiple"))
-    if('...' %in% names(formals(object)) || aname %in% names(formals(object)))
+  for (aname in c("accept", "bip", "multiple")) {
+    if (
+      '...' %in% names(formals(object)) || aname %in% names(formals(object))
+    ) {
       args[[aname]] <- get(aname)
+    }
+  }
   args <- c(list(nw), list(...), args)
 
   ergm_Init_try({
     a <- do.call(object, args)
-    while(is(a,'formula')||is(a,'function')) a <- ergm_get_vattr(a, nw, accept=accept, bip=bip, multiple=multiple, ...)
-    a %>% .rightsize_vattr(nw, bip, accept) %>% .handle_multiple(multiple=multiple) %>%
-      structure(., name=NVL(attr(.,"name"), strtrim(despace(paste(deparse(body(object)),collapse="\n")),80)))
-  }) %>% .check_acceptable(accept=accept)
+    while (is(a, 'formula') || is(a, 'function')) {
+      a <- ergm_get_vattr(
+        a,
+        nw,
+        accept = accept,
+        bip = bip,
+        multiple = multiple,
+        ...
+      )
+    }
+    a %>%
+      .rightsize_vattr(nw, bip, accept) %>%
+      .handle_multiple(multiple = multiple) %>%
+      structure(
+        .,
+        name = NVL(
+          attr(., "name"),
+          strtrim(despace(paste(deparse(body(object)), collapse = "\n")), 80)
+        )
+      )
+  }) %>%
+    .check_acceptable(accept = accept)
 }
 
 
 #' @rdname nodal_attributes-API
 #' @importFrom tibble lst
 #' @export
-ergm_get_vattr.formula <- function(object, nw, accept="character", bip=c("n","b1","b2","a"), multiple=if(accept=="character") "paste" else "stop", ...){
+ergm_get_vattr.formula <- function(
+  object,
+  nw,
+  accept = "character",
+  bip = c("n", "b1", "b2", "a"),
+  multiple = if (accept == "character") "paste" else "stop",
+  ...
+) {
   bip <- match.arg(bip)
   multiple <- match.arg(multiple, ERGM_GET_VATTR_MULTIPLE_TYPES)
 
   a <- list.vertex.attributes(nw)
-  vlist <- c(a |> map(\(a) get.vertex.attribute(nw, a, unlist = FALSE)) |> map(simplify2array) |> map_if(is.array, t) |> setNames(a),
-             lst(`.`=nw, .nw=nw, ...))
+  vlist <- c(
+    a |>
+      map(\(a) get.vertex.attribute(nw, a, unlist = FALSE)) |>
+      map(simplify2array) |>
+      map_if(is.array, t) |>
+      setNames(a),
+    lst(`.` = nw, .nw = nw, ...)
+  )
 
   e <- ult(object)
   ergm_Init_try({
-    a <- eval(e, envir=vlist, enclos=environment(object))
-    while(is(a,'formula')||is(a,'function')) a <- ergm_get_vattr(a, nw, accept=accept, bip=bip, multiple=multiple, ...)
-    a %>% .rightsize_vattr(nw, bip, accept) %>% .handle_multiple(multiple=multiple) %>%
-      structure(., name=NVL(attr(.,"name"), if(length(object)>2) eval_lhs.formula(object) else despace(paste(deparse(e),collapse="\n"))))
-  }) %>% .check_acceptable(accept=accept, xspec=object)
+    a <- eval(e, envir = vlist, enclos = environment(object))
+    while (is(a, 'formula') || is(a, 'function')) {
+      a <- ergm_get_vattr(
+        a,
+        nw,
+        accept = accept,
+        bip = bip,
+        multiple = multiple,
+        ...
+      )
+    }
+    a %>%
+      .rightsize_vattr(nw, bip, accept) %>%
+      .handle_multiple(multiple = multiple) %>%
+      structure(
+        .,
+        name = NVL(
+          attr(., "name"),
+          if (length(object) > 2) {
+            eval_lhs.formula(object)
+          } else {
+            despace(paste(deparse(e), collapse = "\n"))
+          }
+        )
+      )
+  }) %>%
+    .check_acceptable(accept = accept, xspec = object)
 }
 
 #' @rdname nodal_attributes-API
@@ -583,7 +763,7 @@ ergm_get_vattr.formula <- function(object, nw, accept="character", bip=c("n","b1
 #'   corresponding
 #'   `vartype="function,formula,character,numeric,logical,AsIs,NULL"` (using the
 #'   `ERGM_LEVELS_SPEC` constant).
-#' 
+#'
 #' @return `ergm_attr_levels` returns a vector of levels to use and their order.
 #' @examples
 #' ergm_attr_levels(NULL, a, flomarriage)
@@ -591,13 +771,25 @@ ergm_get_vattr.formula <- function(object, nw, accept="character", bip=c("n","b1
 #' ergm_attr_levels(1:2, a, flomarriage)
 #' ergm_attr_levels(I(1:2), a, flomarriage)
 #' @export
-ergm_attr_levels <- function(object, attr, nw, levels=sort(unique(attr)), ...){
+ergm_attr_levels <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
   UseMethod("ergm_attr_levels")
 }
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_attr_levels.numeric <- function(object, attr, nw, levels=sort(unique(attr)), ...){
+ergm_attr_levels.numeric <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
   levels[object]
 }
 
@@ -607,7 +799,13 @@ ergm_attr_levels.logical <- ergm_attr_levels.numeric
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_attr_levels.AsIs <- function(object, attr, nw, levels=sort(unique(attr)), ...){
+ergm_attr_levels.AsIs <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
   object
 }
 
@@ -621,7 +819,13 @@ ergm_attr_levels.list <- ergm_attr_levels.AsIs
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_attr_levels.NULL <- function(object, attr, nw, levels=sort(unique(attr)), ...){
+ergm_attr_levels.NULL <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
   levels
 }
 
@@ -633,8 +837,13 @@ ergm_attr_levels.NULL <- function(object, attr, nw, levels=sort(unique(attr)), .
 #'   assumes that they are in the same order as the user would like
 #'   them in the matrix.
 #' @export
-ergm_attr_levels.matrix <- function(object, attr, nw, levels=sort(unique(attr)), ...){
-
+ergm_attr_levels.matrix <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
   # This should get the levels in the right order.
   ol <- levels %>% map(1L) %>% unique
   nol <- length(ol)
@@ -646,46 +855,90 @@ ergm_attr_levels.matrix <- function(object, attr, nw, levels=sort(unique(attr)),
   # matrix or a two-column matrix of cell indices will produce a list
   # of level indices selected along with 0s, which can then be
   # dropped.
-  ol2c <- match(levels%>%map(1L), ol)
-  il2c <- match(levels%>%map(2L), il)
+  ol2c <- match(levels %>% map(1L), ol)
+  il2c <- match(levels %>% map(2L), il)
   m <- matrix(0L, nol, nil)
-  m[cbind(ol2c,il2c)] <- seq_along(levels)
+  m[cbind(ol2c, il2c)] <- seq_along(levels)
 
-  sel <- switch(mode(object),
-                logical = { # Binary matrix
-                  if(any(dim(object)!=c(nol,nil))) ergm_Init_stop("Level combination selection binary matrix should have dimension ", nol, " by ", nil, " but has dimension ", nrow(object), " by ", ncol(object), ".") # Check dimension.
-                  if(!is.directed(nw) && !is.bipartite(nw) && identical(ol,il)) object <- object | t(object) # Symmetrize, if appropriate.
-                  object
-                },
-                numeric = { # Two-column index matrix
-                  if(ncol(object)!=2) ergm_Init_stop("Level combination selection two-column index matrix should have two columns but has ", ncol(object), ".")
-                  if(!is.directed(nw) && !is.bipartite(nw) && identical(ol,il)) object <- rbind(object, object[,2:1,drop=FALSE]) # Symmetrize, if appropriate.
-                  object
-                },
-                ergm_Init_stop("Level combination selection matrix must be either numeric or logical.")
-                )
+  sel <- switch(
+    mode(object),
+    logical = {
+      # Binary matrix
+      if (any(dim(object) != c(nol, nil))) {
+        ergm_Init_stop(
+          "Level combination selection binary matrix should have dimension ",
+          nol,
+          " by ",
+          nil,
+          " but has dimension ",
+          nrow(object),
+          " by ",
+          ncol(object),
+          "."
+        )
+      } # Check dimension.
+      if (!is.directed(nw) && !is.bipartite(nw) && identical(ol, il)) {
+        object <- object | t(object)
+      } # Symmetrize, if appropriate.
+      object
+    },
+    numeric = {
+      # Two-column index matrix
+      if (ncol(object) != 2) {
+        ergm_Init_stop(
+          "Level combination selection two-column index matrix should have two columns but has ",
+          ncol(object),
+          "."
+        )
+      }
+      if (!is.directed(nw) && !is.bipartite(nw) && identical(ol, il)) {
+        object <- rbind(object, object[, 2:1, drop = FALSE])
+      } # Symmetrize, if appropriate.
+      object
+    },
+    ergm_Init_stop(
+      "Level combination selection matrix must be either numeric or logical."
+    )
+  )
 
-  sel <- m[sel] %>% keep(`!=`,0L) %>% sort %>% unique
+  sel <- m[sel] %>% keep(`!=`, 0L) %>% sort %>% unique
   levels[sel]
 }
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_attr_levels.function <- function(object, attr, nw, levels=sort(unique(attr)), ...){
-  object <- if('...' %in% names(formals(object))) object(levels, attr, nw, ...)
-            else switch(length(formals(object)),
-                        object(levels),
-                        object(levels, attr),
-                        object(levels, attr, nw))
+ergm_attr_levels.function <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
+  object <- if ('...' %in% names(formals(object))) {
+    object(levels, attr, nw, ...)
+  } else {
+    switch(
+      length(formals(object)),
+      object(levels),
+      object(levels, attr),
+      object(levels, attr, nw)
+    )
+  }
   ergm_attr_levels(object, attr, nw, levels, ...)
 }
 
 #' @rdname nodal_attributes-API
 #' @export
-ergm_attr_levels.formula <- function(object, attr, nw, levels=sort(unique(attr)), ...){
-  vlist <- lst(`.`=levels, .levels=levels, .attr=attr, .nw=nw, ...)
+ergm_attr_levels.formula <- function(
+  object,
+  attr,
+  nw,
+  levels = sort(unique(attr)),
+  ...
+) {
+  vlist <- lst(`.` = levels, .levels = levels, .attr = attr, .nw = nw, ...)
   e <- ult(object)
-  object <- eval(e, envir=vlist, enclos=environment(object))  
+  object <- eval(e, envir = vlist, enclos = environment(object))
   ergm_attr_levels(object, attr, nw, levels, ...)
 }
 
@@ -708,9 +961,11 @@ rank_cut <- function(x, n, tie_action = c("warning", "error")) {
   if (length(tied)) {
     tie_action <- match.arg(tie_action)
     msg <- paste0("Levels ", paste.and(sQuote(names(x)[tied])), " are tied.")
-    switch(tie_action,
-           error = ergm_Init_stop(msg, " Specify explicitly."),
-           warning = ergm_Init_warning(msg, " Using the order given."))
+    switch(
+      tie_action,
+      error = ergm_Init_stop(msg, " Specify explicitly."),
+      warning = ergm_Init_warning(msg, " Using the order given.")
+    )
   }
 
   c(i)
@@ -728,54 +983,83 @@ rank_cut <- function(x, n, tie_action = c("warning", "error")) {
 ergm_most_frequent_n <- function(x, n, levels = sort(unique(x)), ...) {
   f <- setNames(tabulate(match(x, levels)), levels)
   sel <- rank_cut(f, n, ...)
-  if(missing(levels)) levels[sel] else sel
+  if (missing(levels)) levels[sel] else sel
 }
 
 #' @rdname nodal_attributes
 #' @export
-LARGEST <- structure(function(l, a){
-  if (!missing(a)) ergm_most_frequent_n(a, 1, l) # passed as levels=LARGEST
-  else{ # passed as levels=LARGEST(n): return a function
-    n <- l
-    structure(function(l, a){
-      ergm_most_frequent_n(a, n, l)
-    }, class = c("ergm_levels_spec_function", "function"))
-  }
-}, class = c("ergm_levels_spec_function", "function"))
+LARGEST <- structure(
+  function(l, a) {
+    if (!missing(a)) {
+      # passed as levels=LARGEST
+      ergm_most_frequent_n(a, 1, l)
+    } else {
+      # passed as levels=LARGEST(n): return a function
+      n <- l
+      structure(
+        function(l, a) {
+          ergm_most_frequent_n(a, n, l)
+        },
+        class = c("ergm_levels_spec_function", "function")
+      )
+    }
+  },
+  class = c("ergm_levels_spec_function", "function")
+)
 
 #' @rdname nodal_attributes
 #' @export
-SMALLEST <- structure(function(l, a){
-  if (!missing(a)) ergm_most_frequent_n(a, -1, l) # passed as levels=SMALLEST
-  else{ # passed as levels=SMALLEST(n): return a function
-    n <- l
-    structure(function(l, a){
-      ergm_most_frequent_n(a, -n, l)
-    }, class = c("ergm_levels_spec_function", "function"))
-  }
-}, class = c("ergm_levels_spec_function", "function"))
+SMALLEST <- structure(
+  function(l, a) {
+    if (!missing(a)) {
+      # passed as levels=SMALLEST
+      ergm_most_frequent_n(a, -1, l)
+    } else {
+      # passed as levels=SMALLEST(n): return a function
+      n <- l
+      structure(
+        function(l, a) {
+          ergm_most_frequent_n(a, -n, l)
+        },
+        class = c("ergm_levels_spec_function", "function")
+      )
+    }
+  },
+  class = c("ergm_levels_spec_function", "function")
+)
 
 #' @noRd
 #' @export
-`-.ergm_levels_spec_function` <- function(e1, e2){
-  if(!missing(e2)) stop("Addition and subtraction of ERGM level specifications is not supported at this time.")
+`-.ergm_levels_spec_function` <- function(e1, e2) {
+  if (!missing(e2)) {
+    stop(
+      "Addition and subtraction of ERGM level specifications is not supported at this time."
+    )
+  }
 
   structure(
-    function(levels, attr, nw, ...)
-      - if('...' %in% names(formals(e1))) e1(levels, attr, nw, ...)
-        else switch(length(formals(e1)),
-                    e1(levels),
-                    e1(levels, attr),
-                    e1(levels, attr, nw)),
-    class = c("ergm_levels_spec_function", "function"))
+    function(levels, attr, nw, ...) {
+      -if ('...' %in% names(formals(e1))) {
+        e1(levels, attr, nw, ...)
+      } else {
+        switch(
+          length(formals(e1)),
+          e1(levels),
+          e1(levels, attr),
+          e1(levels, attr, nw)
+        )
+      }
+    },
+    class = c("ergm_levels_spec_function", "function")
+  )
 }
 
 
 #' @rdname nodal_attributes
 #' @export
-COLLAPSE_SMALLEST <- function(object, n, into){
+COLLAPSE_SMALLEST <- function(object, n, into) {
   attr <- object
-  function(...){
+  function(...) {
     vattr <- ergm_get_vattr(attr, ...)
     smallest <- ergm_most_frequent_n(vattr, -n)
     vattr[vattr %in% smallest] <- into

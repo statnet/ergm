@@ -8,7 +8,7 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 #' A Representation of ERGM state
-#' 
+#'
 #' `ergm_state` is a family of semi-internal classes for passing
 #' around results of MCMC sampling, particularly when the result is
 #' used to start another MCMC sampler. It is deliberately loosely
@@ -27,9 +27,9 @@
 #'   `el`, `ext.state`, and `ext.flag` mandatory and others depending
 #'   on how it is used:
 #' \describe{
-#' 
+#'
 #' \item{el}{a [`tibble`] [`edgelist`] representing the edge state of the network}
-#' 
+#'
 #' \item{nw0}{a [`network`] object with all edges removed.}
 #'
 #' \item{model}{an [`ergm_model`] object.}
@@ -66,26 +66,42 @@
 ergm_state <- function(x, ...) UseMethod("ergm_state")
 
 .check_stats <- function(s) {
-  stopifnot(length(s$stats) == 0 ||
-            length(s$stats) == nparam(s$model, canonical = TRUE, offset = NA) || # Needed for other cases
-            length(s$stats) == nparam(s$model, canonical = TRUE, offset = FALSE)) # Needed for SAN
+  stopifnot(
+    length(s$stats) == 0 ||
+      length(s$stats) == nparam(s$model, canonical = TRUE, offset = NA) || # Needed for other cases
+      length(s$stats) == nparam(s$model, canonical = TRUE, offset = FALSE)
+  ) # Needed for SAN
 }
 
 #' @describeIn ergm_state a method for constructing an ergm_state from an [`edgelist`] object and an empty [`network`].
 #' @export
-ergm_state.edgelist <- function(x, nw0, model=NULL, proposal=NULL, stats=NULL, ext.state=NULL,...){
-  response <- if(ncol(x)>=3) colnames(x)[3]
+ergm_state.edgelist <- function(
+  x,
+  nw0,
+  model = NULL,
+  proposal = NULL,
+  stats = NULL,
+  ext.state = NULL,
+  ...
+) {
+  response <- if (ncol(x) >= 3) colnames(x)[3]
   out <- list()
-  if(is.matrix(x)){
+  if (is.matrix(x)) {
     x <- as_tibble(x)
-    colnames(x) <- c(".tail",".head",response)
-    x <- as.edgelist(x, n = network.size(nw0), directed = is.directed(nw0),
-                     bipartite = b1.size(nw0), loops = has.loops(nw0),
-                     vnames = nw0 %v% "vertex.names", output = "tibble")
+    colnames(x) <- c(".tail", ".head", response)
+    x <- as.edgelist(
+      x,
+      n = network.size(nw0),
+      directed = is.directed(nw0),
+      bipartite = b1.size(nw0),
+      loops = has.loops(nw0),
+      vnames = nw0 %v% "vertex.names",
+      output = "tibble"
+    )
   }
   out$el <- x
-  if(is.valued(nw0)){
-    out$el <- out$el[!is.na(out$el[[response]]) & out$el[[response]]!=0,]
+  if (is.valued(nw0)) {
+    out$el <- out$el[!is.na(out$el[[response]]) & out$el[[response]] != 0, ]
     mode(out$el[[3]]) <- "double" # If network is empty, may default to a list().
   }
   out$nw0 <- nw0
@@ -93,10 +109,10 @@ ergm_state.edgelist <- function(x, nw0, model=NULL, proposal=NULL, stats=NULL, e
   out$model <- model
   out$proposal <- proposal
   out$stats <- as.double(stats)
-  if(!is.null(ext.state)){
+  if (!is.null(ext.state)) {
     out$ext.state <- ext.state
     out$ext.flag <- ERGM_STATE_C_CHANGED
-  }else{
+  } else {
     out$ext.state <- vector("list", length(out$model$terms))
     out$ext.flag <- ERGM_STATE_R_CHANGED
     out <- .reconcile_ergm_state(out)
@@ -104,7 +120,15 @@ ergm_state.edgelist <- function(x, nw0, model=NULL, proposal=NULL, stats=NULL, e
 
   .check_stats(out)
   out <- .copy_state_uids(out)
-  structure(out, class=c("ergm_state_full", "ergm_state_send", "ergm_state_receive", "ergm_state"))
+  structure(
+    out,
+    class = c(
+      "ergm_state_full",
+      "ergm_state_send",
+      "ergm_state_receive",
+      "ergm_state"
+    )
+  )
 }
 
 #' @describeIn ergm_state a method for constructing an ergm_state from a matrix object and an empty [`network`].
@@ -115,38 +139,43 @@ ergm_state.matrix <- ergm_state.edgelist
 #'   a [`network`] object. Note that `...` arguments will be passed
 #'   directly to the [`edgelist`] method.
 #' @export
-ergm_state.network <- function(x, ...){
-  el <- as.edgelist(x, attrname=x %ergmlhs% "response", output="tibble")
+ergm_state.network <- function(x, ...) {
+  el <- as.edgelist(x, attrname = x %ergmlhs% "response", output = "tibble")
   nw0 <- x
   ergm_state(el, nw0, ...)
 }
 
 #' @rdname ergm_state
 #' @export
-is.ergm_state <- function(x){
+is.ergm_state <- function(x) {
   is(x, "ergm_state")
 }
 
 #' @rdname ergm_state
 #' @export
-as.edgelist.ergm_state <- function(x,...){
+as.edgelist.ergm_state <- function(x, ...) {
   x$el
 }
 
 #' @rdname ergm_state
 #' @export
-as.matrix.ergm_state <- function(x,matrix.type=NULL,...){
-  matrix.type<-match.arg(matrix.type,c("adjacency","incidence","edgelist"))
-  if(matrix.type!="edgelist") stop("ergm_state can only be converted to an edgelist at this time")
+as.matrix.ergm_state <- function(x, matrix.type = NULL, ...) {
+  matrix.type <- match.arg(matrix.type, c("adjacency", "incidence", "edgelist"))
+  if (matrix.type != "edgelist") {
+    stop("ergm_state can only be converted to an edgelist at this time")
+  }
 
   as.matrix(x$el)
 }
 
 #' @rdname ergm_state
 #' @export
-as.network.ergm_state_full <- function(x, ..., populate=TRUE){
-  if(!populate) x$nw0
-  else update(x$nw0,x$el)
+as.network.ergm_state_full <- function(x, ..., populate = TRUE) {
+  if (!populate) {
+    x$nw0
+  } else {
+    update(x$nw0, x$el)
+  }
 }
 
 #' @describeIn ergm_state Note that this method fails when
@@ -154,47 +183,51 @@ as.network.ergm_state_full <- function(x, ..., populate=TRUE){
 #' @param na.omit Whether missing edges should be counted. Note that
 #'   missing edge information is not stored.
 #' @export
-network.edgecount.ergm_state <- function(x, na.omit=TRUE,...){
-  if(!na.omit) stop("ergm_state cannot store missing edges.")
+network.edgecount.ergm_state <- function(x, na.omit = TRUE, ...) {
+  if (!na.omit) {
+    stop("ergm_state cannot store missing edges.")
+  }
   nrow(x$el)
 }
 
 #' @describeIn ergm_state Note that this method fails with
 #'   its default argument, since missing edges are not stored.
 #' @export
-network.dyadcount.ergm_state_full <- function(x, na.omit=TRUE,...){
-  if(na.omit) stop("ergm_state cannot store missing edges.")
-  network.dyadcount(x$nw0, na.omit=na.omit)
+network.dyadcount.ergm_state_full <- function(x, na.omit = TRUE, ...) {
+  if (na.omit) {
+    stop("ergm_state cannot store missing edges.")
+  }
+  network.dyadcount(x$nw0, na.omit = na.omit)
 }
 
 #' @rdname ergm_state
 #' @export
-network.size.ergm_state_full <- function(x,...){
+network.size.ergm_state_full <- function(x, ...) {
   network.size(x$nw0)
 }
 
 #' @describeIn ergm_state A stub that returns 0.
 #' @export
-network.naedgecount.ergm_state <- function(x,...){
+network.naedgecount.ergm_state <- function(x, ...) {
   0
 }
 
 #' @rdname ergm_state
 #' @export
-`%ergmlhs%.ergm_state_full` <- function(lhs, setting){
+`%ergmlhs%.ergm_state_full` <- function(lhs, setting) {
   lhs$nw0 %ergmlhs% setting
 }
 
 #' @rdname ergm_state
 #' @export
-`%ergmlhs%<-.ergm_state_full` <- function(lhs, setting, value){
+`%ergmlhs%<-.ergm_state_full` <- function(lhs, setting, value) {
   lhs$nw0 %ergmlhs% setting <- value
   lhs
 }
 
 #' @rdname ergm_state
 #' @export
-as.rlebdm.ergm_state <- function(x, ...){
+as.rlebdm.ergm_state <- function(x, ...) {
   as.rlebdm(x$el, ...)
 }
 
@@ -208,7 +241,9 @@ is.curved.ergm_state_send <- function(object, ...) is.curved(object$model, ...)
 
 #' @rdname ergm_state
 #' @export
-param_names.ergm_state_send <- function(object, ...) param_names(object$model, ...)
+param_names.ergm_state_send <- function(object, ...) {
+  param_names(object$model, ...)
+}
 
 #' @rdname ergm_state
 #' @export
@@ -217,43 +252,67 @@ nparam.ergm_state_send <- function(object, ...) nparam(object$model, ...)
 #' @describeIn ergm_state a method for updating an `ergm_state` and reconciling extended state.
 #' @param state An `ergm_state` to replace the state with.
 #' @export
-update.ergm_state_full <- function(object, el=NULL, nw0=NULL, model=NULL, proposal=NULL, stats=NULL, ext.state=NULL, state=NULL, ...){
-  if(!is.null(state)){
-    for(name in names(state)) object[[name]] <- state[[name]]
+update.ergm_state_full <- function(
+  object,
+  el = NULL,
+  nw0 = NULL,
+  model = NULL,
+  proposal = NULL,
+  stats = NULL,
+  ext.state = NULL,
+  state = NULL,
+  ...
+) {
+  if (!is.null(state)) {
+    for (name in names(state)) {
+      object[[name]] <- state[[name]]
+    }
   }
 
   object <- .reconcile_ergm_state(object)
-  
-  if(!is.null(nw0)){
-    if(!is.network(nw0)) stop("New nw0 is not a network object.")
+
+  if (!is.null(nw0)) {
+    if (!is.network(nw0)) {
+      stop("New nw0 is not a network object.")
+    }
     object$nw0 <- nw0
     object$ext.flag <- ERGM_STATE_R_CHANGED
   }
 
-  if(!is.null(el)){
-    if(!is(el, "tibble_edgelist")) stop("New el is not a tibble-style edgelist.")
+  if (!is.null(el)) {
+    if (!is(el, "tibble_edgelist")) {
+      stop("New el is not a tibble-style edgelist.")
+    }
     object$el <- el
     object$ext.flag <- ERGM_STATE_R_CHANGED
   }
 
-  if(!is.null(model)){
-    if(!is(model, "ergm_model")) stop("New model is not an ergm_model.")
+  if (!is.null(model)) {
+    if (!is(model, "ergm_model")) {
+      stop("New model is not an ergm_model.")
+    }
     object$model <- model
     object$ext.state <- vector("list", length(object$model$terms))
     object$ext.flag <- ERGM_STATE_R_CHANGED
     object$uids$model <- NULL
   }
 
-  if(!is.null(proposal)){
-    if(!is(proposal, "ergm_proposal")) stop("New proposal is not an ergm_proposal.")
+  if (!is.null(proposal)) {
+    if (!is(proposal, "ergm_proposal")) {
+      stop("New proposal is not an ergm_proposal.")
+    }
     object$proposal <- proposal
     object$uids$proposal <- NULL
   }
 
-  if(!is.null(stats)) object$stats <- as.double(stats)
+  if (!is.null(stats)) {
+    object$stats <- as.double(stats)
+  }
 
-  if(!is.null(ext.state)){
-    if(!is.list(ext.state) || length(ext.state)!=length(object$ext.state)) stop("New ext.state is not a list of the correct length.")
+  if (!is.null(ext.state)) {
+    if (!is.list(ext.state) || length(ext.state) != length(object$ext.state)) {
+      stop("New ext.state is not a list of the correct length.")
+    }
     object$ext.state <- ext.state
     object$ext.flag <- ERGM_STATE_C_CHANGED
   }
@@ -265,8 +324,14 @@ update.ergm_state_full <- function(object, el=NULL, nw0=NULL, model=NULL, propos
 
 #' @describeIn ergm_state a method for constructing an `ergm_state`.
 #' @export
-ergm_state.ergm_state <- function(x, model=NULL, proposal=NULL, stats=NULL, ...){
-  update(x, model=model, proposal=proposal, stats=stats, ...)
+ergm_state.ergm_state <- function(
+  x,
+  model = NULL,
+  proposal = NULL,
+  stats = NULL,
+  ...
+) {
+  update(x, model = model, proposal = proposal, stats = stats, ...)
 }
 
 #' @rdname ergm_state
@@ -278,19 +343,22 @@ ERGM_STATE_C_CHANGED <- +1L
 #' @rdname ergm_state
 #' @export
 ERGM_STATE_RECONCILED <- 0L
-.reconcile_ergm_state <- function(object){
-  if(is.null(object$model) || object$ext.flag==ERGM_STATE_RECONCILED) return(object)
+.reconcile_ergm_state <- function(object) {
+  if (is.null(object$model) || object$ext.flag == ERGM_STATE_RECONCILED) {
+    return(object)
+  }
 
   reencode <- logical(length(object$model$terms))
-  if(object$ext.flag==ERGM_STATE_C_CHANGED){ # Extended state changed in C; decode.
-    for(i in seq_along(object$model$terms)){
+  if (object$ext.flag == ERGM_STATE_C_CHANGED) {
+    # Extended state changed in C; decode.
+    for (i in seq_along(object$model$terms)) {
       trm <- object$model$terms[[i]]
 
       # Dual purpose here: if a term doesn't have a decoder (i.e.,
       # doesn't update ext.state) skip it---but if it has an encoder,
       # flag it to run later, because whatever changes to nw0 had been
       # made, they could have invalidated the other term's ext.state.
-      if(is.null(trm$ext.decode)){
+      if (is.null(trm$ext.decode)) {
         reencode[i] <- !is.null(trm$ext.encode)
         next
       }
@@ -299,82 +367,100 @@ ERGM_STATE_RECONCILED <- 0L
       object$el <- o$el
       object$nw0 <- o$nw0
     }
-  }else if(object$ext.flag==ERGM_STATE_R_CHANGED) reencode[] <- TRUE
-
+  } else if (object$ext.flag == ERGM_STATE_R_CHANGED) {
+    reencode[] <- TRUE
+  }
 
   # Extended state changed in R; encode all.
 
-  object$ext.state[reencode] <- lapply(object$model$terms[reencode], function(trm){
-    if(!is.null(trm$ext.encode)) trm$ext.encode(el=object$el, nw0=object$nw0)
-  })
+  object$ext.state[reencode] <- lapply(
+    object$model$terms[reencode],
+    function(trm) {
+      if (!is.null(trm$ext.encode)) {
+        trm$ext.encode(el = object$el, nw0 = object$nw0)
+      }
+    }
+  )
 
   object$ext.flag <- ERGM_STATE_RECONCILED
   object
 }
 
-.copy_state_uids <- function(object){
-  if(is.null(object$uids$model)) object$uids$model <- object$model$uid
-  if(is.null(object$uids$proposal)) object$uids$proposal <- object$proposal$uid
+.copy_state_uids <- function(object) {
+  if (is.null(object$uids$model)) {
+    object$uids$model <- object$model$uid
+  }
+  if (is.null(object$uids$proposal)) {
+    object$uids$proposal <- object$proposal$uid
+  }
   object
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_send <- function(x, ...){
+ergm_state_send <- function(x, ...) {
   UseMethod("ergm_state_send")
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_send.ergm_state_send <- function(x, ...){
+ergm_state_send.ergm_state_send <- function(x, ...) {
   x$nw0 <- NULL
-  structure(x, class=c("ergm_state_send","ergm_state_receive","ergm_state"))
+  structure(x, class = c("ergm_state_send", "ergm_state_receive", "ergm_state"))
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_send.ergm_state_full <- function(x, ...){
-  if(x$ext.flag == ERGM_STATE_R_CHANGED)
+ergm_state_send.ergm_state_full <- function(x, ...) {
+  if (x$ext.flag == ERGM_STATE_R_CHANGED) {
     x <- .reconcile_ergm_state(x)
+  }
   NextMethod("ergm_state_send")
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_send.ergm_state_receive <- function(x, ...){
-  if(!is.null(x$uids$model)) x$model <- ergm_state_cache("get", x$uids$model)
-  if(!is.null(x$uids$proposal)) x$proposal <- ergm_state_cache("get", x$uids$proposal)
-  structure(x, class=c("ergm_state_send","ergm_state_receive","ergm_state"))
+ergm_state_send.ergm_state_receive <- function(x, ...) {
+  if (!is.null(x$uids$model)) {
+    x$model <- ergm_state_cache("get", x$uids$model)
+  }
+  if (!is.null(x$uids$proposal)) {
+    x$proposal <- ergm_state_cache("get", x$uids$proposal)
+  }
+  structure(x, class = c("ergm_state_send", "ergm_state_receive", "ergm_state"))
 }
 
 
 #' @rdname ergm_state
 #' @export
-update.ergm_state_send <- function(object, state, ...){
-  for(name in names(state)) object[[name]] <- state[[name]]
+update.ergm_state_send <- function(object, state, ...) {
+  for (name in names(state)) {
+    object[[name]] <- state[[name]]
+  }
   object
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_receive <- function(x, ...){
+ergm_state_receive <- function(x, ...) {
   UseMethod("ergm_state_receive")
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_receive.ergm_state <- function(x, ...){
+ergm_state_receive.ergm_state <- function(x, ...) {
   x$nw0 <- NULL
   x$model <- NULL
   x$proposal <- NULL
-  structure(x, class=c("ergm_state_receive","ergm_state"))
+  structure(x, class = c("ergm_state_receive", "ergm_state"))
 }
 
 #' @rdname ergm_state
 #' @export
-ergm_state_receive.ergm_state_full <- function(x, ...){
-  if(x$ext.flag == ERGM_STATE_R_CHANGED)
+ergm_state_receive.ergm_state_full <- function(x, ...) {
+  if (x$ext.flag == ERGM_STATE_R_CHANGED) {
     x <- .reconcile_ergm_state(x)
+  }
   NextMethod("ergm_state_receive")
 }
 
@@ -393,7 +479,7 @@ ergm_state_receive.ergm_state_full <- function(x, ...){
 #' @keywords internal
 #' @seealso [`ergm_state`]
 #' @export
-ergm_Cstate_clear <- function(){
-  .Call("ErgmStateArrayClear", PACKAGE="ergm")
-  .Call("ErgmWtStateArrayClear", PACKAGE="ergm")
+ergm_Cstate_clear <- function() {
+  .Call("ErgmStateArrayClear", PACKAGE = "ergm")
+  .Call("ErgmWtStateArrayClear", PACKAGE = "ergm")
 }

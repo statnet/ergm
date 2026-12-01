@@ -14,7 +14,7 @@
 #' @templateVar name concurrentties
 #' @title Concurrent tie count
 #' @description This term adds one network statistic to the model, equal to the number of
-#'   ties incident on each actor beyond the first. 
+#'   ties incident on each actor beyond the first.
 #'   This term can only be used with undirected networks.
 #'
 #' @usage
@@ -28,47 +28,68 @@
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.concurrentties<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,bipartite=NULL,
-                        varnames = c("by", "levels"),
-                        vartypes = c("character", "character,numeric,logical"),
-                        required = c(FALSE, FALSE))
-    levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist, directed=FALSE,bipartite=NULL,
-                        varnames = c("by", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(FALSE, FALSE))
+InitErgmTerm.concurrentties <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = NULL,
+      varnames = c("by", "levels"),
+      vartypes = c("character", "character,numeric,logical"),
+      required = c(FALSE, FALSE)
+    )
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      directed = FALSE,
+      bipartite = NULL,
+      varnames = c("by", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+      required = c(FALSE, FALSE)
+    )
     levels <- a$levels
   }
   byarg <- a$by
-  if(!is.null(byarg)) {
+  if (!is.null(byarg)) {
     nodecov <- ergm_get_vattr(byarg, nw)
-	attrname <- attr(nodecov, "name")
+    attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, sort(unique(nodecov)))
 
-    nodecov <- match(nodecov,u,nomatch=length(u)+1) # Recode to numeric
-    if (length(u)==1)
-      ergm_Init_abort ("Attribute given to concurrentties() has only one value")
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1) # Recode to numeric
+    if (length(u) == 1) {
+      ergm_Init_abort("Attribute given to concurrentties() has only one value")
+    }
     # Combine degree and u into 2xk matrix, where k=length(d)*length(u)
     lu <- length(u)
-    ui <- seq(along=u)
+    ui <- seq(along = u)
   }
-   
-  if(!is.null(byarg)) {
-    if(length(u)==0) {return(NULL)}
+
+  if (!is.null(byarg)) {
+    if (length(u) == 0) {
+      return(NULL)
+    }
     #  See comment in d_concurrent_by_attr function
-    coef.names <- paste("concurrentties",".", attrname, u, sep="")
+    coef.names <- paste("concurrentties", ".", attrname, u, sep = "")
     name <- "concurrent_ties_by_attr"
     inputs <- c(ui, nodecov)
-  }else{
+  } else {
     coef.names <- "concurrentties"
     name <- "concurrent_ties"
     inputs <- NULL
   }
-  list(name=name, coef.names=coef.names, inputs=inputs, dependence=TRUE, minval = 0)
+  list(
+    name = name,
+    coef.names = coef.names,
+    inputs = inputs,
+    dependence = TRUE,
+    minval = 0
+  )
 }
-
-
-

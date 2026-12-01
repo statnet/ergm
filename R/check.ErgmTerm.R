@@ -68,14 +68,21 @@ ergm_Init_warning_once <- once(ergm_Init_warning)
 #'
 #' @import network
 #' @export check.ErgmTerm
-check.ErgmTerm <- function(nw, arglist, directed = NULL, bipartite = NULL, nonnegative = FALSE,
-                           varnames = NULL, vartypes = NULL,
-                           defaultvalues = rep_along(varnames, list(NULL)),
-                           required = rep_along(varnames, TRUE),
-                           dep.inform = rep_along(varnames, FALSE),
-                           dep.warn = rep_along(varnames, FALSE),
-                           dep.abort = rep_along(required, FALSE),
-                           argexpr=NULL){
+check.ErgmTerm <- function(
+  nw,
+  arglist,
+  directed = NULL,
+  bipartite = NULL,
+  nonnegative = FALSE,
+  varnames = NULL,
+  vartypes = NULL,
+  defaultvalues = rep_along(varnames, list(NULL)),
+  required = rep_along(varnames, TRUE),
+  dep.inform = rep_along(varnames, FALSE),
+  dep.warn = rep_along(varnames, FALSE),
+  dep.abort = rep_along(required, FALSE),
+  argexpr = NULL
+) {
   # Ensure that all inputs are of the correct type.
   ergm_Init_try(arglist <- as.list(arglist))
   varnames <- as.character(varnames)
@@ -86,88 +93,147 @@ check.ErgmTerm <- function(nw, arglist, directed = NULL, bipartite = NULL, nonne
   dep.warn <- as.list(dep.warn)
   dep.abort <- as.list(dep.abort)
 
-  stopifnot(all_identical(c(length(varnames), length(vartypes), length(defaultvalues), length(required), length(dep.inform), length(dep.warn), length(dep.abort))))
+  stopifnot(all_identical(c(
+    length(varnames),
+    length(vartypes),
+    length(defaultvalues),
+    length(required),
+    length(dep.inform),
+    length(dep.warn),
+    length(dep.abort)
+  )))
   message <- NULL
-  if (!is.null(directed) && directed != (dnw<-is.directed(nw))) {
-    message <- paste("networks with directed==", dnw, sep="")
+  if (!is.null(directed) && directed != (dnw <- is.directed(nw))) {
+    message <- paste("networks with directed==", dnw, sep = "")
   }
-  
+
   bnw <- b1.size(nw)
   # check for bipartite 1st partition size zero (not yet supported by ergm)
-  if (is.bipartite(nw) && bnw == 0)
+  if (is.bipartite(nw) && bnw == 0) {
     message <- "networks with a bipartite first partition of size 0 (bipartite=0)"
+  }
 
   if (!is.null(bipartite) && bipartite != (bnw > 0)) {
-    message <- paste("networks with bipartite", 
-                     ifelse(bnw>0, " > 0", "==FALSE"), sep="")
+    message <- paste(
+      "networks with bipartite",
+      ifelse(bnw > 0, " > 0", "==FALSE"),
+      sep = ""
+    )
   }
   if (is.directed(nw) && bnw > 0) {
     message <- "directed bipartite networks"
   }
-  if (is.null(message) && nonnegative && any(nw %e% (nw%ergmlhs%"response") < 0)){
+  if (
+    is.null(message) && nonnegative && any(nw %e% (nw %ergmlhs% "response") < 0)
+  ) {
     message <- "networks with negative dyad weights"
   }
   if (!is.null(message)) {
-    ergm_Init_stop("Term may not be used with ",message,".")
+    ergm_Init_stop("Term may not be used with ", message, ".")
   }
 
   # Construct a dummy function that copies all its arguments into a
   # list and sets an attribute indicating whether they are missing.
-  f <- function(){
+  f <- function() {
     ..n <- base::names(base::formals())
-    ..l <- base::structure(base::vector("list", base::length(..n)), names=..n)
-    ..m <- base::structure(base::logical(base::length(..n)), names=..n)
-    for(..arg in ..n){
-      ..m[..arg] <- base::do.call(base::missing,base::list(base::as.name(..arg)))
-      ..l[..arg] <- base::list(base::get(..arg, inherits=FALSE))
+    ..l <- base::structure(base::vector("list", base::length(..n)), names = ..n)
+    ..m <- base::structure(base::logical(base::length(..n)), names = ..n)
+    for (..arg in ..n) {
+      ..m[..arg] <- base::do.call(
+        base::missing,
+        base::list(base::as.name(..arg))
+      )
+      ..l[..arg] <- base::list(base::get(..arg, inherits = FALSE))
     }
-    base::structure(..l, missing=..m)
+    base::structure(..l, missing = ..m)
   }
 
   # Set the argument names and their defaults (if not required).
-  formals(f) <- replace(structure(defaultvalues, names = varnames), required, list(quote(expr=)))
+  formals(f) <- replace(
+    structure(defaultvalues, names = varnames),
+    required,
+    list(quote(expr = ))
+  )
   # Now, try calling it with the arglist.
-  ergm_Init_try(out <- do.call(f, arglist, envir=baseenv(), quote=TRUE))
+  ergm_Init_try(out <- do.call(f, arglist, envir = baseenv(), quote = TRUE))
   # out is now a list containing elements of arglist in the correct order and defaults filled in.
 
   # Do the same with elements of expression, if given.
   attr(out, "exprs") <-
-    if(!is.null(argexpr)){
+    if (!is.null(argexpr)) {
       formals(f)[] <- rep(list(NULL), length(defaultvalues))
-      do.call(f, as.list(argexpr)[-1], envir=baseenv(), quote=TRUE)
+      do.call(f, as.list(argexpr)[-1], envir = baseenv(), quote = TRUE)
     }
 
-  for(m in seq_along(out)){
+  for (m in seq_along(out)) {
     name <- names(out)[m]
     miss <- attr(out, "missing")[m]
     val <- out[[m]]
 
     # Check type
-    types <- strsplit(vartypes[m], ",", fixed=TRUE)[[1]]
-    if(!is.na(vartypes[m]) && nchar(vartypes[m]) &&
-       !(is.null(val) && !required[[m]] && is.null(defaultvalues[[m]])) &&
-       all(sapply(types, function(vartype) !is(val, vartype))))
-      ergm_Init_stop(sQuote(name), " argument is not of any of the expected types: ", paste.and(sQuote(types), con="or"), ".")
+    types <- strsplit(vartypes[m], ",", fixed = TRUE)[[1]]
+    if (
+      !is.na(vartypes[m]) &&
+        nchar(vartypes[m]) &&
+        !(is.null(val) && !required[[m]] && is.null(defaultvalues[[m]])) &&
+        all(sapply(types, function(vartype) !is(val, vartype)))
+    ) {
+      ergm_Init_stop(
+        sQuote(name),
+        " argument is not of any of the expected types: ",
+        paste.and(sQuote(types), con = "or"),
+        "."
+      )
+    }
 
     # Check deprecation (but only if passed explicitly)
-    if(!miss){
-      if(!isFALSE(dep.inform[[m]])) {
-        if(is.character(dep.inform[[m]]))
-          ergm_Init_message_once("Argument ", sQuote(varnames[m]), " has been superseded by ", sQuote(dep.inform[[m]]), ", and it is recommended to use the latter.  Note that its interpretation may be different.")
-        else
-          ergm_Init_message_once("Argument ", sQuote(varnames[m]), " has been deprecated and may be removed in a future version.")
+    if (!miss) {
+      if (!isFALSE(dep.inform[[m]])) {
+        if (is.character(dep.inform[[m]])) {
+          ergm_Init_message_once(
+            "Argument ",
+            sQuote(varnames[m]),
+            " has been superseded by ",
+            sQuote(dep.inform[[m]]),
+            ", and it is recommended to use the latter.  Note that its interpretation may be different."
+          )
+        } else {
+          ergm_Init_message_once(
+            "Argument ",
+            sQuote(varnames[m]),
+            " has been deprecated and may be removed in a future version."
+          )
+        }
       }
-      if(!isFALSE(dep.warn[[m]])) {
-        if(is.character(dep.warn[[m]]))
-          ergm_Init_warning("Argument ", sQuote(varnames[m]), " has been deprecated and may be removed in a future version.  Use ", sQuote(dep.warn[[m]]), " instead.  Note that its interpretation may be different.")
-        else
-          ergm_Init_warning("Argument ", sQuote(varnames[m]), " has been deprecated and may be removed in a future version.")
+      if (!isFALSE(dep.warn[[m]])) {
+        if (is.character(dep.warn[[m]])) {
+          ergm_Init_warning(
+            "Argument ",
+            sQuote(varnames[m]),
+            " has been deprecated and may be removed in a future version.  Use ",
+            sQuote(dep.warn[[m]]),
+            " instead.  Note that its interpretation may be different."
+          )
+        } else {
+          ergm_Init_warning(
+            "Argument ",
+            sQuote(varnames[m]),
+            " has been deprecated and may be removed in a future version."
+          )
+        }
       }
-      if(!isFALSE(dep.abort[[m]])) {
-        if(is.character(dep.abort[[m]]))
-          ergm_Init_stop("Argument ", sQuote(varnames[m]), " has been removed.  Use ", sQuote(dep.abort[[m]]), " instead.  Note that its interpretation may be different.")
-        else
+      if (!isFALSE(dep.abort[[m]])) {
+        if (is.character(dep.abort[[m]])) {
+          ergm_Init_stop(
+            "Argument ",
+            sQuote(varnames[m]),
+            " has been removed.  Use ",
+            sQuote(dep.abort[[m]]),
+            " instead.  Note that its interpretation may be different."
+          )
+        } else {
           ergm_Init_stop("Argument ", sQuote(varnames[m]), " has been removed.")
+        }
       }
     }
   }

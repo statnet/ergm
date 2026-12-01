@@ -8,9 +8,15 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-.spcache.aux <- function(type){
+.spcache.aux <- function(type) {
   type <- toupper(type)
-  trim_env(as.formula(as.call(list(as.name('~'), as.call(list(as.name('.spcache.net'),type=if(type=='ITP')'OTP' else type))))))
+  trim_env(as.formula(as.call(list(
+    as.name('~'),
+    as.call(list(
+      as.name('.spcache.net'),
+      type = if (type == 'ITP') 'OTP' else type
+    ))
+  ))))
 }
 
 #' @templateVar name .spcache.net
@@ -63,17 +69,24 @@
 #' @concept directed
 #' @concept undirected
 #' @concept triad-related
-InitErgmTerm..spcache.net<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("type"),
-                      vartypes = c("character"))
+InitErgmTerm..spcache.net <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("type"),
+    vartypes = c("character")
+  )
 
-  type <- match.arg(tolower(a$type), c("otp","osp","isp","utp","rtp")) # ITP not included, because it's just OTP with direction reversed.
+  type <- match.arg(tolower(a$type), c("otp", "osp", "isp", "utp", "rtp")) # ITP not included, because it's just OTP with direction reversed.
 
-  if (is.directed(nw) == (type == "utp")
-      && !(is.bipartite(nw) && type %in% c("osp", "isp")))
-    stop("Type UTP may only be used with undirected networks, OSP and ISP with bipartite or directed, and the rest only with directed.")
+  if (
+    is.directed(nw) == (type == "utp") &&
+      !(is.bipartite(nw) && type %in% c("osp", "isp"))
+  ) {
+    stop(
+      "Type UTP may only be used with undirected networks, OSP and ISP with bipartite or directed, and the rest only with directed."
+    )
+  }
 
-  list(name=paste0("_",type,"_wtnet"),
-       coef.names=c(), dependence=TRUE)
+  list(name = paste0("_", type, "_wtnet"), coef.names = c(), dependence = TRUE)
 }

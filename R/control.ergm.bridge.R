@@ -8,13 +8,12 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-
 #' Auxiliaries for Controlling [ergm.bridge.llr()] and [logLik.ergm()]
-#' 
+#'
 #' Auxiliary functions as user interfaces for fine-tuning the
 #' [ergm.bridge.llr()] algorithm, which approximates log likelihood
 #' ratios using bridge sampling.
-#' 
+#'
 #' `control.ergm.bridge()` is only used within a call to the
 #' [ergm.bridge.llr()], [ergm.bridge.dindstart.llk()], or
 #' [ergm.bridge.0.llk()] functions.
@@ -47,41 +46,48 @@
 #' @seealso [ergm.bridge.llr()]
 #' @keywords models
 #' @export control.ergm.bridge
-control.ergm.bridge<-function(bridge.nsteps=16, # Number of geometric bridges to use
-                              bridge.target.se=NULL,
-                              bridge.bidirectional = TRUE,
+control.ergm.bridge <- function(
+  bridge.nsteps = 16, # Number of geometric bridges to use
+  bridge.target.se = NULL,
+  bridge.bidirectional = TRUE,
 
-                              drop = TRUE,
+  drop = TRUE,
 
-                              MCMC.burnin=MCMC.interval*128,
-                              MCMC.burnin.between=max(ceiling(MCMC.burnin/sqrt(bridge.nsteps)), MCMC.interval*16),
-                              MCMC.interval=128,
-                              MCMC.samplesize=16384, # Total number of MCMC draws to use (to be divided up among the bridges, so each bridge gets \code{sample.size/bridge.nsteps} draws.
+  MCMC.burnin = MCMC.interval * 128,
+  MCMC.burnin.between = max(
+    ceiling(MCMC.burnin / sqrt(bridge.nsteps)),
+    MCMC.interval * 16
+  ),
+  MCMC.interval = 128,
+  MCMC.samplesize = 16384, # Total number of MCMC draws to use (to be divided up among the bridges, so each bridge gets \code{sample.size/bridge.nsteps} draws.
 
-                              obs.MCMC.burnin=obs.MCMC.interval*128,
-                              obs.MCMC.burnin.between=max(ceiling(obs.MCMC.burnin/sqrt(bridge.nsteps)), obs.MCMC.interval*16),
-                              obs.MCMC.interval=MCMC.interval,
-                              obs.MCMC.samplesize=MCMC.samplesize,
+  obs.MCMC.burnin = obs.MCMC.interval * 128,
+  obs.MCMC.burnin.between = max(
+    ceiling(obs.MCMC.burnin / sqrt(bridge.nsteps)),
+    obs.MCMC.interval * 16
+  ),
+  obs.MCMC.interval = MCMC.interval,
+  obs.MCMC.samplesize = MCMC.samplesize,
 
-                              MCMC.prop=trim_env(~sparse + .triadic),
-                              MCMC.prop.weights="default",
-                              MCMC.prop.args=list(),
-                              obs.MCMC.prop=MCMC.prop,
-                              obs.MCMC.prop.weights=MCMC.prop.weights,
-                              obs.MCMC.prop.args=MCMC.prop.args,
+  MCMC.prop = trim_env(~ sparse + .triadic),
+  MCMC.prop.weights = "default",
+  MCMC.prop.args = list(),
+  obs.MCMC.prop = MCMC.prop,
+  obs.MCMC.prop.weights = MCMC.prop.weights,
+  obs.MCMC.prop.args = MCMC.prop.args,
 
-                              MCMC.maxedges=Inf,
-                              MCMC.packagenames=c(),
-                              
-                              term.options=list(),
-                              seed=NULL,
-                              parallel=0,
-                              parallel.type=NULL,
-                              parallel.version.check=TRUE,
-                              parallel.inherit.MT=FALSE,
+  MCMC.maxedges = Inf,
+  MCMC.packagenames = c(),
 
-                              ...
-){
+  term.options = list(),
+  seed = NULL,
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE,
+
+  ...
+) {
   old.controls <- list(nsteps = bridge.nsteps)
 
   control <- handle.controls("control.ergm.bridge", ...)

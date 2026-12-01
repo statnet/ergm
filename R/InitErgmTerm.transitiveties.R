@@ -31,49 +31,68 @@
 #' @concept undirected
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.transitiveties<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname", "diff", "levels"),
-                        vartypes = c("character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, TRUE),
-                        required = c(FALSE, FALSE, FALSE))
-	attrarg <- a$attrname
-	levels <- if(!is.null(a$levels)) I(a$levels) else NULL
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "diff", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, NULL),
-                        required = c(FALSE, FALSE, FALSE))  
-	attrarg <- a$attr
-	levels <- a$levels
+InitErgmTerm.transitiveties <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "diff", "levels"),
+      vartypes = c("character", "logical", "character,numeric,logical"),
+      defaultvalues = list(NULL, FALSE, TRUE),
+      required = c(FALSE, FALSE, FALSE)
+    )
+    attrarg <- a$attrname
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "diff", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, NULL),
+      required = c(FALSE, FALSE, FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
-  if (a$diff) ergm_Init_stop("diff=TRUE is not currently implemented in transitiveties")
+  if (a$diff) {
+    ergm_Init_stop("diff=TRUE is not currently implemented in transitiveties")
+  }
 
   diff <- a$diff
-  if(!is.null(attrarg)) {
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
-	attrname <- attr(nodecov, "name")
+    attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-    ui <- seq(along=u)
-    if (length(u)==1)
-      ergm_Init_warn ("Attribute given to transitiveties() has only one value")
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+    ui <- seq(along = u)
+    if (length(u) == 1) {
+      ergm_Init_warn("Attribute given to transitiveties() has only one value")
+    }
     if (!diff) {
-      coef.names <- paste("transitiveties",attrname,sep=".")
+      coef.names <- paste("transitiveties", attrname, sep = ".")
       inputs <- c(nodecov)
-     } else { 
-       coef.names <- paste("transitiveties",attrname, u, sep=".")
-       inputs <- c(ui, nodecov)
-       attr(inputs, "ParamsBeforeCov") <- length(ui)
-     }
-  }else{
+    } else {
+      coef.names <- paste("transitiveties", attrname, u, sep = ".")
+      inputs <- c(ui, nodecov)
+      attr(inputs, "ParamsBeforeCov") <- length(ui)
+    }
+  } else {
     coef.names <- "transitiveties"
     inputs <- NULL
   }
-  list(name="transitiveties", coef.names=coef.names, inputs=inputs, minval=0)
+  list(
+    name = "transitiveties",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0
+  )
 }
 
 #################################################################################
@@ -95,48 +114,66 @@ InitErgmTerm.transitiveties<-function (nw, arglist, ..., version = namespaceVers
 #'
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.cyclicalties<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
-  if(version <= as.package_version("3.9.4")){
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attrname", "diff", "levels"),
-                        vartypes = c("character", "logical", "character,numeric,logical"),
-                        defaultvalues = list(NULL, FALSE, TRUE),
-                        required = c(FALSE, FALSE, FALSE))
-	attrarg <- a$attrname
-	levels <- if(!is.null(a$levels)) I(a$levels) else NULL						
-  }else{
-    a <- check.ErgmTerm(nw, arglist,
-                        varnames = c("attr", "diff", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
-                        defaultvalues = list(NULL, FALSE, TRUE),
-                        required = c(FALSE, FALSE, FALSE))
-	attrarg <- a$attr
-	levels <- a$levels  
+InitErgmTerm.cyclicalties <- function(
+  nw,
+  arglist,
+  ...,
+  version = namespaceVersion("ergm")
+) {
+  if (version <= as.package_version("3.9.4")) {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attrname", "diff", "levels"),
+      vartypes = c("character", "logical", "character,numeric,logical"),
+      defaultvalues = list(NULL, FALSE, TRUE),
+      required = c(FALSE, FALSE, FALSE)
+    )
+    attrarg <- a$attrname
+    levels <- if (!is.null(a$levels)) I(a$levels) else NULL
+  } else {
+    a <- check.ErgmTerm(
+      nw,
+      arglist,
+      varnames = c("attr", "diff", "levels"),
+      vartypes = c(ERGM_VATTR_SPEC, "logical", ERGM_LEVELS_SPEC),
+      defaultvalues = list(NULL, FALSE, TRUE),
+      required = c(FALSE, FALSE, FALSE)
+    )
+    attrarg <- a$attr
+    levels <- a$levels
   }
-  if (a$diff) ergm_Init_stop("diff=TRUE is not currently implemented in cyclicalties")
+  if (a$diff) {
+    ergm_Init_stop("diff=TRUE is not currently implemented in cyclicalties")
+  }
 
   diff <- a$diff
-  if(!is.null(attrarg)) {
+  if (!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
-	attrname <- attr(nodecov, "name")
+    attrname <- attr(nodecov, "name")
     u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-    nodecov <- match(nodecov,u,nomatch=length(u)+1)
-    ui <- seq(along=u)
-    if (length(u)==1)
-      ergm_Init_warn ("Attribute given to cyclicalties() has only one value")
+    nodecov <- match(nodecov, u, nomatch = length(u) + 1)
+    ui <- seq(along = u)
+    if (length(u) == 1) {
+      ergm_Init_warn("Attribute given to cyclicalties() has only one value")
+    }
     if (!diff) {
-      coef.names <- paste("cyclicalties",attrname,sep=".")
+      coef.names <- paste("cyclicalties", attrname, sep = ".")
       inputs <- c(nodecov)
-     } else { 
-       coef.names <- paste("cyclicalties",attrname, u, sep=".")
-       inputs <- c(ui, nodecov)
-       attr(inputs, "ParamsBeforeCov") <- length(ui)
-     }
-  }else{
+    } else {
+      coef.names <- paste("cyclicalties", attrname, u, sep = ".")
+      inputs <- c(ui, nodecov)
+      attr(inputs, "ParamsBeforeCov") <- length(ui)
+    }
+  } else {
     coef.names <- "cyclicalties"
     inputs <- NULL
   }
-  list(name="cyclicalties", coef.names=coef.names, inputs=inputs, minval=0)
+  list(
+    name = "cyclicalties",
+    coef.names = coef.names,
+    inputs = inputs,
+    minval = 0
+  )
 }
-

@@ -8,25 +8,50 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-SUPPORTED_TERM_TYPES <- c('ergmTerm', 'ergmAuxiliary', 'ergmConstraint', 'ergmReference', 'ergmHint', 'ergmProposal')
-SUPPORTED_TERM_TYPE_REGEX <- sprintf('-(%s)(-[0-9a-f]{8})?(.Rd)?', paste(SUPPORTED_TERM_TYPES, collapse='|'))
+SUPPORTED_TERM_TYPES <- c(
+  'ergmTerm',
+  'ergmAuxiliary',
+  'ergmConstraint',
+  'ergmReference',
+  'ergmHint',
+  'ergmProposal'
+)
+SUPPORTED_TERM_TYPE_REGEX <- sprintf(
+  '-(%s)(-[0-9a-f]{8})?(.Rd)?',
+  paste(SUPPORTED_TERM_TYPES, collapse = '|')
+)
 
-DISPLAY_TEXT_INDEX_MAX_WIDTHS <- list('Term'=25, 'Pkg'=5, 'Description'=33, 'Concepts'=12)
-DISPLAY_TEXT_MAX_WIDTH <- sum(unlist(DISPLAY_TEXT_INDEX_MAX_WIDTHS)) + length(DISPLAY_TEXT_INDEX_MAX_WIDTHS) - 1
+DISPLAY_TEXT_INDEX_MAX_WIDTHS <- list(
+  'Term' = 25,
+  'Pkg' = 5,
+  'Description' = 33,
+  'Concepts' = 12
+)
+DISPLAY_TEXT_MAX_WIDTH <- sum(unlist(DISPLAY_TEXT_INDEX_MAX_WIDTHS)) +
+  length(DISPLAY_TEXT_INDEX_MAX_WIDTHS) -
+  1
 DISPLAY_LATEX_INDEX_PCT_WIDTHS <- c(0.3, 0.05, 0.5, 0.1)
 DISPLAY_LATEX_TOC_PCT_WIDTHS <- function(n_concepts) c(2.4, rep(.7, n_concepts))
 
-.fsub <- function(x, pattern, replacement, fixed = TRUE, ...) gsub(pattern, replacement, x, fixed = fixed, ...)
+.fsub <- function(x, pattern, replacement, fixed = TRUE, ...) {
+  gsub(pattern, replacement, x, fixed = fixed, ...)
+}
 
-.packageDependsOn <- function(what, onwhat, how=c("Depends", "Imports", "LinkingTo")){
+.packageDependsOn <- function(
+  what,
+  onwhat,
+  how = c("Depends", "Imports", "LinkingTo")
+) {
   ## Replace all dots with underscores (since dots are word breaks but
   ## underscores aren't, and package names can't have underscores).
-  ._ <- function(x) gsub(".", "_", x, fixed=TRUE)
+  ._ <- function(x) gsub(".", "_", x, fixed = TRUE)
 
   ## Obtain the appropriate package description elements:
   utils::packageDescription(what)[how] %>%
     ## Concatenate them into a single string, and replace dots with underscores:
-    unlist() %>% paste(collapse="\n") %>% ._() %>%
+    unlist() %>%
+    paste(collapse = "\n") %>%
+    ._() %>%
     ## Test if the list has any whole-word matches for the package name:
     grepl(sprintf("\\<%s\\>", ._(onwhat)), .)
 }
@@ -44,20 +69,26 @@ DISPLAY_LATEX_TOC_PCT_WIDTHS <- function(n_concepts) c(2.4, rep(.7, n_concepts))
     concepts <- doc[tags == '\\concept'] %>% unlist
     raw_usage <- doc[tags == '\\usage'] %>%
       unlist %>%
-      paste(collapse="") %>%
-      gsub("\n *# *"," ", .) %>%
+      paste(collapse = "") %>%
+      gsub("\n *# *", " ", .) %>%
       strsplit("\n") %>%
       .[[1]] %>%
       trimws()
 
     if (type %in% c('ergmTerm')) {
       usages <- list()
-      for (usage_line in regmatches(raw_usage, regexec("^(binary|valued): *(.+)$", raw_usage))) {
-        usages[[length(usages) + 1]] <- list('type'=usage_line[2], 'usage'=usage_line[3])
+      for (usage_line in regmatches(
+        raw_usage,
+        regexec("^(binary|valued): *(.+)$", raw_usage)
+      )) {
+        usages[[length(usages) + 1]] <- list(
+          'type' = usage_line[2],
+          'usage' = usage_line[3]
+        )
         concepts <- c(concepts, usage_line[2])
       }
     } else {
-      usages <- lapply(raw_usage, function(u) list(type=NULL, usage=u))
+      usages <- lapply(raw_usage, function(u) list(type = NULL, usage = u))
     }
 
     if (length(usages) == 0) {
@@ -65,20 +96,27 @@ DISPLAY_LATEX_TOC_PCT_WIDTHS <- function(n_concepts) c(2.4, rep(.7, n_concepts))
     }
 
     return(list(
-      link=rdname,
-      name=comps[1],
-      type=type,
-      alias=doc[tags == '\\alias'] %>% unlist,
-      package=pkg_name,
-      usages=usages,
-      title=doc[tags == '\\title'] %>% unlist %>% paste(collapse='') %>% trimws(),
-      description=doc[tags == '\\description'] %>% unlist %>% paste(collapse='') %>% trimws(),
-      details=doc %>% unlist %>% paste(collapse='') %>% trimws(),
-      concepts=if (!is.null(concepts)) unique(concepts) else c(),
-      keywords=c()))
+      link = rdname,
+      name = comps[1],
+      type = type,
+      alias = doc[tags == '\\alias'] %>% unlist,
+      package = pkg_name,
+      usages = usages,
+      title = doc[tags == '\\title'] %>%
+        unlist %>%
+        paste(collapse = '') %>%
+        trimws(),
+      description = doc[tags == '\\description'] %>%
+        unlist %>%
+        paste(collapse = '') %>%
+        trimws(),
+      details = doc %>% unlist %>% paste(collapse = '') %>% trimws(),
+      concepts = if (!is.null(concepts)) unique(concepts) else c(),
+      keywords = c()
+    ))
   } else {
     ps <- ergm_proposal_table()
-    ps <- .filterProposals(ps, proposal=comps[1])
+    ps <- .filterProposals(ps, proposal = comps[1])
 
     proposals <- with(ps, {
       data.frame(
@@ -93,15 +131,22 @@ DISPLAY_LATEX_TOC_PCT_WIDTHS <- function(n_concepts) c(2.4, rep(.7, n_concepts))
       )
     })
     return(list(
-      link=rdname,
-      name=comps[1],
-      type=type,
-      alias=doc[tags == '\\alias'] %>% unlist,
-      package=pkg_name,
-      title=doc[tags == '\\title'] %>% unlist %>% paste(collapse='') %>% trimws(),
-      description=doc[tags == '\\description'] %>% unlist %>% paste(collapse='') %>% trimws(),
-      details=doc %>% unlist %>% paste(collapse='') %>% trimws(),
-      rules=proposals))
+      link = rdname,
+      name = comps[1],
+      type = type,
+      alias = doc[tags == '\\alias'] %>% unlist,
+      package = pkg_name,
+      title = doc[tags == '\\title'] %>%
+        unlist %>%
+        paste(collapse = '') %>%
+        trimws(),
+      description = doc[tags == '\\description'] %>%
+        unlist %>%
+        paste(collapse = '') %>%
+        trimws(),
+      details = doc %>% unlist %>% paste(collapse = '') %>% trimws(),
+      rules = proposals
+    ))
   }
 }
 
@@ -124,9 +169,13 @@ ergmTermCache <- local({
 
   # Reset the cache and update the list of scanned packages.
   unload <- function(pkg_name, ...) {
-    if(pkg_name %in% have_terms)
-      for (term_type in names(cache))
-        cache[[term_type]] <<- cache[[term_type]][map_chr(cache[[term_type]], "package") != pkg_name]
+    if (pkg_name %in% have_terms) {
+      for (term_type in names(cache)) {
+        cache[[term_type]] <<- cache[[term_type]][
+          map_chr(cache[[term_type]], "package") != pkg_name
+        ]
+      }
+    }
 
     scanned <<- setdiff(scanned, pkg_name)
     scanned <<- setdiff(have_terms, pkg_name)
@@ -138,13 +187,36 @@ ergmTermCache <- local({
     scanned <<- c(scanned, pkg_name)
 
     ## Short-circuit if the package does not depend on ergm or isn't itself ergm.
-    if(pkg_name!="ergm" && !.packageDependsOn(pkg_name, "ergm")) return(FALSE)
+    if (pkg_name != "ergm" && !.packageDependsOn(pkg_name, "ergm")) {
+      return(FALSE)
+    }
 
     ## Short-circuit if no topics fit the pattern.
     tryCatch(
-      if(nrow(utils::help.search(SUPPORTED_TERM_TYPE_REGEX, package=pkg_name, fields="alias", types="help",
-                                 ignore.case=FALSE, agrep=FALSE)$matches) == 0) return(FALSE),
-      error = function(e) message(sQuote("ergmTermCache"), ": help search failed for package ", sQuote(pkg_name), " with ", e)
+      if (
+        nrow(
+          utils::help.search(
+            SUPPORTED_TERM_TYPE_REGEX,
+            package = pkg_name,
+            fields = "alias",
+            types = "help",
+            ignore.case = FALSE,
+            agrep = FALSE
+          )$matches
+        ) ==
+          0
+      ) {
+        return(FALSE)
+      },
+      error = function(e) {
+        message(
+          sQuote("ergmTermCache"),
+          ": help search failed for package ",
+          sQuote(pkg_name),
+          " with ",
+          e
+        )
+      }
     )
 
     pkg <- tools::Rd_db(pkg_name)
@@ -152,19 +224,26 @@ ergmTermCache <- local({
     has_terms <- FALSE
 
     for (rdname in terms) {
-      term <- tryCatch(.parseTerm(rdname, pkg, pkg_name),
-                       error = function(e){
-                         message("Failed to parse document ", sQuote(rdname), " in package ", sQuote(pkg_name), ".")
-                         NULL
-                       })
+      term <- tryCatch(.parseTerm(rdname, pkg, pkg_name), error = function(e) {
+        message(
+          "Failed to parse document ",
+          sQuote(rdname),
+          " in package ",
+          sQuote(pkg_name),
+          "."
+        )
+        NULL
+      })
 
-      if (!is.null(term)){
+      if (!is.null(term)) {
         cache[[term$type]][[term$name]] <<- term
         has_terms <- TRUE
       }
     }
 
-    if(has_terms) have_terms <<- c(have_terms, pkg_name)
+    if (has_terms) {
+      have_terms <<- c(have_terms, pkg_name)
+    }
 
     has_terms
   }
@@ -173,15 +252,19 @@ ergmTermCache <- local({
   checknew <- function() {
     to_scan <- setdiff(loadedNamespaces(), scanned)
 
-    if(length(to_scan)) {
+    if (length(to_scan)) {
       terms_added <- FALSE
-      for (pkg_name in to_scan) terms_added <- max(terms_added, load(pkg_name))
+      for (pkg_name in to_scan) {
+        terms_added <- max(terms_added, load(pkg_name))
+      }
 
-      if(terms_added) cache <<- lapply(cache, function(terms) terms[sort(names(terms))])
+      if (terms_added) {
+        cache <<- lapply(cache, function(terms) terms[sort(names(terms))])
+      }
     }
   }
 
-  function (term_type) {
+  function(term_type) {
     checknew()
     cache[[term_type]]
   }
@@ -196,7 +279,7 @@ ergmTermCache <- local({
 #'
 #' @return a filtered term list
 #' @noRd
-.filterTerms <- function(terms, keywords = NULL, packages=NULL, ...) {
+.filterTerms <- function(terms, keywords = NULL, packages = NULL, ...) {
   if (!is.null(keywords)) {
     keywords <- as_mapper(keywords)
     keep <- terms %>% map("concepts") %>% map_lgl(keywords)
@@ -217,8 +300,16 @@ ergmTermCache <- local({
   if (!inherits(expr, 'call')) {
     return(usage)
   } else {
-    expr <- NVL3(names(expr), ifelse(. != "", ., as.character(expr)), as.character(expr))
-    return(sprintf("%s(%s)", expr[1], paste(expr[2:length(expr)], collapse=", ")))
+    expr <- NVL3(
+      names(expr),
+      ifelse(. != "", ., as.character(expr)),
+      as.character(expr)
+    )
+    return(sprintf(
+      "%s(%s)",
+      expr[1],
+      paste(expr[2:length(expr)], collapse = ", ")
+    ))
   }
 }
 
@@ -230,26 +321,54 @@ ergmTermCache <- local({
 #'
 #' @return a data frame with columns for usage, package, title, concepts, and link
 #' @noRd
-.buildTermsDataframe <- function(term_type, ..., display.keywords = setdiff(ergm::ergm_keyword()$name, c("binary", "valued"))) {
+.buildTermsDataframe <- function(
+  term_type,
+  ...,
+  display.keywords = setdiff(ergm::ergm_keyword()$name, c("binary", "valued"))
+) {
   terms <- ergmTermCache(term_type)
 
   terms <- .filterTerms(terms, ...)
 
-  if (length(terms) == 0) return(NULL)
+  if (length(terms) == 0) {
+    return(NULL)
+  }
 
   sapply(terms, function(term) {
     if (!is.null(term$usages[[1]]$type)) {
-      usage <- paste(sprintf('`%s` (%s)',
-        sapply(term$usages, "[[", 'usage') %>% sapply(., .removeDefaultArguments) %>% trimws,
-        sapply(term$usages, "[[", 'type')), collapse='\n')
+      usage <- paste(
+        sprintf(
+          '`%s` (%s)',
+          sapply(term$usages, "[[", 'usage') %>%
+            sapply(., .removeDefaultArguments) %>%
+            trimws,
+          sapply(term$usages, "[[", 'type')
+        ),
+        collapse = '\n'
+      )
     } else {
-      usage <- paste(sprintf('`%s`', sapply(term$usages, '[[', 'usage')), collapse='\n')
+      usage <- paste(
+        sprintf('`%s`', sapply(term$usages, '[[', 'usage')),
+        collapse = '\n'
+      )
     }
 
     term$concepts <- intersect(term$concepts, display.keywords)
 
-    c(Term = usage, Package = term$package, Description = term$title, Concepts = if (length(term$concepts) > 0) paste(term$concepts, collapse='\n') else '', Link = term$link)
-  }) %>% t() %>% as.data.frame(stringsAsFactors=FALSE)
+    c(
+      Term = usage,
+      Package = term$package,
+      Description = term$title,
+      Concepts = if (length(term$concepts) > 0) {
+        paste(term$concepts, collapse = '\n')
+      } else {
+        ''
+      },
+      Link = term$link
+    )
+  }) %>%
+    t() %>%
+    as.data.frame(stringsAsFactors = FALSE)
 }
 
 #' Constructs a data frame containing term proposals, suitable for typesetting in help files and vignettes
@@ -263,10 +382,14 @@ ergmTermCache <- local({
   if (!missing(proposal)) {
     proposals <- proposals[[paste0(proposal)]]$rules
   } else {
-    proposals <- proposals |> map("rules") |> do.call(\(...) rbind(..., make.row.names = FALSE), args = _)
+    proposals <- proposals |>
+      map("rules") |>
+      do.call(\(...) rbind(..., make.row.names = FALSE), args = _)
   }
 
-  if (NROW(proposals) == 0) return(NULL)
+  if (NROW(proposals) == 0) {
+    return(NULL)
+  }
   proposals
 }
 
@@ -274,11 +397,11 @@ ergmTermCache <- local({
 # terms : a list structure of the documentation data
 # ... : further arguments passed to `.filterTerms()`
 # display.keywords : an optional vector of column names to print and include
-.termMatrix <- function(term_type, ..., display.keywords=NULL) {
+.termMatrix <- function(term_type, ..., display.keywords = NULL) {
   terms <- ergmTermCache(term_type)
 
   terms <- .filterTerms(terms, ...)
-  termconcepts <- lapply(terms,`[[`,'concepts')
+  termconcepts <- lapply(terms, `[[`, 'concepts')
 
   # if list of display.keywords not supplied, generate it
   # otherwise, use the display.keywords (and column order) provided
@@ -286,9 +409,13 @@ ergmTermCache <- local({
     display.keywords <- unique(unlist(termconcepts))
   }
 
-  if(length(display.keywords)==0) return(NULL)
+  if (length(display.keywords) == 0) {
+    return(NULL)
+  }
 
-  if (length(terms) == 0) return(NULL)
+  if (length(terms) == 0) {
+    return(NULL)
+  }
 
   # figure out which terms are members of each cat
   membership <- lapply(display.keywords, function(cat) {
@@ -300,21 +427,30 @@ ergmTermCache <- local({
 
   concepts <- ergm_keyword()
   notfound <- setdiff(display.keywords, concepts$name)
-  annotation <- if(length(notfound)){
+  annotation <- if (length(notfound)) {
     problematic <- lapply(termconcepts, `%in%`, x = notfound) %>% sapply(any)
-    message(paste0("Unregistered keyword(s)/concept(s), ", paste.and(sQuote(notfound)), " found in term(s) ", paste.and(sQuote(names(which(problematic)))), ". This is probably a typo in the term documentation."))
+    message(paste0(
+      "Unregistered keyword(s)/concept(s), ",
+      paste.and(sQuote(notfound)),
+      " found in term(s) ",
+      paste.and(sQuote(names(which(problematic)))),
+      ". This is probably a typo in the term documentation."
+    ))
   }
-  display.keywords <- na.omit(concepts[match(display.keywords, concepts$name), 'short'])
+  display.keywords <- na.omit(concepts[
+    match(display.keywords, concepts$name),
+    'short'
+  ])
   colnames(df) <- display.keywords
   rownames(df) <- NULL
-  df$Link <- sapply(terms,'[[','link')
-  df$Term <- sapply(terms,'[[','name')
+  df$Link <- sapply(terms, '[[', 'link')
+  df$Term <- sapply(terms, '[[', 'name')
 
   df[c('Term', display.keywords, 'Link')]
 }
 
 # output listings of terms, grouped by keywords
-.termToc <- function(term_type, ..., display.keywords=NULL) {
+.termToc <- function(term_type, ..., display.keywords = NULL) {
   terms <- ergmTermCache(term_type)
 
   terms <- .filterTerms(terms, ...)
@@ -322,29 +458,35 @@ ergmTermCache <- local({
   # if list of display.keywords not supplied, generate it
   # otherwise, use the display.keywords (and column order) provided
   if (is.null(display.keywords)) {
-    display.keywords <- unique(unlist(sapply(terms,'[[','concepts')))
+    display.keywords <- unique(unlist(sapply(terms, '[[', 'concepts')))
   }
 
-  if(length(display.keywords)==0) return(NULL)
+  if (length(display.keywords) == 0) {
+    return(NULL)
+  }
 
-  if (length(terms) == 0) return(NULL)
+  if (length(terms) == 0) {
+    return(NULL)
+  }
 
   ret <- list()
   for (cat in display.keywords) {
     #find ones with matching cats
-    matchingTerms <- terms[sapply(terms, function(term) any(term$concepts==cat))]
+    matchingTerms <- terms[sapply(terms, function(term) {
+      any(term$concepts == cat)
+    })]
     ret[[cat]] <- list(
-      link=sapply(matchingTerms, '[[', 'link'),
-      name=sapply(matchingTerms, '[[', 'name')
+      link = sapply(matchingTerms, '[[', 'link'),
+      name = sapply(matchingTerms, '[[', 'name')
     )
   }
 
   structure(ret, termType = term_type)
 }
 
-.filterProposals <- function(proposals, proposal=NULL, ...) {
+.filterProposals <- function(proposals, proposal = NULL, ...) {
   if (!is.null(proposal)) {
-    proposals <- proposals[proposals$Proposal == proposal,]
+    proposals <- proposals[proposals$Proposal == proposal, ]
   }
 
   proposals
@@ -352,27 +494,49 @@ ergmTermCache <- local({
 
 PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
 
-.formatProposalsHtml <- function(df, keepProposal=FALSE) {
-  if (NROW(df) == 0) return(paste0("\\out{<p>", PROPOSAL_NOT_IN_TABLE, "</p>}"))
+.formatProposalsHtml <- function(df, keepProposal = FALSE) {
+  if (NROW(df) == 0) {
+    return(paste0("\\out{<p>", PROPOSAL_NOT_IN_TABLE, "</p>}"))
+  }
 
   link_ergmcon <- function(x) {
-    paste(sprintf('<a href="../help/%1$s-ergmConstraint">%1$s</a>', x), collapse = " ")
+    paste(
+      sprintf('<a href="../help/%1$s-ergmConstraint">%1$s</a>', x),
+      collapse = " "
+    )
   }
 
-  df$Proposal <- sprintf('<a href="../help/%1$s-ergmProposal">%1$s</a>', df$Proposal)
-  df$Reference <- sprintf('<a href="../help/%1$s-ergmReference">%1$s</a>', df$Reference)
+  df$Proposal <- sprintf(
+    '<a href="../help/%1$s-ergmProposal">%1$s</a>',
+    df$Proposal
+  )
+  df$Reference <- sprintf(
+    '<a href="../help/%1$s-ergmReference">%1$s</a>',
+    df$Reference
+  )
   df$Enforces <- map_chr(df$Enforces, link_ergmcon)
   df$`May Enforce` <- map_chr(df$`May Enforce`, link_ergmcon)
 
   if (!keepProposal) {
-    df <- df[,colnames(df)!="Proposal"]
+    df <- df[, colnames(df) != "Proposal"]
   }
 
-  sprintf("\\out{%s}", knitr::kable(df, 'html', escape=FALSE, row.names=FALSE, table.attr='class="proptable"'))
+  sprintf(
+    "\\out{%s}",
+    knitr::kable(
+      df,
+      'html',
+      escape = FALSE,
+      row.names = FALSE,
+      table.attr = 'class="proptable"'
+    )
+  )
 }
 
-.formatProposalsLatex <- function(df, keepProposal=FALSE) {
-  if (NROW(df) == 0) return(paste0("\\out{",PROPOSAL_NOT_IN_TABLE,"}"))
+.formatProposalsLatex <- function(df, keepProposal = FALSE) {
+  if (NROW(df) == 0) {
+    return(paste0("\\out{", PROPOSAL_NOT_IN_TABLE, "}"))
+  }
 
   link_ergmcon <- function(x) paste(x, collapse = " ")
 
@@ -380,17 +544,28 @@ PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
   df$`May Enforce` <- map_chr(df$`May Enforce`, link_ergmcon)
 
   if (!keepProposal) {
-    df <- df[,colnames(df)!="Proposal"]
+    df <- df[, colnames(df) != "Proposal"]
   }
 
-  sprintf("\\out{%s}", knitr::kable(df, 'latex', escape=FALSE, row.names=FALSE, longtable=TRUE, vline="") %>%
-    gsub(' *\n *', ' ', .) %>%
-    gsub('\\\\ ', '\\\\\\\\ ', .))
-
+  sprintf(
+    "\\out{%s}",
+    knitr::kable(
+      df,
+      'latex',
+      escape = FALSE,
+      row.names = FALSE,
+      longtable = TRUE,
+      vline = ""
+    ) %>%
+      gsub(' *\n *', ' ', .) %>%
+      gsub('\\\\ ', '\\\\\\\\ ', .)
+  )
 }
 
-.formatProposalsText <- function(df, keepProposal=FALSE) {
-  if (NROW(df) == 0) return(PROPOSAL_NOT_IN_TABLE)
+.formatProposalsText <- function(df, keepProposal = FALSE) {
+  if (NROW(df) == 0) {
+    return(PROPOSAL_NOT_IN_TABLE)
+  }
 
   link_ergmcon <- function(x) paste(x, collapse = " ")
 
@@ -398,21 +573,32 @@ PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
   df$`May Enforce` <- map_chr(df$`May Enforce`, link_ergmcon)
 
   if (!keepProposal) {
-    df <- df[,colnames(df)!="Proposal"]
+    df <- df[, colnames(df) != "Proposal"]
   }
 
-  sprintf('\\preformatted{%s}', paste(knitr::kable(df, 'pipe'), collapse='\n'))
+  sprintf(
+    '\\preformatted{%s}',
+    paste(knitr::kable(df, 'pipe'), collapse = '\n')
+  )
 }
 
 # output listings of terms, grouped by keywords
 #' @importFrom magrittr %>% %<>%
 .formatIndexText <- function(df) {
-  if(is.null(df)) return(NULL)
+  if (is.null(df)) {
+    return(NULL)
+  }
 
-  df$Term %<>% .fsub('binary', 'bin') %>% .fsub('valued', 'val') %>% .fsub('`', '')
+  df$Term %<>%
+    .fsub('binary', 'bin') %>%
+    .fsub('valued', 'val') %>%
+    .fsub('`', '')
 
   line_wrap <- function(lines, max_width) {
-    lines <- unlist(strsplit(sapply(strsplit(lines, '\n'), stringr::str_wrap, max_width), '\n'))
+    lines <- unlist(strsplit(
+      sapply(strsplit(lines, '\n'), stringr::str_wrap, max_width),
+      '\n'
+    ))
 
     out <- c()
     for (line in lines) {
@@ -430,13 +616,37 @@ PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
   }
 
   colnames(df)[[2]] <- 'Pkg'
-  out <- sprintf('|%s|\n', paste(stringr::str_pad(names(DISPLAY_TEXT_INDEX_MAX_WIDTHS), DISPLAY_TEXT_INDEX_MAX_WIDTHS, side='right', pad='-'), collapse='|'))
-  empty_row <- sprintf('|%s|\n', paste(stringr::str_pad(rep('', length(DISPLAY_TEXT_INDEX_MAX_WIDTHS)), DISPLAY_TEXT_INDEX_MAX_WIDTHS), collapse='|'))
+  out <- sprintf(
+    '|%s|\n',
+    paste(
+      stringr::str_pad(
+        names(DISPLAY_TEXT_INDEX_MAX_WIDTHS),
+        DISPLAY_TEXT_INDEX_MAX_WIDTHS,
+        side = 'right',
+        pad = '-'
+      ),
+      collapse = '|'
+    )
+  )
+  empty_row <- sprintf(
+    '|%s|\n',
+    paste(
+      stringr::str_pad(
+        rep('', length(DISPLAY_TEXT_INDEX_MAX_WIDTHS)),
+        DISPLAY_TEXT_INDEX_MAX_WIDTHS
+      ),
+      collapse = '|'
+    )
+  )
 
   r <- list()
   for (i in seq_len(dim(df)[1])) {
     for (c in names(DISPLAY_TEXT_INDEX_MAX_WIDTHS)) {
-      r[[c]] <- if (df[i, c] != '') line_wrap(df[i, c], DISPLAY_TEXT_INDEX_MAX_WIDTHS[[c]]) else c()
+      r[[c]] <- if (df[i, c] != '') {
+        line_wrap(df[i, c], DISPLAY_TEXT_INDEX_MAX_WIDTHS[[c]])
+      } else {
+        c()
+      }
     }
 
     max_lines <- max(sapply(r, length))
@@ -445,54 +655,108 @@ PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
     }
 
     for (j in seq_len(max_lines)) {
-      out <- sprintf('%s|%s|\n', out, paste(stringr::str_pad(sapply(r, "[[", j), DISPLAY_TEXT_INDEX_MAX_WIDTHS, side='right'), collapse='|'))
+      out <- sprintf(
+        '%s|%s|\n',
+        out,
+        paste(
+          stringr::str_pad(
+            sapply(r, "[[", j),
+            DISPLAY_TEXT_INDEX_MAX_WIDTHS,
+            side = 'right'
+          ),
+          collapse = '|'
+        )
+      )
     }
-    out <- paste(out, empty_row, sep='')
+    out <- paste(out, empty_row, sep = '')
   }
 
   sprintf('\\preformatted{%s}', out)
 }
 
 .formatMatrixText <- function(df) {
-  if(is.null(df)) return(NULL)
+  if (is.null(df)) {
+    return(NULL)
+  }
 
   df$Link <- NULL
   for (c in colnames(df)[-1]) {
     df[[c]] <- ifelse(df[[c]], 'o', '')
   }
 
-  sprintf('\\preformatted{%s}', paste(knitr::kable(df, 'pipe'), collapse='\n'))
+  sprintf(
+    '\\preformatted{%s}',
+    paste(knitr::kable(df, 'pipe'), collapse = '\n')
+  )
 }
 
 .formatTocText <- function(toc) {
-  if(is.null(toc)) return(NULL)
+  if (is.null(toc)) {
+    return(NULL)
+  }
 
   out <- ''
   for (cat in names(toc)) {
-    out <- sprintf('%s\n\n%s:\n%s', out, cat,
-      paste(paste('   ', stringr::str_wrap(paste(toc[[cat]]$name, collapse=', '), DISPLAY_TEXT_MAX_WIDTH)), collapse='\n'))
+    out <- sprintf(
+      '%s\n\n%s:\n%s',
+      out,
+      cat,
+      paste(
+        paste(
+          '   ',
+          stringr::str_wrap(
+            paste(toc[[cat]]$name, collapse = ', '),
+            DISPLAY_TEXT_MAX_WIDTH
+          )
+        ),
+        collapse = '\n'
+      )
+    )
   }
   sprintf('\\preformatted{%s}', out)
 }
 
 # Format the table for text output
 .formatIndexLatex <- function(df) {
-  if(is.null(df)) return(NULL)
+  if (is.null(df)) {
+    return(NULL)
+  }
 
   df$Term %<>% .fsub('binary', 'bin') %>% .fsub('valued', 'val')
-  df$Term %<>% .fsub('\n', ' \\newline ') %>% gsub('`([^`]*)`', '\\1', .) %>%
-    strsplit(' ') %>% sapply(., function(x) x %>% .fsub('_', '\\_') %>% sprintf('\\code{%s}', .) %>% paste(collapse=' ')) %>%
-    gsub('\\\\code\\{\\(([^(]*)\\)\\}', '(\\1)', .) %>% .fsub('\\code{\\newline}', '\\newline') %>%
+  df$Term %<>%
+    .fsub('\n', ' \\newline ') %>%
+    gsub('`([^`]*)`', '\\1', .) %>%
+    strsplit(' ') %>%
+    sapply(., function(x) {
+      x %>%
+        .fsub('_', '\\_') %>%
+        sprintf('\\code{%s}', .) %>%
+        paste(collapse = ' ')
+    }) %>%
+    gsub('\\\\code\\{\\(([^(]*)\\)\\}', '(\\1)', .) %>%
+    .fsub('\\code{\\newline}', '\\newline') %>%
     paste('\\\\raggedright \\\\allowbreak', .)
   df$Link <- NULL
-  sprintf('\\out{%s}',
-    knitr::kable(df, 'latex', escape=FALSE, row.names=FALSE, longtable=TRUE, align=sprintf('p{%.1f\\textwidth}', DISPLAY_LATEX_INDEX_PCT_WIDTHS), vline="") %>%
+  sprintf(
+    '\\out{%s}',
+    knitr::kable(
+      df,
+      'latex',
+      escape = FALSE,
+      row.names = FALSE,
+      longtable = TRUE,
+      align = sprintf('p{%.1f\\textwidth}', DISPLAY_LATEX_INDEX_PCT_WIDTHS),
+      vline = ""
+    ) %>%
       gsub(' *\n *', ' ', .) %>%
-      gsub('\\\\ ', '\\\\\\\\ ', .))
+      gsub('\\\\ ', '\\\\\\\\ ', .)
+  )
 }
 
 .formatMatrixLatex <- function(df) {
-  if(is.null(df)) return(NULL)
+  if (is.null(df)) {
+    return(NULL)
+  }
 
   df$Link <- NULL
 
@@ -500,44 +764,82 @@ PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
     df[[c]] <- ifelse(df[[c]], 'o', '')
   }
 
-  sprintf('\\out{%s}',
-    knitr::kable(df, 'latex', escape=FALSE, row.names=FALSE, longtable=TRUE, align=sprintf('p{%.1fcm}', DISPLAY_LATEX_TOC_PCT_WIDTHS(dim(df)[2] - 1)), vline="") %>%
+  sprintf(
+    '\\out{%s}',
+    knitr::kable(
+      df,
+      'latex',
+      escape = FALSE,
+      row.names = FALSE,
+      longtable = TRUE,
+      align = sprintf(
+        'p{%.1fcm}',
+        DISPLAY_LATEX_TOC_PCT_WIDTHS(dim(df)[2] - 1)
+      ),
+      vline = ""
+    ) %>%
       gsub(' *\n *', ' ', .) %>%
-      gsub('\\\\ ', '\\\\\\\\ ', .))
+      gsub('\\\\ ', '\\\\\\\\ ', .)
+  )
 }
 
 .formatTocLatex <- function(toc) {
-  if(is.null(toc)) return(NULL)
+  if (is.null(toc)) {
+    return(NULL)
+  }
 
   out <- '\\out{\\begin{description}'
   for (cat in names(toc)) {
-    out <- sprintf('%s\n\\item[%s] %s', out, cat, paste(toc[[cat]]$name, collapse=', '))
+    out <- sprintf(
+      '%s\n\\item[%s] %s',
+      out,
+      cat,
+      paste(toc[[cat]]$name, collapse = ', ')
+    )
   }
   paste(out, "\n\\end{description}}")
 }
 
 # Format the table for text output
 .formatIndexHtml <- function(df) {
-  if(is.null(df)) return(NULL)
+  if (is.null(df)) {
+    return(NULL)
+  }
 
   df$Term %<>% .fsub('binary', 'bin') %>% .fsub('valued', 'val')
 
   # Hack! because HTML code has to be wrapped \out{} which prevents \link{} from being parsed, the link has
-  # to be constructed with the actual address. To find the address, generate the correct link with 
+  # to be constructed with the actual address. To find the address, generate the correct link with
   # \link[=absdiff-ergmTerm]{test} and check that it works with \out{<a href="../help/absdiff-ergmTerm">test</a>}.
   # This address may change from an upstream R-studio change
 
-  df$Term %<>% .fsub("\n", "<br>\n") %>%
-    gsub('`([^`(]*)([^`]*)`', '<span class="code"><a href="../../%1$s/help/%2$s">\\1\\2</a></span>', .) %>%
+  df$Term %<>%
+    .fsub("\n", "<br>\n") %>%
+    gsub(
+      '`([^`(]*)([^`]*)`',
+      '<span class="code"><a href="../../%1$s/help/%2$s">\\1\\2</a></span>',
+      .
+    ) %>%
     sprintf(df$Package, df$Link) %>%
     sprintf('<div id="%s">%s</div>', df$Link, .)
   df$Link <- NULL
 
-  sprintf('\\out{%s}', knitr::kable(df, 'html', escape=FALSE, row.names=FALSE, table.attr='class="termtable"'))
+  sprintf(
+    '\\out{%s}',
+    knitr::kable(
+      df,
+      'html',
+      escape = FALSE,
+      row.names = FALSE,
+      table.attr = 'class="termtable"'
+    )
+  )
 }
 
-.formatMatrixHtml <- function(df, wrapRdTags=TRUE) {
-  if(is.null(df)) return(NULL)
+.formatMatrixHtml <- function(df, wrapRdTags = TRUE) {
+  if (is.null(df)) {
+    return(NULL)
+  }
 
   df$Term <- sprintf('<a href="#%s">%s</a>', df$Link, df$Term)
   df$Link <- NULL
@@ -545,106 +847,153 @@ PROPOSAL_NOT_IN_TABLE <- "This proposal is not referenced in the lookup table."
     df[[c]] <- ifelse(df[[c]], '&#10004;', '')
   }
 
-  out <- knitr::kable(df, 'html', escape=FALSE, row.names=FALSE, table.attr='class="termmatrix"')
-  if(wrapRdTags) {
+  out <- knitr::kable(
+    df,
+    'html',
+    escape = FALSE,
+    row.names = FALSE,
+    table.attr = 'class="termmatrix"'
+  )
+  if (wrapRdTags) {
     out <- sprintf('\\out{%s}', out)
   }
   out
 }
 
-.formatTocHtml <- function(toc, wrapRdTags=TRUE) {
-  if(is.null(toc)) return(NULL)
+.formatTocHtml <- function(toc, wrapRdTags = TRUE) {
+  if (is.null(toc)) {
+    return(NULL)
+  }
   term_type <- NVL3(attr(toc, "termType"), paste0(., "_"), "")
 
-  out <- paste("Jump to keyword:",
-               paste(sprintf("<a href=\"#cat_%s%s\">%s</a>", term_type,
-                             gsub(" ", "_", names(toc)), names(toc)),
-                     collapse = " "))
+  out <- paste(
+    "Jump to keyword:",
+    paste(
+      sprintf(
+        "<a href=\"#cat_%s%s\">%s</a>",
+        term_type,
+        gsub(" ", "_", names(toc)),
+        names(toc)
+      ),
+      collapse = " "
+    )
+  )
   for (cat in names(toc)) {
-    out <- sprintf("%s<h3><a id=\"cat_%s%s\">%s</a></h3>%s", out, term_type,
-                   gsub(" ", "_", cat), cat,
-                   paste(sprintf("<a href=\"#%s\">%s</a>", toc[[cat]]$link,
-                                 toc[[cat]]$name), collapse = " "))
+    out <- sprintf(
+      "%s<h3><a id=\"cat_%s%s\">%s</a></h3>%s",
+      out,
+      term_type,
+      gsub(" ", "_", cat),
+      cat,
+      paste(
+        sprintf("<a href=\"#%s\">%s</a>", toc[[cat]]$link, toc[[cat]]$name),
+        collapse = " "
+      )
+    )
   }
 
-  if(wrapRdTags) {
+  if (wrapRdTags) {
     out <- sprintf("\\out{%s}", out)
   }
 
   out
 }
 
-.formatTermKeywords <- function(term.type, term.name, sec.format = c("describe", "section", "subsection"), ifnone = "None") {
+.formatTermKeywords <- function(
+  term.type,
+  term.name,
+  sec.format = c("describe", "section", "subsection"),
+  ifnone = "None"
+) {
   sec.format <- match.arg(sec.format)
   keywords <- ergmTermCache(term.type)[[term.name]]$concepts
   keywords <-
-    if(length(keywords) == 0){
-      if(length(ifnone)==0 || isFALSE(ifnone)) return("")
-      else ifnone
-    }else{
-      paste(keywords, collapse=", ")
+    if (length(keywords) == 0) {
+      if (length(ifnone) == 0 || isFALSE(ifnone)) {
+        return("")
+      } else {
+        ifnone
+      }
+    } else {
+      paste(keywords, collapse = ", ")
     }
 
-  switch(sec.format,
-         describe = paste0("\\describe{\\item{Keywords:}{", keywords, "}}"),
-         section = paste0("\\section{Keywords}{", keywords, "}"),
-         subsection = paste0("\\subsection{Keywords}{", keywords, "}"))
+  switch(
+    sec.format,
+    describe = paste0("\\describe{\\item{Keywords:}{", keywords, "}}"),
+    section = paste0("\\section{Keywords}{", keywords, "}"),
+    subsection = paste0("\\subsection{Keywords}{", keywords, "}")
+  )
 }
 
 #' @importFrom rlang hash
 .term.rdname <- function(term.type, term.name) {
-  gsub(".", "", paste(term.name, term.type, substr(hash(term.name), 1, 8), sep = "-"), fixed=TRUE)
+  gsub(
+    ".",
+    "",
+    paste(term.name, term.type, substr(hash(term.name), 1, 8), sep = "-"),
+    fixed = TRUE
+  )
 }
 
-search.ergmTermType <-function(term.type, search, net, keywords, name, packages) {
-  if (!missing(net)){
-    if(!is.network(net)){
-      stop("the 'net' argument must be the network argument that applicable terms are to be searched for")
+search.ergmTermType <- function(
+  term.type,
+  search,
+  net,
+  keywords,
+  name,
+  packages
+) {
+  if (!missing(net)) {
+    if (!is.network(net)) {
+      stop(
+        "the 'net' argument must be the network argument that applicable terms are to be searched for"
+      )
     }
   }
 
-  if(missing(keywords)){
-    keywords<-character(0)
+  if (missing(keywords)) {
+    keywords <- character(0)
   }
-  if (!missing(net)){
-    if(is.directed(net)){
-      keywords<-c(keywords,'directed')
+  if (!missing(net)) {
+    if (is.directed(net)) {
+      keywords <- c(keywords, 'directed')
     } else {
-      keywords<-c(keywords,'undirected')
+      keywords <- c(keywords, 'undirected')
     }
-    if(is.bipartite(net)){
-      keywords<-c(keywords,'bipartite')
+    if (is.bipartite(net)) {
+      keywords <- c(keywords, 'bipartite')
     }
   }
 
   terms <- ergmTermCache(term.type)
 
-  found<-rep(TRUE,length(terms))
+  found <- rep(TRUE, length(terms))
 
   # if name is specified, restrict to terms with that name
-  if(!missing(name)){
-    for (t in seq_along(terms)){
-      term<-terms[[t]]
-      found[t]<-any(term$name==name || term$link==name)
+  if (!missing(name)) {
+    for (t in seq_along(terms)) {
+      term <- terms[[t]]
+      found[t] <- any(term$name == name || term$link == name)
     }
   }
 
   # restrict by keywords
-  for (t in which(found)){
-    term<-terms[[t]]
+  for (t in which(found)) {
+    term <- terms[[t]]
 
-    if(!all(keywords%in%term$concepts)){
-      found[t]<-FALSE
+    if (!all(keywords %in% term$concepts)) {
+      found[t] <- FALSE
     }
   }
 
   # next (optionally) restrict by search matches
-  if (!missing(search)){
-    for (t in which(found)){
-      term<-terms[[t]]
+  if (!missing(search)) {
+    for (t in which(found)) {
+      term <- terms[[t]]
       # if we don't find the search in the text grep, mark it as false
-      if(length(grep(search,term$details,ignore.case=TRUE))==0){
-        found[t]<-FALSE
+      if (length(grep(search, term$details, ignore.case = TRUE)) == 0) {
+        found[t] <- FALSE
       }
     }
   }
@@ -661,44 +1010,79 @@ search.ergmTermType <-function(term.type, search, net, keywords, name, packages)
 
   # if term name was specified, print out all the matching terms
   # otherwise,  loop over the remaining terms to format output as condensed
-  output<-list()
-  if(!missing(name)){
-    if(sum(found)==0){
-      cat("No terms named '",name,"' were found. Try searching with search='",name,"'instead.\n",sep='')
+  output <- list()
+  if (!missing(name)) {
+    if (sum(found) == 0) {
+      cat(
+        "No terms named '",
+        name,
+        "' were found. Try searching with search='",
+        name,
+        "'instead.\n",
+        sep = ''
+      )
     } else {
-      cat("Definitions for term(s) ",name,":\n")
-      for (t in which(found)){
-        term<-terms[[t]]
-        output<-c(output, term)
-        cat(sprintf('%s\n    %s: %s\n    Keywords: %s\n\n',
+      cat("Definitions for term(s) ", name, ":\n")
+      for (t in which(found)) {
+        term <- terms[[t]]
+        output <- c(output, term)
+        cat(sprintf(
+          '%s\n    %s: %s\n    Keywords: %s\n\n',
           term$usages[[1]]$usage,
           term$title,
           term$description,
-          paste(term$concepts, collapse=', ')))
+          paste(term$concepts, collapse = ', ')
+        ))
       }
     }
-  }else{
-    for (t in which(found)){
-      term<-terms[[t]]
+  } else {
+    for (t in which(found)) {
+      term <- terms[[t]]
       unique_usages <- term$usages %>% map("usage") %>% unlist %>% unique
       if (term$type %in% c('ergmTerm')) {
         if (!missing(keywords) && any(c("binary", "valued") %in% keywords)) {
           term_type_to_match <- intersect(keywords, c('binary', 'valued'))
-          term_types <- sapply(unique_usages, function(usage) paste(term$usages[(term$usages %>% map("usage") %>% unlist) == usage] %>% map("type") %>% unlist %>% unique %>% intersect(term_type_to_match), collapse=", "))
+          term_types <- sapply(unique_usages, function(usage) {
+            paste(
+              term$usages[
+                (term$usages %>% map("usage") %>% unlist) == usage
+              ] %>%
+                map("type") %>%
+                unlist %>%
+                unique %>%
+                intersect(term_type_to_match),
+              collapse = ", "
+            )
+          })
 
           unique_usages <- unique_usages[term_types != '']
           term_types <- term_types[term_types != '']
         } else {
-          term_types <- sapply(unique_usages, function(usage) paste(term$usages[(term$usages %>% map("usage") %>% unlist) == usage] %>% map("type") %>% unlist %>% unique, collapse=", "))
+          term_types <- sapply(unique_usages, function(usage) {
+            paste(
+              term$usages[
+                (term$usages %>% map("usage") %>% unlist) == usage
+              ] %>%
+                map("type") %>%
+                unlist %>%
+                unique,
+              collapse = ", "
+            )
+          })
         }
 
         unique_usages <- paste0(unique_usages, " (", term_types, ")")
       }
-      outText <- paste0(paste(unique_usages, collapse="\n"), "\n    ", term$title, "\n")
-      output<-c(output,outText)
+      outText <- paste0(
+        paste(unique_usages, collapse = "\n"),
+        "\n    ",
+        term$title,
+        "\n"
+      )
+      output <- c(output, outText)
     }
-    cat("Found ",length(output)," matching ergm terms:\n")
-    cat(paste(output,collapse='\n'))
+    cat("Found ", length(output), " matching ergm terms:\n")
+    cat(paste(output, collapse = '\n'))
   }
   invisible(output)
 }
@@ -706,19 +1090,19 @@ search.ergmTermType <-function(term.type, search, net, keywords, name, packages)
 # function to look up the set of terms applicable for a specific network
 
 #' Search ERGM terms, constraints, references, hints, and proposals
-#' 
+#'
 #' Searches through the database of [`ergmTerm`]s,
 #' [`ergmConstraint`]s, [`ergmReference`]s, [`ergmHint`]s, and
 #' [`ergmProposal`]s and prints out a list of terms and term-alikes
 #' appropriate for the specified network's structural constraints,
 #' optionally restricting by additional keywords and search term
 #' matches.
-#' 
+#'
 #' Uses [grep()] internally to match the search terms against the term
 #' description, so \code{search} is currently matched as a single phrase.
 #' Keyword tags will only return a match if all of the specified tags are
 #' included in the term.
-#' 
+#'
 #' @param search optional character search term to search for in the text of the
 #' term descriptions. Only matching terms will be returned. Matching is case
 #' insensitive.
@@ -740,19 +1124,19 @@ search.ergmTermType <-function(term.type, search, net, keywords, name, packages)
 #' \donttest{
 #' # find all of the terms that mention triangles
 #' search.ergmTerms('triangle')
-#' 
+#'
 #' # two ways to search for bipartite terms:
-#' 
+#'
 #' # search using a bipartite net as a template
 #' myNet<-network.initialize(5,bipartite=3)
 #' search.ergmTerms(net=myNet)
-#' 
+#'
 #' # or request the bipartite keyword
 #' search.ergmTerms(keywords='bipartite')
-#' 
+#'
 #' # search on multiple keywords
 #' search.ergmTerms(keywords=c('bipartite','dyad-independent'))
-#' 
+#'
 #' # print out the content for a specific term
 #' search.ergmTerms(name='b2factor')
 #'
@@ -773,8 +1157,15 @@ search.ergmTerms <- function(search, net, keywords, name, packages) {
 #' search.ergmAuxiliaries()
 #' }
 #' @export search.ergmAuxiliaries
-search.ergmAuxiliaries <- function(search, keywords, name, packages)
-  search.ergmTermType("ergmAuxiliary", search=search, keywords=keywords, name=name, packages=packages)
+search.ergmAuxiliaries <- function(search, keywords, name, packages) {
+  search.ergmTermType(
+    "ergmAuxiliary",
+    search = search,
+    keywords = keywords,
+    name = name,
+    packages = packages
+  )
+}
 
 #' @rdname search.ergmTerms
 #' @examples
@@ -792,8 +1183,15 @@ search.ergmAuxiliaries <- function(search, keywords, name, packages)
 #' search.ergmConstraints(keywords='directed', packages='ergm')
 #' }
 #' @export search.ergmConstraints
-search.ergmConstraints <- function(search, keywords, name, packages)
-  search.ergmTermType("ergmConstraint", search=search, keywords=keywords, name=name, packages=packages)
+search.ergmConstraints <- function(search, keywords, name, packages) {
+  search.ergmTermType(
+    "ergmConstraint",
+    search = search,
+    keywords = keywords,
+    name = name,
+    packages = packages
+  )
+}
 
 #' @rdname search.ergmTerms
 #' @examples
@@ -802,8 +1200,15 @@ search.ergmConstraints <- function(search, keywords, name, packages)
 #' search.ergmReferences(keywords='discrete')
 #' }
 #' @export search.ergmReferences
-search.ergmReferences <- function(search, keywords, name, packages)
-  search.ergmTermType("ergmReference", search=search, keywords=keywords, name=name, packages=packages)
+search.ergmReferences <- function(search, keywords, name, packages) {
+  search.ergmTermType(
+    "ergmReference",
+    search = search,
+    keywords = keywords,
+    name = name,
+    packages = packages
+  )
+}
 
 #' @rdname search.ergmTerms
 #' @examples
@@ -812,8 +1217,15 @@ search.ergmReferences <- function(search, keywords, name, packages)
 #' search.ergmHints()
 #' }
 #' @export search.ergmHints
-search.ergmHints <- function(search, keywords, name, packages)
-  search.ergmTermType("ergmHint", search=search, keywords=keywords, name=name, packages=packages)
+search.ergmHints <- function(search, keywords, name, packages) {
+  search.ergmTermType(
+    "ergmHint",
+    search = search,
+    keywords = keywords,
+    name = name,
+    packages = packages
+  )
+}
 
 #' @rdname search.ergmTerms
 #' @examples
@@ -834,38 +1246,44 @@ search.ergmHints <- function(search, keywords, name, packages)
 #' search.ergmProposals('triangle', packages='ergm')
 #' }
 #' @export search.ergmProposals
-search.ergmProposals <- function(search, name, reference, constraints, packages) {
+search.ergmProposals <- function(
+  search,
+  name,
+  reference,
+  constraints,
+  packages
+) {
   proposals <- .buildProposalsList()
-  
+
   terms <- ergmTermCache("ergmProposal")
-  
-  found <- rep(TRUE,length(terms))
+
+  found <- rep(TRUE, length(terms))
 
   # if name is specified, restrict to terms with that name
   if (!missing(name)) {
     for (t in seq_along(terms)) {
-      term<-terms[[t]]
-      found[t]<-any(term$name==name || term$link==name)
+      term <- terms[[t]]
+      found[t] <- any(term$name == name || term$link == name)
     }
   }
 
-   # next (optionally) restrict by search matches
+  # next (optionally) restrict by search matches
   if (!missing(search)) {
     for (t in which(found)) {
-      term <-terms[[t]]
+      term <- terms[[t]]
       # if we don't find the search in the text grep, mark it as false
-      if (length(grep(search,term$details, ignore.case=TRUE)) == 0) {
-        found[t]<-FALSE
-      } 
+      if (length(grep(search, term$details, ignore.case = TRUE)) == 0) {
+        found[t] <- FALSE
+      }
     }
   }
 
   # optionally restrict by references
   if (!missing(reference)) {
     for (t in which(found)) {
-      term <-terms[[t]]
-      if (! reference %in% term$rules$Reference) {
-        found[t]<-FALSE
+      term <- terms[[t]]
+      if (!reference %in% term$rules$Reference) {
+        found[t] <- FALSE
       }
     }
   }
@@ -874,10 +1292,12 @@ search.ergmProposals <- function(search, name, reference, constraints, packages)
   if (!missing(constraints)) {
     for (constraint in constraints) {
       for (t in which(found)) {
-        term <-terms[[t]]
-        if (! constraint %in% (term$rules$Enforces |> unlist())
-            && ! constraint %in% (term$rules$`May Enforce` |> unlist())) {
-          found[t]<-FALSE
+        term <- terms[[t]]
+        if (
+          !constraint %in% (term$rules$Enforces |> unlist()) &&
+            !constraint %in% (term$rules$`May Enforce` |> unlist())
+        ) {
+          found[t] <- FALSE
         }
       }
     }
@@ -892,42 +1312,66 @@ search.ergmProposals <- function(search, name, reference, constraints, packages)
       }
     }
   }
-  
+
   # if term name was specified, print out all the matching terms
   # otherwise,  loop over the remaining terms to format output as condensed
-  output<-list()
-  if(!missing(name)){
-    if(sum(found)==0){
-      cat("No proposals named '",name,"' were found. Try searching with search='",name,"'instead.\n",sep='')
+  output <- list()
+  if (!missing(name)) {
+    if (sum(found) == 0) {
+      cat(
+        "No proposals named '",
+        name,
+        "' were found. Try searching with search='",
+        name,
+        "'instead.\n",
+        sep = ''
+      )
     } else {
-      cat("Definitions for proposal(s) ",name,":\n")
-      for (t in which(found)){
-        term<-terms[[t]]
-        output<-c(output, list(term))
-        cat(sprintf('%s\n    %s: %s\n',
+      cat("Definitions for proposal(s) ", name, ":\n")
+      for (t in which(found)) {
+        term <- terms[[t]]
+        output <- c(output, list(term))
+        cat(sprintf(
+          '%s\n    %s: %s\n',
           term$name,
           term$title,
-          term$description))
+          term$description
+        ))
         apply(term$rules, 1L, function(rule) {
-          cat(sprintf('    Reference: %s Class: %s\n%s%s\n',
+          cat(sprintf(
+            '    Reference: %s Class: %s\n%s%s\n',
             rule$Reference,
             rule$Class,
-            if (length(rule$Enforces) > 0) paste("    Enforces:", paste(rule$Enforces, collapse=" "), "\n") else "",
-            if (length(rule$`May Enforce`) > 0) paste("    May Enforce:", paste(rule$`May Enforce`, collapse=" "), "\n") else ""))
+            if (length(rule$Enforces) > 0) {
+              paste("    Enforces:", paste(rule$Enforces, collapse = " "), "\n")
+            } else {
+              ""
+            },
+            if (length(rule$`May Enforce`) > 0) {
+              paste(
+                "    May Enforce:",
+                paste(rule$`May Enforce`, collapse = " "),
+                "\n"
+              )
+            } else {
+              ""
+            }
+          ))
         })
       }
     }
-  }else{
-    for (t in which(found)){
-      term<-terms[[t]]
+  } else {
+    for (t in which(found)) {
+      term <- terms[[t]]
       outText <- sprintf('%s\n    %s\n', term$name, term$title)
-      output<-c(output,outText)
+      output <- c(output, outText)
     }
     if (length(output)) {
       cat("Found ", length(output), " matching ergm proposals:\n")
       cat(paste(output, collapse = "\n"))
-    }else cat("No matching ergm proposals found.\n")
-
+    } else {
+      cat("No matching ergm proposals found.\n")
+    }
   }
   invisible(output)
 }

@@ -24,15 +24,27 @@
 #' @template ergmTerm-general
 #'
 #' @concept operator
-InitErgmTerm.NodematchFilter <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("formula", "attrname"),
-                      vartypes = c("formula", "character"))
+InitErgmTerm.NodematchFilter <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("formula", "attrname"),
+    vartypes = c("formula", "character")
+  )
 
-  m <- ergm_model(a$formula, nw, ..., offset.decorate=FALSE)
+  m <- ergm_model(a$formula, nw, ..., offset.decorate = FALSE)
 
   attrname <- a$attrname
-  c(list(name="on_blockdiag_net", submodel=m, auxiliaries=trim_env(~.blockdiag.net(attrname), "attrname")),
-    wrap.ergm_model(m, nw, ergm_mk_std_op_namewrap('NodematchFilter',a$attrname)))
+  c(
+    list(
+      name = "on_blockdiag_net",
+      submodel = m,
+      auxiliaries = trim_env(~ .blockdiag.net(attrname), "attrname")
+    ),
+    wrap.ergm_model(
+      m,
+      nw,
+      ergm_mk_std_op_namewrap('NodematchFilter', a$attrname)
+    )
+  )
 }
-

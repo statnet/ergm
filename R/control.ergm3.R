@@ -15,10 +15,16 @@
 #' before 4.0).
 #'
 #' @export control.ergm3
-control.ergm3<-function(
-                        MCMLE.termination=c("Hummel", "confidence", "Hotelling", "precision", "none"),
-                        MCMLE.effectiveSize=NULL
-                        ){}
+control.ergm3 <- function(
+  MCMLE.termination = c(
+    "Hummel",
+    "confidence",
+    "Hotelling",
+    "precision",
+    "none"
+  ),
+  MCMLE.effectiveSize = NULL
+) {}
 
 .ce.args <- formals(control.ergm)
 .ce3.args <- formals(control.ergm3)

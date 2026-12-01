@@ -14,8 +14,6 @@
 #            <control.gof.formula>
 #=================================================================
 
-
-
 ########################################################################
 # Both of the <control.gof.X> functions return a control list for
 # customing the fitting procedure used by the gof code
@@ -45,15 +43,14 @@
 #
 #########################################################################
 
-
 #' Auxiliary for Controlling ERGM Goodness-of-Fit Evaluation
-#' 
+#'
 #' Auxiliary function as user interface for fine-tuning ERGM Goodness-of-Fit
 #' Evaluation.
-#' 
+#'
 #' This function is only used within a call to the [gof()] function.
 #' See the Usage section in [gof()] for details.
-#' 
+#'
 #' @aliases control.gof control.gof.formula control.gof.ergm
 #'
 #' @templateVar MCMCType MCMC
@@ -82,26 +79,28 @@
 #' [ergm()].
 #' @name control.gof
 #' @export control.gof.ergm
-control.gof.formula<-function(nsim=100,
-                              MCMC.burnin=10000,
-                              MCMC.interval=1000,
-                              MCMC.batch=0,
+control.gof.formula <- function(
+  nsim = 100,
+  MCMC.burnin = 10000,
+  MCMC.interval = 1000,
+  MCMC.batch = 0,
 
-                              MCMC.prop=trim_env(~sparse + .triadic),
-                              MCMC.prop.weights="default",
-                              MCMC.prop.args=list(),
-                              
-                              MCMC.maxedges=Inf,
-                              MCMC.packagenames=c(),
-                              
-                              MCMC.runtime.traceplot=FALSE,          
-                              network.output="network",
-                                                     
-                              seed=NULL,
-                              parallel=0,
-                              parallel.type=NULL,
-                              parallel.version.check=TRUE,
-                              parallel.inherit.MT=FALSE){
+  MCMC.prop = trim_env(~ sparse + .triadic),
+  MCMC.prop.weights = "default",
+  MCMC.prop.args = list(),
+
+  MCMC.maxedges = Inf,
+  MCMC.packagenames = c(),
+
+  MCMC.runtime.traceplot = FALSE,
+  network.output = "network",
+
+  seed = NULL,
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE
+) {
   control <- handle.controls("control.gof.formula")
   set.control.class("control.gof.formula")
 }
@@ -111,29 +110,31 @@ control.gof.formula<-function(nsim=100,
 #' @description The `control.gof.ergm` version is intended to be used
 #'   with [gof.ergm()] specifically and will "inherit" as many control
 #'   parameters from [`ergm`] fit as possible().
-#'  
+#'
 #' @export control.gof.formula
-control.gof.ergm<-function(nsim=100,
+control.gof.ergm <- function(
+  nsim = 100,
 
-                           MCMC.burnin=NULL,
-                           MCMC.interval=NULL,
-                           MCMC.batch=NULL,
+  MCMC.burnin = NULL,
+  MCMC.interval = NULL,
+  MCMC.batch = NULL,
 
-                           MCMC.prop=NULL,
-                           MCMC.prop.weights=NULL,
-                           MCMC.prop.args=NULL,
-                           
-                           MCMC.maxedges=NULL,
-                           MCMC.packagenames=NULL,
+  MCMC.prop = NULL,
+  MCMC.prop.weights = NULL,
+  MCMC.prop.args = NULL,
 
-                           MCMC.runtime.traceplot=FALSE,
-                           network.output="network",
+  MCMC.maxedges = NULL,
+  MCMC.packagenames = NULL,
 
-                           seed=NULL,
-                           parallel=0,
-                           parallel.type=NULL,
-                           parallel.version.check=TRUE,
-                           parallel.inherit.MT=FALSE){
+  MCMC.runtime.traceplot = FALSE,
+  network.output = "network",
+
+  seed = NULL,
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE
+) {
   control <- handle.controls("control.gof.ergm")
   set.control.class("control.gof.ergm")
 }

@@ -14,12 +14,12 @@
 #========================================================================
 
 #' Draw from the distribution of an Exponential Family Random Graph Model
-#' 
+#'
 #' \code{\link[stats]{simulate}} is used to draw from exponential
 #' family random network models.  See [ergm()] for more
-#' information on these models. 
+#' information on these models.
 #'
-#' 
+#'
 #'
 #' A sample of networks is randomly drawn from the specified model.  The model
 #' is specified by the first argument of the function.  If the first argument
@@ -29,14 +29,14 @@
 #' sample is from the MLE of the parameters.  If neither of those are given as
 #' the first argument then a Bernoulli network is generated with the
 #' probability of ties defined by \code{prob} or \code{coef}.
-#' 
+#'
 #' Note that the first network is sampled after \code{burnin} steps,
 #' and any subsequent networks are sampled each \code{interval} steps
 #' after the first.
-#' 
+#'
 #' More information can be found by looking at the documentation of
 #' [ergm()].
-#' 
+#'
 #' @param object Either a [`formula`] or an
 #' [`ergm`] object.  The [`formula`] should be of the form
 #' \code{y ~ <model terms>}, where \code{y} is a network object or a matrix
@@ -49,28 +49,28 @@
 #' distribution on the set of all networks, returned by the Metropolis-Hastings
 #' algorithm.
 #' @template seed
-#' 
+#'
 #' @param coef Vector of parameter values for the model from which the
 #'   sample is to be drawn.  If \code{object} is of class \code{ergm},
 #'   the default value is the vector of estimated coefficients. Can be
 #'   set to [`NULL`] to bypass, but only if `return.args` below is
 #'   used. Note that [`NaN`] values are treated specially: see the
 #'   section on skipping below. \matchnames{coefficient}
-#' 
+#'
 #' @template response
 #' @template reference
 #' @template constraints
 #'
 #' @param observational Inherit observational constraints rather than model
 #'   constraints.
-#' 
+#'
 #' @param monitor A one-sided formula specifying one or more terms
 #'   whose value is to be monitored. These terms are appended to the
 #'   model, along with a coefficient of 0, so their statistics are
 #'   returned. An [`ergm_model`] objectcan be passed as well.
 #'
 #' @template basis
-#' 
+#'
 #' @param statsonly Logical: If TRUE, return only the network statistics, not
 #' the network(s) themselves. Deprecated in favor of `output=`.
 #'
@@ -81,7 +81,7 @@
 #'   \insertCite{HuHa06i;textual}{ergm} are returned instead, relative
 #'   to the initial network, which for the `ergm` method defaults to
 #'   the LHS network.
-#' 
+#'
 #' @param output Normally character, one of `"network"` (default),
 #'   `"stats"`, `"edgelist"`, or `"ergm_state"`: determines the output
 #'   format. Partial matching is performed.
@@ -99,7 +99,7 @@
 #'   sampled networks are returned in a single list, statistics from
 #'   multiple parallel chains are stacked, etc.. This makes it
 #'   consistent with behavior prior to `ergm` 3.10.
-#' 
+#'
 #' @param sequential Logical: If FALSE, each of the \code{nsim} simulated
 #' Markov chains begins at the initial network.  If TRUE, the end of one
 #' simulation is used as the start of the next.  Irrelevant when \code{nsim=1}.
@@ -109,7 +109,7 @@
 #' @template verbose
 #'
 #' @param \dots Further arguments passed to or used by methods.
-#' 
+#'
 #' @param return.args Character; if not `NULL`, the `simulate` method
 #'   for that particular class will, instead of proceeding for
 #'   simulation, instead return its arguments as a list that can be
@@ -149,7 +149,7 @@
 #' \item{`constraints`}{Constraints used to generate the sample.}
 #'
 #' \item{`reference`}{The reference measure for the sample.}
-#' 
+#'
 #' \item{`monitor`}{The monitoring formula.}
 #'
 #' \item{`response`}{The edge attribute used as a response.}
@@ -241,7 +241,7 @@
 #' # Draw from the fitted model (statistics only), and observe the number
 #' # of triangles as well.
 #' #
-#' g.sim <- simulate(gest, nsim=10, 
+#' g.sim <- simulate(gest, nsim=10,
 #'             monitor=~triangles, output="stats",
 #'             control=control.simulate.ergm(MCMC.burnin=1000, MCMC.interval=100))
 #' g.sim
@@ -259,15 +259,21 @@
 #' @importFrom stats simulate
 #' @aliases simulate.formula.ergm
 #' @export
-simulate.formula_lhs_network <- function(object, nsim=1, seed=NULL, ...){
-  simulate_formula(object, nsim=nsim, seed=seed, ..., basis=attr(object, ".Basis"))
+simulate.formula_lhs_network <- function(object, nsim = 1, seed = NULL, ...) {
+  simulate_formula(
+    object,
+    nsim = nsim,
+    seed = seed,
+    ...,
+    basis = attr(object, ".Basis")
+  )
 }
 
 #' @rdname simulate.ergm
 #'
 #' @export
-simulate_formula <- function(object, ..., basis=eval_lhs.formula(object)) {
-  UseMethod("simulate_formula", object=basis)  
+simulate_formula <- function(object, ..., basis = eval_lhs.formula(object)) {
+  UseMethod("simulate_formula", object = basis)
 }
 
 #' @rdname simulate.ergm
@@ -276,79 +282,136 @@ simulate_formula <- function(object, ..., basis=eval_lhs.formula(object)) {
 #' @aliases simulate_formula.network
 #' @method simulate_formula network
 #' @export .simulate_formula.network
-.simulate_formula.network <- function(object, nsim=1, seed=NULL,
-                               coef, response=NULL, reference=~Bernoulli,
-                             constraints=~.,
-                             observational=FALSE,
-                               monitor=NULL,
-                               statsonly=FALSE,
-                             esteq=FALSE,
-                             output=c("network","stats","edgelist","ergm_state"),
-                             simplify=TRUE,
-                             sequential=TRUE,
-                               control=control.simulate.formula(),
-                             verbose=FALSE, ..., basis=ergm.getnetwork(object), do.sim=NULL,
-                             return.args = NULL){
-  if(!missing(do.sim) && !is.null(do.sim)){
-    .Deprecate_once(msg=paste0("Use of ",sQuote("do.sim=")," argument has been deprecated. Use ",sQuote("return.args=")," instead."))
-    if(!do.sim) return.args <- "ergm_model"
+.simulate_formula.network <- function(
+  object,
+  nsim = 1,
+  seed = NULL,
+  coef,
+  response = NULL,
+  reference = ~Bernoulli,
+  constraints = ~.,
+  observational = FALSE,
+  monitor = NULL,
+  statsonly = FALSE,
+  esteq = FALSE,
+  output = c("network", "stats", "edgelist", "ergm_state"),
+  simplify = TRUE,
+  sequential = TRUE,
+  control = control.simulate.formula(),
+  verbose = FALSE,
+  ...,
+  basis = ergm.getnetwork(object),
+  do.sim = NULL,
+  return.args = NULL
+) {
+  if (!missing(do.sim) && !is.null(do.sim)) {
+    .Deprecate_once(
+      msg = paste0(
+        "Use of ",
+        sQuote("do.sim="),
+        " argument has been deprecated. Use ",
+        sQuote("return.args="),
+        " instead."
+      )
+    )
+    if (!do.sim) return.args <- "ergm_model"
   }
-  if(!is.null(return.args) && is(object, return.args))
+  if (!is.null(return.args) && is(object, return.args)) {
     return(c(as.list(environment()), list(...)))
+  }
 
   #' @importFrom statnet.common check.control.class
   check_dots_used(error = unused_dots_warning)
-  check.control.class("simulate.formula", myname="ERGM simulate.formula")
+  check.control.class("simulate.formula", myname = "ERGM simulate.formula")
   handle.control.toplevel("simulate.formula", ...)
 
-  if(!missing(statsonly)){
-    .Deprecate_once(msg=paste0("Use of ",sQuote("statsonly=")," argument has been deprecated. Use ",sQuote("output='stats'")," instead."))
-    output <- if(statsonly) "stats" else "network"
+  if (!missing(statsonly)) {
+    .Deprecate_once(
+      msg = paste0(
+        "Use of ",
+        sQuote("statsonly="),
+        " argument has been deprecated. Use ",
+        sQuote("output='stats'"),
+        " instead."
+      )
+    )
+    output <- if (statsonly) "stats" else "network"
   }
 
   nw <- basis
-  nw <- as.network(nw, populate=FALSE)
+  nw <- as.network(nw, populate = FALSE)
   ergm_preprocess_response(nw, response)
 
-  mon.m <- if(!is.null(monitor)) as.ergm_model(monitor, nw, term.options=control$term.options)
+  mon.m <- if (!is.null(monitor)) {
+    as.ergm_model(monitor, nw, term.options = control$term.options)
+  }
 
   # Construct the proposal; this needs to be done here so that the
   # auxiliary requests could be passed to ergm_model().
-  tmp <- .init_ergm_proposal(nw, reference, constraints, observational, control, verbose)
+  tmp <- .init_ergm_proposal(
+    nw,
+    reference,
+    constraints,
+    observational,
+    control,
+    verbose
+  )
   nw <- tmp$nw
   proposal <- tmp$prop
-  
+
   # Construct the model.
-  if (verbose) message("Initializing model...")
-  m <- ergm_model(object, nw, extra.aux=list(proposal=proposal$auxiliaries), term.options=control$term.options)
+  if (verbose) {
+    message("Initializing model...")
+  }
+  m <- ergm_model(
+    object,
+    nw,
+    extra.aux = list(proposal = proposal$auxiliaries),
+    term.options = control$term.options
+  )
   proposal$aux.slots <- m$slots.extra.aux$proposal
-  if (verbose) message("Model initialized.")
+  if (verbose) {
+    message("Model initialized.")
+  }
 
   # Pass the inputs to the simualte method for ergm_model.
-    out <- simulate(m, nsim=nsim, seed=seed,
-                    coef=coef,
-                    constraints=proposal,
-                    monitor=mon.m,
-                    basis=nw,
-                    esteq=esteq,
-                    output=output,
-                    simplify=simplify,
-                    sequential=sequential,
-                    control=control,
-                    verbose=verbose,
-                    return.args=return.args,
-                    ...)
-    
-    if(statsonly || nsim==1) # Then out is either a matrix or a single
-                           # network. Return it.
-      return(out)
-  
-    # If we get this far, statsonly==FALSE and nsim > 1, so out is a
-    # network.list. Therefore, set the simulation and monitor formulas,
-    # which simulate.ergm_model() doesn't know.
-    attributes(out) <- c(attributes(out),
-                         list(formula=object, monitor=monitor, constraints=constraints, reference=reference))
-    out
+  out <- simulate(
+    m,
+    nsim = nsim,
+    seed = seed,
+    coef = coef,
+    constraints = proposal,
+    monitor = mon.m,
+    basis = nw,
+    esteq = esteq,
+    output = output,
+    simplify = simplify,
+    sequential = sequential,
+    control = control,
+    verbose = verbose,
+    return.args = return.args,
+    ...
+  )
+
+  if (statsonly || nsim == 1) {
+    # Then out is either a matrix or a single
+    # network. Return it.
+    return(out)
+  }
+
+  # If we get this far, statsonly==FALSE and nsim > 1, so out is a
+  # network.list. Therefore, set the simulation and monitor formulas,
+  # which simulate.ergm_model() doesn't know.
+  attributes(out) <- c(
+    attributes(out),
+    list(
+      formula = object,
+      monitor = monitor,
+      constraints = constraints,
+      reference = reference
+    )
+  )
+  out
 }
 
 #' @rdname simulate.ergm
@@ -364,117 +427,198 @@ simulate_formula.ergm_state <- .simulate_formula.network
 #'   [`ergm_model`] as well; and `constraints` can be an
 #'   [`ergm_proposal`] object instead.
 #' @export
-simulate.ergm_model <- function(object, nsim=1, seed=NULL,
-                                coef, reference=if(is(constraints, "ergm_proposal")) NULL else trim_env(~Bernoulli),
-                                constraints=trim_env(~.),
-                                observational=FALSE,
-                                monitor=NULL,
-                                basis=NULL,
-                                esteq=FALSE,
-                                output=c("network","stats","edgelist","ergm_state"),
-                                simplify=TRUE,
-                                sequential=TRUE,
-                                control=control.simulate.formula(),
-                                verbose=FALSE, ..., do.sim=NULL,
-                                return.args = NULL){
-  if(!missing(do.sim) && !is.null(do.sim)){
-    .Deprecate_once(msg=paste0("Use of ",sQuote("do.sim=")," argument has been deprecated. Use ",sQuote("return.args=")," instead."))
-    if(!do.sim) return.args <- "ergm_state"
+simulate.ergm_model <- function(
+  object,
+  nsim = 1,
+  seed = NULL,
+  coef,
+  reference = if (is(constraints, "ergm_proposal")) {
+    NULL
+  } else {
+    trim_env(~Bernoulli)
+  },
+  constraints = trim_env(~.),
+  observational = FALSE,
+  monitor = NULL,
+  basis = NULL,
+  esteq = FALSE,
+  output = c("network", "stats", "edgelist", "ergm_state"),
+  simplify = TRUE,
+  sequential = TRUE,
+  control = control.simulate.formula(),
+  verbose = FALSE,
+  ...,
+  do.sim = NULL,
+  return.args = NULL
+) {
+  if (!missing(do.sim) && !is.null(do.sim)) {
+    .Deprecate_once(
+      msg = paste0(
+        "Use of ",
+        sQuote("do.sim="),
+        " argument has been deprecated. Use ",
+        sQuote("return.args="),
+        " instead."
+      )
+    )
+    if (!do.sim) return.args <- "ergm_state"
   }
-  if(!is.null(return.args) && is(object, return.args))
+  if (!is.null(return.args) && is(object, return.args)) {
     return(c(as.list(environment()), list(...)))
+  }
 
-  check.control.class(c("simulate.formula", "simulate.ergm_model"), myname="simulate.ergm_model")
+  check.control.class(
+    c("simulate.formula", "simulate.ergm_model"),
+    myname = "simulate.ergm_model"
+  )
   handle.control.toplevel("simulate.formula", ...)
-  
-  if(!is.null(monitor) && !is(monitor, "ergm_model")) stop("ergm_model method for simulate() requires monitor= argument of class ergm_model or NULL.")
-  if(is.null(basis)) stop("ergm_model method for simulate() requires the basis= argument for the initial state of the simulation.")
 
-  if(is.character(output))
+  if (!is.null(monitor) && !is(monitor, "ergm_model")) {
+    stop(
+      "ergm_model method for simulate() requires monitor= argument of class ergm_model or NULL."
+    )
+  }
+  if (is.null(basis)) {
+    stop(
+      "ergm_model method for simulate() requires the basis= argument for the initial state of the simulation."
+    )
+  }
+
+  if (is.character(output)) {
     output <- match.arg(output)
-  else{
+  } else {
     output.f <- output
     output <- "function"
   }
 
-  if(!is.null(seed)) {set.seed(as.integer(seed))}
-  
+  if (!is.null(seed)) {
+    set.seed(as.integer(seed))
+  }
+
   # define nw as either the basis argument or (if NULL) the LHS of the formula
   nw <- basis
-  nw0 <- as.network(nw, populate=FALSE)
+  nw0 <- as.network(nw, populate = FALSE)
 
   m <- c(object, monitor)
-  
+
   # Just in case the user did not give a coef value, set it to zero.
   # (probably we could just return an error in this case!)
-  if(missing(coef)) {
+  if (missing(coef)) {
     coef <- c(rep(0, nparam(m)))
     warning("No parameter values given, using Bernouli network.")
   }
 
-  if(!is.null(coef))
-    coef <- c(match_names(coef, param_names(object, canonical=FALSE)),
-              rep(0, nparam(monitor)))
+  if (!is.null(coef)) {
+    coef <- c(
+      match_names(coef, param_names(object, canonical = FALSE)),
+      rep(0, nparam(monitor))
+    )
+  }
 
+  if (!is(constraints, "ergm_proposal") && is.ergm_state(nw)) {
+    warning(
+      sQuote("simulate.ergm_model()"),
+      " has been passed a network in ",
+      sQuote("ergm_state"),
+      " form but not a pre-initialized proposal. Information about missing dyads may be lost."
+    )
+  }
 
-  if (!is(constraints, "ergm_proposal") && is.ergm_state(nw)) warning(sQuote("simulate.ergm_model()"), " has been passed a network in ", sQuote("ergm_state"), " form but not a pre-initialized proposal. Information about missing dyads may be lost.")
-
-  tmp <- .init_ergm_proposal(nw0, reference, constraints, observational, control, verbose)
+  tmp <- .init_ergm_proposal(
+    nw0,
+    reference,
+    constraints,
+    observational,
+    control,
+    verbose
+  )
   nw <- tmp$nw
   proposal <- tmp$prop
   proposal$aux.slots <- m$slots.extra.aux$proposal
 
   ## TODO: In principle, we can initialize an empty model with just
   ## the auxiliary and append it to the model.
-  if(length(proposal$auxiliaries) && !length(m$slots.extra.aux$proposal))
-    stop("The proposal appears to be requesting auxiliaries, but the initialized model does not export any proposal auxiliaries.")
-  
+  if (length(proposal$auxiliaries) && !length(m$slots.extra.aux$proposal)) {
+    stop(
+      "The proposal appears to be requesting auxiliaries, but the initialized model does not export any proposal auxiliaries."
+    )
+  }
+
   # Create vector of current statistics (0 if esteq == TRUE).
-  curstats <- if(esteq) numeric(nparam(m, canonical = TRUE))
-              else summary(m, nw, term.options=control$term.options)
+  curstats <- if (esteq) {
+    numeric(nparam(m, canonical = TRUE))
+  } else {
+    summary(m, nw, term.options = control$term.options)
+  }
   names(curstats) <- param_names(m, canonical = TRUE)
 
-  state <- ergm_state(nw, model=m, proposal=proposal, stats=curstats)
+  state <- ergm_state(nw, model = m, proposal = proposal, stats = curstats)
 
-    o <- simulate(state, nsim=nsim, seed=seed,
-                  coef,
-                  esteq=esteq,
-                  output=if(output=="function") output.f else output,
-                  simplify=simplify,
-                  sequential=sequential,
-                  control=control,
-                  verbose=verbose,
-                  return.args=return.args,
-                  ...)
+  o <- simulate(
+    state,
+    nsim = nsim,
+    seed = seed,
+    coef,
+    esteq = esteq,
+    output = if (output == "function") output.f else output,
+    simplify = simplify,
+    sequential = sequential,
+    control = control,
+    verbose = verbose,
+    return.args = return.args,
+    ...
+  )
 
-  mon <- rep(c(FALSE,TRUE), c(nparam(m,canonical=!esteq) - NVL3(monitor, nparam(.,canonical=!esteq), 0), NVL3(monitor, nparam(.,canonical=!esteq), 0)))
-  if(output=="stats" || is.null(attr(o, "stats"))) attr(o, "monitored") <- mon
-  else attr(attr(o, "stats"), "monitored") <- mon
+  mon <- rep(
+    c(FALSE, TRUE),
+    c(
+      nparam(m, canonical = !esteq) -
+        NVL3(monitor, nparam(., canonical = !esteq), 0),
+      NVL3(monitor, nparam(., canonical = !esteq), 0)
+    )
+  )
+  if (output == "stats" || is.null(attr(o, "stats"))) {
+    attr(o, "monitored") <- mon
+  } else {
+    attr(attr(o, "stats"), "monitored") <- mon
+  }
   o
 }
 
 #' @describeIn simulate.ergm a low-level function to simulate from an [`ergm_state`] object.
 #' @aliases simulate.ergm_state
 #' @export
-simulate.ergm_state_full <- function(object, nsim=1, seed=NULL,
-                                coef,
-                                esteq=FALSE,
-                                output=c("network","stats","edgelist","ergm_state"),
-                                simplify=TRUE,
-                                sequential=TRUE,
-                                control=control.simulate.formula(),
-                                verbose=FALSE, ..., return.args=NULL){
-  if(!is.null(return.args)){
-    if(is(object, return.args)) return(c(as.list(environment()), list(...)))
-    else stop("return.args= is not NULL yet the code has arrived at the actual simulation stage; this likely means an incorrect value had been passed to return.args=")
+simulate.ergm_state_full <- function(
+  object,
+  nsim = 1,
+  seed = NULL,
+  coef,
+  esteq = FALSE,
+  output = c("network", "stats", "edgelist", "ergm_state"),
+  simplify = TRUE,
+  sequential = TRUE,
+  control = control.simulate.formula(),
+  verbose = FALSE,
+  ...,
+  return.args = NULL
+) {
+  if (!is.null(return.args)) {
+    if (is(object, return.args)) {
+      return(c(as.list(environment()), list(...)))
+    } else {
+      stop(
+        "return.args= is not NULL yet the code has arrived at the actual simulation stage; this likely means an incorrect value had been passed to return.args="
+      )
+    }
   }
 
-  if (any(is.NA(coef)))
+  if (any(is.NA(coef))) {
     stop("Illegal value of coef passed to simulate functions")
+  }
 
-  if(is.character(output))
+  if (is.character(output)) {
     output <- match.arg(output)
-  else{
+  } else {
     output.f <- output
     output <- "function"
   }
@@ -483,8 +627,14 @@ simulate.ergm_state_full <- function(object, nsim=1, seed=NULL,
   m <- as.ergm_model(state)
 
   # Explain how many iterations and steps will ensue if verbose==TRUE
-  if (verbose) message(paste0("Starting MCMC iterations to generate ", nsim,
-                              " network", if (nsim > 1) "s"))
+  if (verbose) {
+    message(paste0(
+      "Starting MCMC iterations to generate ",
+      nsim,
+      " network",
+      if (nsim > 1) "s"
+    ))
+  }
 
   if (nsim > 1) {
     # Only start the cluster if needed. We don't actually need it
@@ -497,33 +647,59 @@ simulate.ergm_state_full <- function(object, nsim=1, seed=NULL,
   ## Main part of function:
 
   convert_output <-
-    switch(output,
-           ergm_state = function(states, ...) states,
-           network = function(states, ...) lapply(states, as.network),
-           edgelist = function(states, ...) lapply(states, as.edgelist),
-           "function" = function(states, chain, ...) Map(output.f, states, chain = chain, iter = seq_along(states))
-           )
+    switch(
+      output,
+      ergm_state = function(states, ...) states,
+      network = function(states, ...) lapply(states, as.network),
+      edgelist = function(states, ...) lapply(states, as.edgelist),
+      "function" = function(states, chain, ...) {
+        Map(output.f, states, chain = chain, iter = seq_along(states))
+      }
+    )
 
-  if(output != "stats") control$MCMC.save_networks <- TRUE
-  if(!sequential) control$MCMC.batch <- 1
-  else NVL(control$MCMC.batch) <- 0
+  if (output != "stats") {
+    control$MCMC.save_networks <- TRUE
+  }
+  if (!sequential) {
+    control$MCMC.batch <- 1
+  } else {
+    NVL(control$MCMC.batch) <- 0
+  }
 
-  if(control$MCMC.batch == 0 || control$MCMC.batch >= nsim){ # also implies sequential==TRUE
+  if (control$MCMC.batch == 0 || control$MCMC.batch >= nsim) {
+    # also implies sequential==TRUE
     # In this case, we can make one parallelized run of
     # ergm_MCMC_sample.
     control$MCMC.samplesize <- nsim
-    z <- ergm_MCMC_sample(state, control, theta=coef, verbose=max(verbose-1,0))
+    z <- ergm_MCMC_sample(
+      state,
+      control,
+      theta = coef,
+      verbose = max(verbose - 1, 0)
+    )
     stats <- z$stats
-    if(output != "stats") # then store the returned network:
-      nw.list <- Map(convert_output, z$sampnetworks, chain=seq_along(z$sampnetworks))
-  }else{
-    # Create objects to store output
-    if (output!="stats") {
-      nw.list <- rep(list(list()),nthreads(control))
+    if (output != "stats") {
+      # then store the returned network:
+      nw.list <- Map(
+        convert_output,
+        z$sampnetworks,
+        chain = seq_along(z$sampnetworks)
+      )
     }
-    stats <- rep(list(matrix(nrow=0, ncol=nparam(state,canonical=TRUE), 
-                             dimnames = list(NULL, param_names(m,canonical=TRUE)))),nthreads(control))
-    
+  } else {
+    # Create objects to store output
+    if (output != "stats") {
+      nw.list <- rep(list(list()), nthreads(control))
+    }
+    stats <- rep(
+      list(matrix(
+        nrow = 0,
+        ncol = nparam(state, canonical = TRUE),
+        dimnames = list(NULL, param_names(m, canonical = TRUE))
+      )),
+      nthreads(control)
+    )
+
     # Call ergm_MCMC_sample once for each batch desired.  This is
     # much slower than when sequential==TRUE and MCMC.batch==0, but
     # here we have a more complicated situation: Either we want a
@@ -532,53 +708,92 @@ simulate.ergm_state_full <- function(object, nsim=1, seed=NULL,
 
     batch_size <- max(control$MCMC.batch, nthreads(control))
 
-    for(i in seq_len(ceiling(nsim/batch_size))){
+    for (i in seq_len(ceiling(nsim / batch_size))) {
+      control.parallel <- modifyList(
+        control,
+        list(
+          MCMC.samplesize = batch_size,
+          MCMC.burnin = if (i == 1 || sequential == FALSE) {
+            control$MCMC.burnin
+          } else {
+            control$MCMC.interval
+          }
+        )
+      )
+      z <- ergm_MCMC_sample(
+        state,
+        control.parallel,
+        theta = coef,
+        verbose = max(verbose - 1, 0)
+      )
 
-      control.parallel <- modifyList(control,
-                                     list(MCMC.samplesize = batch_size,
-                                          MCMC.burnin = if(i==1 || sequential==FALSE) control$MCMC.burnin else control$MCMC.interval))
-      z <- ergm_MCMC_sample(state, control.parallel, theta=coef, verbose=max(verbose-1,0))
-      
       stats <- Map(function(s, os) rbind(s, os), stats, z$stats)
-      
-      if(output != "stats"){ # then store the returned network:
+
+      if (output != "stats") {
+        # then store the returned network:
         # Concatenate the following...
-        newnw <- Map(convert_output, z$sampnetworks, chain=seq_along(z$sampnetworks))
+        newnw <- Map(
+          convert_output,
+          z$sampnetworks,
+          chain = seq_along(z$sampnetworks)
+        )
         nw.list <- Map(c, nw.list, newnw)
 
-        if(sequential){ # then update the network state:
+        if (sequential) {
+          # then update the network state:
           state <- z$networks
         }
       }
 
-      if (verbose) message(sprintf("Finished simulation %d of %d.", i * control$MCMC.batch, nsim))
+      if (verbose) {
+        message(sprintf(
+          "Finished simulation %d of %d.",
+          i * control$MCMC.batch,
+          nsim
+        ))
+      }
     }
 
-    stats <- as.mcmc.list(lapply(stats, mcmc, start=control$MCMC.burnin+1, thin=control$MCMC.interval))
+    stats <- as.mcmc.list(lapply(
+      stats,
+      mcmc,
+      start = control$MCMC.burnin + 1,
+      thin = control$MCMC.interval
+    ))
   }
 
-  if(esteq) stats <- lapply.mcmc.list(stats, ergm.estfun, coef, m)
+  if (esteq) {
+    stats <- lapply.mcmc.list(stats, ergm.estfun, coef, m)
+  }
 
-  if(simplify)
-    stats <- as.matrix(stats)[seq_len(nsim),,drop=FALSE]
+  if (simplify) {
+    stats <- as.matrix(stats)[seq_len(nsim), , drop = FALSE]
+  }
 
-  if(output=="stats")
+  if (output == "stats") {
     return(stats)
-  
-  # If we get here, output!="stats".
-  if(simplify){
-    nw.list <- unlist(nw.list, recursive=FALSE)[seq_len(nsim)] # Concatenate.
   }
 
-  if(length(nw.list)==1&&simplify){
+  # If we get here, output!="stats".
+  if (simplify) {
+    nw.list <- unlist(nw.list, recursive = FALSE)[seq_len(nsim)] # Concatenate.
+  }
+
+  if (length(nw.list) == 1 && simplify) {
     nw.list <- nw.list[[1]] # Just one network.
-  }else{
-    attributes(nw.list) <- list(coefficients=coef,
-                                control=control,
-                                response=names(as.edgelist(
-                                  if(is.ergm_state(state)) state
-                                  else state[[1]]))[3])
-    
+  } else {
+    attributes(nw.list) <- list(
+      coefficients = coef,
+      control = control,
+      response = names(as.edgelist(
+        if (is.ergm_state(state)) {
+          state
+        } else {
+          state[[1]]
+        }
+      ))[3]
+    )
+
     class(nw.list) <- c(if (!simplify) "network.list.list", "network.list")
   }
   attr(nw.list, "stats") <- stats
@@ -595,26 +810,36 @@ simulate.ergm_state_full <- function(object, nsim=1, seed=NULL,
 #'   the simulation is initialized with either a random draw from near
 #'   the fitted model saved by [ergm()] or, if unavailable, the
 #'   network to which the ERGM was fit.
-#' 
+#'
 #' @export
-simulate.ergm <- function(object, nsim=1, seed=NULL, 
-                          coef=coefficients(object),
-                          response=object$network%ergmlhs%"response",
-                          reference=object$reference,
-                          constraints=list(object$constraints, object$obs.constraints),
-                          observational=FALSE,
-                          monitor=NULL,
-                          basis=if(observational || esteq) object$network else NVL(object$newnetwork, object$network),
-                          statsonly=FALSE,
-                          esteq=FALSE,
-                          output=c("network","stats","edgelist","ergm_state"),
-                          simplify=TRUE,
-                          sequential=TRUE,
-                          control=control.simulate.ergm(),
-                          verbose=FALSE, ..., return.args=NULL) {
+simulate.ergm <- function(
+  object,
+  nsim = 1,
+  seed = NULL,
+  coef = coefficients(object),
+  response = object$network %ergmlhs% "response",
+  reference = object$reference,
+  constraints = list(object$constraints, object$obs.constraints),
+  observational = FALSE,
+  monitor = NULL,
+  basis = if (observational || esteq) {
+    object$network
+  } else {
+    NVL(object$newnetwork, object$network)
+  },
+  statsonly = FALSE,
+  esteq = FALSE,
+  output = c("network", "stats", "edgelist", "ergm_state"),
+  simplify = TRUE,
+  sequential = TRUE,
+  control = control.simulate.ergm(),
+  verbose = FALSE,
+  ...,
+  return.args = NULL
+) {
   check_dots_used(error = unused_dots_warning)
   ergm_check_version(object, "Simulating from")
-  check.control.class(c("simulate.ergm","simulate.formula"), "simulate.ergm")
+  check.control.class(c("simulate.ergm", "simulate.formula"), "simulate.ergm")
   handle.control.toplevel("simulate.ergm", ...)
 
   ### TODO: Figure out when adaptive MCMC controls should be inherited.
@@ -629,26 +854,54 @@ simulate.ergm <- function(object, nsim=1, seed=NULL,
 
   # If both the passed control and the object's control are NULL (such as if MPLE was estimated), overwrite with simulate.formula()'s defaults.
   formula.control <- control.simulate.formula()
-  for(arg in STATIC_MCMC_CONTROLS)
-    if(is.null(control[[arg]]))
+  for (arg in STATIC_MCMC_CONTROLS) {
+    if (is.null(control[[arg]])) {
       control[arg] <- list(NVL(object$control[[arg]], formula.control[[arg]]))
-
-  for(arg in SCALABLE_MCMC_CONTROLS)
-    if(is.null(control[[arg]]))
-      control[arg] <- list(EVL(object$control[[arg]]*control$MCMC.scale, formula.control[[arg]]))
-
-  control <- set.control.class("control.simulate.formula")
-  
-  if(!missing(statsonly)){
-    .Deprecate_once(msg=paste0("Use of ",sQuote("statsonly=")," argument has been deprecated. Use ",sQuote("output='stats'")," instead."))
-    output <- if(statsonly) "stats" else "network"
+    }
   }
 
-  simulate(object$formula, nsim=nsim, coef=coef, response=response, reference=reference,
-                   esteq=esteq,
-                   sequential=sequential, constraints=constraints, observational=observational,
-                   monitor=monitor,
-                   basis=basis,
-           output=output, simplify=simplify,
-                   control=control, verbose=verbose, seed=seed, ..., return.args=return.args)
+  for (arg in SCALABLE_MCMC_CONTROLS) {
+    if (is.null(control[[arg]])) {
+      control[arg] <- list(EVL(
+        object$control[[arg]] * control$MCMC.scale,
+        formula.control[[arg]]
+      ))
+    }
+  }
+
+  control <- set.control.class("control.simulate.formula")
+
+  if (!missing(statsonly)) {
+    .Deprecate_once(
+      msg = paste0(
+        "Use of ",
+        sQuote("statsonly="),
+        " argument has been deprecated. Use ",
+        sQuote("output='stats'"),
+        " instead."
+      )
+    )
+    output <- if (statsonly) "stats" else "network"
+  }
+
+  simulate(
+    object$formula,
+    nsim = nsim,
+    coef = coef,
+    response = response,
+    reference = reference,
+    esteq = esteq,
+    sequential = sequential,
+    constraints = constraints,
+    observational = observational,
+    monitor = monitor,
+    basis = basis,
+    output = output,
+    simplify = simplify,
+    control = control,
+    verbose = verbose,
+    seed = seed,
+    ...,
+    return.args = return.args
+  )
 }

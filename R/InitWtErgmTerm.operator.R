@@ -7,7 +7,7 @@
 #
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
-InitWtErgmTerm.Passthrough <- function(nw, arglist, ...){
+InitWtErgmTerm.Passthrough <- function(nw, arglist, ...) {
   out <- InitErgmTerm.Passthrough(nw, arglist, ...)
   out$name <- "Wtpassthrough_term"
   out
@@ -17,12 +17,12 @@ InitWtErgmTerm.Passthrough <- function(nw, arglist, ...){
 #' @title Wrap binary terms for use in valued models
 #' @description Wraps binary `ergm` terms for use in valued models, with `formula` specifying which terms
 #'   are to be wrapped and `form` specifying how they are to be
-#'   used and how the binary network they are evaluated on is to be constructed. 
-#'   
+#'   used and how the binary network they are evaluated on is to be constructed.
+#'
 #' @details For example, `B(~nodecov("a"), form="sum")` is equivalent to
 #'   `nodecov("a", form="sum")` and similarly with
 #'   `form="nonzero"` .
-#'   
+#'
 #'   When a valued implementation is available, it should be
 #'   preferred, as it is likely to be faster.
 #'
@@ -44,17 +44,17 @@ InitWtErgmTerm.Passthrough <- function(nw, arglist, ...){
 #'     - dyadic independence;
 #'     - dyadwise contribution of either 0 or 1; and
 #'     - dyadwise contribution of 0 for a 0-valued dyad.
-#'   
+#'
 #'     Formally, this means that it is expressable as
 #'     \deqn{g(y) = \sum_{i,j} f_{i,j}(y_{i,j}),}{sum[i,j] f[i,j] (y[i,j]),}
 #'     where for all \eqn{i}, \eqn{j}, and \eqn{y},
 #'     \eqn{f_{i,j}(y_{i,j})} is either 0 or 1 and, in particular,
 #'     \eqn{f_{i,j}(0)=0}{f[i,j] (0)=0}.
-#'   
+#'
 #'     Examples of such terms include `nonzero` ,
 #'     `ininterval()` , `atleast()` , `atmost()` ,
 #'     `greaterthan()` , `lessthen()` , and `equalto()` .
-#'   
+#'
 #'     Then, the value of the statistic will be the value of the
 #'     statistics in `formula` evaluated on a binary network that is
 #'     defined to have an edge if and only if the corresponding
@@ -64,68 +64,88 @@ InitWtErgmTerm.Passthrough <- function(nw, arglist, ...){
 #' @template ergmTerm-general
 #'
 #' @concept operator
-InitWtErgmTerm.B <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("formula", "form"),
-                      vartypes = c("formula", "character,formula"),
-                      defaultvalues = list(NULL, "sum"),
-                      required = c(TRUE, FALSE))
-  form <- if(is.character(a$form)) match.arg(a$form,c("sum","nonzero"))
-          else a$form
+InitWtErgmTerm.B <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("formula", "form"),
+    vartypes = c("formula", "character,formula"),
+    defaultvalues = list(NULL, "sum"),
+    required = c(TRUE, FALSE)
+  )
+  form <- if (is.character(a$form)) {
+    match.arg(a$form, c("sum", "nonzero"))
+  } else {
+    a$form
+  }
 
   nwb <- nw
   nwb %ergmlhs% "response" <- NULL
-  m <- ergm_model(a$formula, nwb, ..., offset.decorate=FALSE)
+  m <- ergm_model(a$formula, nwb, ..., offset.decorate = FALSE)
   ergm_no_ext.encode(m)
 
-  if(!is.dyad.independent(m) && form=="sum") stop("Only dyad-independent binary terms can be imported with form 'sum'.")
-  
-  if(is(form, "formula")){
+  if (!is.dyad.independent(m) && form == "sum") {
+    stop("Only dyad-independent binary terms can be imported with form 'sum'.")
+  }
+
+  if (is(form, "formula")) {
     form.name <- despace(deparse(ult(form)))
     name <- "import_binary_term_form"
-    auxiliaries <- trim_env(~.binary.formula.net(form),"form")
-  }else{
+    auxiliaries <- trim_env(~ .binary.formula.net(form), "form")
+  } else {
     form.name <- form
-    name <- paste("import_binary_term",form,sep="_")
-    auxiliaries <- if(form=="nonzero") trim_env(~.binary.nonzero.net)
+    name <- paste("import_binary_term", form, sep = "_")
+    auxiliaries <- if (form == "nonzero") trim_env(~.binary.nonzero.net)
   }
 
   mw <- wrap.ergm_model(m, nwb, ergm_mk_std_op_namewrap('B', form.name))
-  if(form=="sum") mw$emptynwstats <- NULL
+  if (form == "sum") {
+    mw$emptynwstats <- NULL
+  }
 
-  c(list(name=name,
-         submodel = m,
-         auxiliaries=auxiliaries),
-    mw)
+  c(list(name = name, submodel = m, auxiliaries = auxiliaries), mw)
 }
 
-InitWtErgmTerm..binary.nonzero.net <- function(nw, arglist, ...){
+InitWtErgmTerm..binary.nonzero.net <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
 
-  list(name="_binary_nonzero_net", depenence=FALSE)
+  list(name = "_binary_nonzero_net", depenence = FALSE)
 }
 
-InitWtErgmTerm..binary.formula.net <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("formula"),
-                      vartypes = c("formula"))
+InitWtErgmTerm..binary.formula.net <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("formula"),
+    vartypes = c("formula")
+  )
 
-  m <- ergm_model(a$formula, nw, ..., offset.decorate=FALSE)
+  m <- ergm_model(a$formula, nw, ..., offset.decorate = FALSE)
 
-  if(!is.dyad.independent(m) || nparam(m)!=1) stop("The binary test formula must be dyad-independent and have exactly one statistc.")
+  if (!is.dyad.independent(m) || nparam(m) != 1) {
+    stop(
+      "The binary test formula must be dyad-independent and have exactly one statistc."
+    )
+  }
 
   nw[,] <- FALSE
   gs <- summary(m, nw)
-  if(gs!=0) stop("At this time, the binary test term must have the property that its dyadwise components are 0 for 0-valued relations. This limitation may be removed in the future.")
-  
-  c(list(name="_binary_formula_net", submodel=m, depenence=FALSE),
+  if (gs != 0) {
+    stop(
+      "At this time, the binary test term must have the property that its dyadwise components are 0 for 0-valued relations. This limitation may be removed in the future."
+    )
+  }
+
+  c(
+    list(name = "_binary_formula_net", submodel = m, depenence = FALSE),
     ergm_propagate_ext.encode(m),
-    wrap.ergm_model(m, nw, NULL))
+    wrap.ergm_model(m, nw, NULL)
+  )
 }
 
 # Arguments and outputs are identical to the binary version, except for the C routine names.
 
-InitWtErgmTerm..submodel <- function(...){
+InitWtErgmTerm..submodel <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm..submodel
@@ -134,7 +154,7 @@ InitWtErgmTerm..submodel <- function(...){
   term
 }
 
-InitWtErgmTerm.submodel.test <- function(...){
+InitWtErgmTerm.submodel.test <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm.submodel.test
@@ -147,7 +167,7 @@ InitWtErgmTerm.submodel.test <- function(...){
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: Symmetrize(formula, rule="weak")
-InitWtErgmTerm.Symmetrize <- function(...){
+InitWtErgmTerm.Symmetrize <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm.Symmetrize
@@ -160,7 +180,7 @@ InitWtErgmTerm.Symmetrize <- function(...){
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: Sum(formulas, label)
-InitWtErgmTerm.Sum <- function(...){
+InitWtErgmTerm.Sum <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm.Sum
@@ -173,7 +193,7 @@ InitWtErgmTerm.Sum <- function(...){
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: S(formula, attrs)
-InitWtErgmTerm.S <- function(...){
+InitWtErgmTerm.S <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm.S
@@ -186,7 +206,7 @@ InitWtErgmTerm.S <- function(...){
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: Label(formula, label, pos)
-InitWtErgmTerm.Label <- function(nw, arglist, ...){
+InitWtErgmTerm.Label <- function(nw, arglist, ...) {
   out <- InitErgmTerm.Label(nw, arglist, ...)
   out$name <- "Wtpassthrough_term"
   out
@@ -196,13 +216,13 @@ InitWtErgmTerm.Label <- function(nw, arglist, ...){
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: Curve(formula, params, map, gradient=NULL, minpar=-Inf, maxpar=+Inf, cov=NULL)
-InitWtErgmTerm.Curve <- function(nw, arglist, ...){
+InitWtErgmTerm.Curve <- function(nw, arglist, ...) {
   out <- InitErgmTerm.Curve(nw, arglist, ...)
   out$name <- "Wtpassthrough_term"
   out
 }
 
-InitWtErgmTerm..submodel_and_summary <- function(nw, arglist, ...){
+InitWtErgmTerm..submodel_and_summary <- function(nw, arglist, ...) {
   out <- InitErgmTerm..submodel_and_summary(nw, arglist, ...)
   out$name <- "_Wtsubmodel_and_summary_term"
   out
@@ -226,7 +246,7 @@ InitWtErgmTerm.Parametrize <- InitWtErgmTerm.Curve
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: Exp(formula)
-InitWtErgmTerm.Exp <- function(nw, arglist, ...){
+InitWtErgmTerm.Exp <- function(nw, arglist, ...) {
   out <- InitErgmTerm.Exp(nw, arglist, ...)
   out$name <- "WtExp"
   out
@@ -236,7 +256,7 @@ InitWtErgmTerm.Exp <- function(nw, arglist, ...){
 #' @template ergmTerm-rdname
 #' @usage
 #' # valued: Log(formula, log0=-1/sqrt(.Machine$double.eps))
-InitWtErgmTerm.Log <- function(nw, arglist, ...){
+InitWtErgmTerm.Log <- function(nw, arglist, ...) {
   out <- InitErgmTerm.Log(nw, arglist, ...)
   out$name <- "WtLog"
   out
@@ -260,12 +280,19 @@ InitWtErgmTerm.Prod <- InitErgmTerm.Prod
 #' # valued: For(...)
 InitWtErgmTerm.For <- InitErgmTerm.For
 
-net_transform_encode <- function(expr, env){
-  if(identical(expr, "sqrt")) 1L
-  else ergm_Init_stop("Network transformation expression ", sQuote(deparse1(expr)), " is not supported at this time.")
+net_transform_encode <- function(expr, env) {
+  if (identical(expr, "sqrt")) {
+    1L
+  } else {
+    ergm_Init_stop(
+      "Network transformation expression ",
+      sQuote(deparse1(expr)),
+      " is not supported at this time."
+    )
+  }
 }
 
-`InitWtErgmTerm.~` <- function(nw, arglist, ..., env){
+`InitWtErgmTerm.~` <- function(nw, arglist, ..., env) {
   al <- substitute(arglist)
 
   rhs <- as.formula(call("~", al[[3]]), env)
@@ -273,16 +300,26 @@ net_transform_encode <- function(expr, env){
   op <- net_transform_encode(al[[2]], env)
   m <- ergm_model(rhs, nw, ..., terms.only = TRUE)
 
-  c(list(name = "on_Wttransformed_net", iinput = op, submodel = m, auxiliaries = ~.transformed.net(al[[2]])),
-    wrap.ergm_model(m, nw, ergm_mk_std_op_namewrap(al[[2]])))
+  c(
+    list(
+      name = "on_Wttransformed_net",
+      iinput = op,
+      submodel = m,
+      auxiliaries = ~ .transformed.net(al[[2]])
+    ),
+    wrap.ergm_model(m, nw, ergm_mk_std_op_namewrap(al[[2]]))
+  )
 }
 
-InitWtErgmTerm..transformed.net <- function(nw, arglist, ..., env){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = "expr",
-                      vartypes = "character")
+InitWtErgmTerm..transformed.net <- function(nw, arglist, ..., env) {
+  a <- check.ErgmTerm(nw, arglist, varnames = "expr", vartypes = "character")
 
   op <- net_transform_encode(a$expr, env)
 
-  c(list(name = "_Wttransformed_net", coef.names = c(), iinputs = op, dependence = FALSE))
+  c(list(
+    name = "_Wttransformed_net",
+    coef.names = c(),
+    iinputs = op,
+    dependence = FALSE
+  ))
 }

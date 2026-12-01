@@ -17,9 +17,6 @@
 #      <llik.exp>            <llik.fun3>
 #=================================================================================
 
-
-
-
 ###################################################################################
 # Each of the <llik.X> functions computes either a likelihood function, a gradient
 # function, or a Hessian matrix;  Each takes the same set of input parameters and
@@ -30,14 +27,14 @@
 #   theta      : the vector of theta parameters; this is only used to solidify
 #                offset coefficients; the not-offset terms are given by 'init'
 #                of the 'etamap'
-#   xsim       : the matrix of simulated statistics 
+#   xsim       : the matrix of simulated statistics
 #   probs      : the probability weight for each row of the stats matrix
-#   varweight  : the weight by which the variance of the base predictions will be 
-#                scaled; the name of this param was changed from 'penalty' to better 
-#                reflect what this parameter actually is; default=0.5, which is the 
+#   varweight  : the weight by which the variance of the base predictions will be
+#                scaled; the name of this param was changed from 'penalty' to better
+#                reflect what this parameter actually is; default=0.5, which is the
 #                "true"  weight, in the sense that the lognormal approximation is
 #                given by
-#                           - mb - 0.5*vb 
+#                           - mb - 0.5*vb
 #   eta0       : the initial eta vector
 #   etamap     : the theta -> eta mapping, as returned by <ergm.etamap>
 #
@@ -51,8 +48,10 @@
 basepred <- function(theta, xsim, eta0, etamap, rowweights) {
   eta <- ergm.eta(theta, etamap)
   deta <- eta - eta0
-  structure(xsim %*% deta + if (rowweights) lrowweights(xsim) else 0,
-            deta = deta)
+  structure(
+    xsim %*% deta + if (rowweights) lrowweights(xsim) else 0,
+    deta = deta
+  )
 }
 
 
@@ -65,14 +64,28 @@ basepred <- function(theta, xsim, eta0, etamap, rowweights) {
 # varweight is if we want to use something other than 1/2 for some reason.
 #####################################################################################
 
-llik.fun.lognormal <- function(theta, xsim, eta0, etamap, varweight = 0.5, ...) {
+llik.fun.lognormal <- function(
+  theta,
+  xsim,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   basepred <- basepred(theta, xsim, eta0, etamap, FALSE)
-  mb <- lweighted.mean(basepred,lrowweights(xsim))
-  vb <- lweighted.var(basepred,lrowweights(xsim))
-  - mb - varweight*vb
+  mb <- lweighted.mean(basepred, lrowweights(xsim))
+  vb <- lweighted.var(basepred, lrowweights(xsim))
+  -mb - varweight * vb
 }
 
-llik.grad.lognormal <- function(theta, xsim, eta0, etamap, varweight = 0.5, ...) {
+llik.grad.lognormal <- function(
+  theta,
+  xsim,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   eta <- ergm.eta(theta, etamap)
   deta <- eta - eta0
 
@@ -87,7 +100,14 @@ llik.grad.lognormal <- function(theta, xsim, eta0, etamap, varweight = 0.5, ...)
     (`-`)()
 }
 
-llik.hessian.lognormal <- function(theta, xsim, eta0, etamap, varweight = 0.5, ...) {
+llik.hessian.lognormal <- function(
+  theta,
+  xsim,
+  eta0,
+  etamap,
+  varweight = 0.5,
+  ...
+) {
   ergm.etagradmultt(theta, xsim, etamap) |>
     lweighted.var(lrowweights(xsim)) |>
     (`*`)(-2 * varweight)
@@ -113,7 +133,7 @@ llik.hessian.IS <- function(theta, xsim, eta0, etamap, ...) {
 }
 
 llik.fun.IS <- function(theta, xsim, eta0, etamap, ...) {
-  basepred(theta, xsim, eta0, etamap, TRUE) |>  log_sum_exp() |> (`-`)()
+  basepred(theta, xsim, eta0, etamap, TRUE) |> log_sum_exp() |> (`-`)()
 }
 
 #####################################################################################
@@ -124,12 +144,12 @@ llik.fun.median <- function(theta, xsim, eta0, etamap, varweight = 0.5, ...) {
   basepred <- basepred(theta, xsim, eta0, etamap, FALSE)
 
   # alternative based on log-normal approximation
-  mb <- wtd.median(basepred, weight=rowweights(xsim))
-  sdb <- 1.4826*wtd.median(abs(basepred-mb), weight=rowweights(xsim))
-# 
-# This is the log-likelihood ratio (and not its negative)
-#
-  - (mb + varweight*sdb*sdb)
+  mb <- wtd.median(basepred, weight = rowweights(xsim))
+  sdb <- 1.4826 * wtd.median(abs(basepred - mb), weight = rowweights(xsim))
+  #
+  # This is the log-likelihood ratio (and not its negative)
+  #
+  -(mb + varweight * sdb * sdb)
 }
 
 #####################################################################################
@@ -137,43 +157,64 @@ llik.fun.median <- function(theta, xsim, eta0, etamap, varweight = 0.5, ...) {
 # it.
 #####################################################################################
 
-llik.fun.logtaylor <- function(theta, xsim, eta0, etamap,
-                               dampening = FALSE, dampening.min.ess = 100, dampening.level = 0.1,
-                               ...) {
-	 	  # Convert theta to eta 
-	 	  eta <- ergm.eta(theta, etamap) 
- 	 
- 	  # Calculate approximation to l(eta) - l(eta0) using a lognormal approximation 
-	 	  etaparam <- eta-eta0 
-	 	  # 
-	 	  if (dampening) { 
-	 	    #if theta_extended is (almost) outside convex hull don't trust theta 
-	 	    eta_extended <- eta + etaparam*dampening.level 
-	 	    expon_extended <- xsim %*% (eta_extended - eta0) 
-	 	    wts <- exp(expon_extended) 
-	 	    ess <- ceiling(sum(wts)^2/sum(wts^2)) 
-	 	#   https://xianblog.wordpress.com/2010/09/24/effective-sample-size/ 
-	 	    if(!is.na(ess) && {ess<dampening.min.ess}){ return(-Inf) } #.005*length(wts)) 
-	 	  } 
-	 	 
-	 	  basepred <- xsim %*% etaparam 
-	 	  ns <- length(basepred) 
-	 	  mb <- sum(basepred*rowweights(xsim)) 
-	 	  vb <- sum(basepred*basepred*rowweights(xsim))-mb*mb 
-	 	  skew <- sqrt(ns*(ns-1))*sum(((basepred-mb)^3)*rowweights(xsim))/(vb^(3/2)*(ns-2)) 
-	 	  if(!is.finite(skew) | is.na(skew)){skew <- 0} 
-	 	  part <- mb+vb/2 + sum(((basepred-mb)^3)*rowweights(xsim))/6 
-		  return(- part)
-	 	} 
+llik.fun.logtaylor <- function(
+  theta,
+  xsim,
+  eta0,
+  etamap,
+  dampening = FALSE,
+  dampening.min.ess = 100,
+  dampening.level = 0.1,
+  ...
+) {
+  # Convert theta to eta
+  eta <- ergm.eta(theta, etamap)
 
-	 	ergm.llik.wins <- function(x,trim=.05, na.rm=TRUE) { 
-	 	    if (trim == 0){return(x)} 
-	 	    if ((trim < 0) | (trim>0.5) ) 
- 	        stop("trimming must be reasonable") 
-	 	    qtrim <- quantile(x,c(trim,.5, 1-trim),na.rm = na.rm) 
-	 	    xbot <- qtrim[1] 
-	 	    xtop <- qtrim[3] 
-	 	    x[x < xbot] <- xbot 
-  	    x[x > xtop] <- xtop 
-	 	    return(x) 
-	 	} 
+  # Calculate approximation to l(eta) - l(eta0) using a lognormal approximation
+  etaparam <- eta - eta0
+  #
+  if (dampening) {
+    #if theta_extended is (almost) outside convex hull don't trust theta
+    eta_extended <- eta + etaparam * dampening.level
+    expon_extended <- xsim %*% (eta_extended - eta0)
+    wts <- exp(expon_extended)
+    ess <- ceiling(sum(wts)^2 / sum(wts^2))
+    #   https://xianblog.wordpress.com/2010/09/24/effective-sample-size/
+    if (
+      !is.na(ess) &&
+        {
+          ess < dampening.min.ess
+        }
+    ) {
+      return(-Inf)
+    } #.005*length(wts))
+  }
+
+  basepred <- xsim %*% etaparam
+  ns <- length(basepred)
+  mb <- sum(basepred * rowweights(xsim))
+  vb <- sum(basepred * basepred * rowweights(xsim)) - mb * mb
+  skew <- sqrt(ns * (ns - 1)) *
+    sum(((basepred - mb)^3) * rowweights(xsim)) /
+    (vb^(3 / 2) * (ns - 2))
+  if (!is.finite(skew) | is.na(skew)) {
+    skew <- 0
+  }
+  part <- mb + vb / 2 + sum(((basepred - mb)^3) * rowweights(xsim)) / 6
+  return(-part)
+}
+
+ergm.llik.wins <- function(x, trim = .05, na.rm = TRUE) {
+  if (trim == 0) {
+    return(x)
+  }
+  if ((trim < 0) | (trim > 0.5)) {
+    stop("trimming must be reasonable")
+  }
+  qtrim <- quantile(x, c(trim, .5, 1 - trim), na.rm = na.rm)
+  xbot <- qtrim[1]
+  xtop <- qtrim[3]
+  x[x < xbot] <- xbot
+  x[x > xtop] <- xtop
+  return(x)
+}

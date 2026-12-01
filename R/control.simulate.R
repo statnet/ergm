@@ -9,12 +9,12 @@
 ################################################################################
 
 #' Auxiliary for Controlling ERGM Simulation
-#' 
+#'
 #' Auxiliary function as user interface for fine-tuning ERGM
 #' simulation. `control.simulate`, `control.simulate.formula`, and
 #' `control.simulate.formula.ergm` are all aliases for the same
 #' function.
-#' 
+#'
 #' This function is only used within a call to the ERGM [simulate()]
 #' function.  See the Usage section in [simulate.ergm()] for
 #' details.
@@ -37,7 +37,7 @@
 #'   independent realisations.
 #'
 #' @template control_MCMC_effectiveSize
-#' 
+#'
 #' @template control_MCMC_maxedges
 #' @param MCMC.runtime.traceplot Logical: If `TRUE`, plot traceplots of the MCMC
 #' sample.
@@ -57,46 +57,48 @@
 #' @name control.simulate.ergm
 #' @keywords models
 #' @export control.simulate.formula.ergm
-control.simulate.formula.ergm<-function(MCMC.burnin=MCMC.interval*16,
-                                        MCMC.interval=1024,
-                                        MCMC.prop=trim_env(~sparse + .triadic),
-                                        MCMC.prop.weights="default",
-                                        MCMC.prop.args=list(),
+control.simulate.formula.ergm <- function(
+  MCMC.burnin = MCMC.interval * 16,
+  MCMC.interval = 1024,
+  MCMC.prop = trim_env(~ sparse + .triadic),
+  MCMC.prop.weights = "default",
+  MCMC.prop.args = list(),
 
-                                        MCMC.batch=NULL,
+  MCMC.batch = NULL,
 
-                                        MCMC.effectiveSize=NULL,
-                                        MCMC.effectiveSize.damp=10,
-                                        MCMC.effectiveSize.maxruns=1000,
-                                        MCMC.effectiveSize.burnin.pval=0.2,
-                                        MCMC.effectiveSize.burnin.min=0.05,
-                                        MCMC.effectiveSize.burnin.max=0.5,
-                                        MCMC.effectiveSize.burnin.nmin=16,
-                                        MCMC.effectiveSize.burnin.nmax=128,
-                                        MCMC.effectiveSize.burnin.PC=FALSE,
-                                        MCMC.effectiveSize.burnin.scl=1024,
-                                        MCMC.effectiveSize.order.max=NULL,
-                                        
-                                        MCMC.maxedges=Inf,
-                                        MCMC.packagenames=c(),
-                                        
-                                        MCMC.runtime.traceplot=FALSE,  
-                                        network.output="network",
-                                        
-                                        term.options=NULL,
-                                        
-                                        parallel=0,
-                                        parallel.type=NULL,
-                                        parallel.version.check=TRUE,
-                                        parallel.inherit.MT=FALSE,
+  MCMC.effectiveSize = NULL,
+  MCMC.effectiveSize.damp = 10,
+  MCMC.effectiveSize.maxruns = 1000,
+  MCMC.effectiveSize.burnin.pval = 0.2,
+  MCMC.effectiveSize.burnin.min = 0.05,
+  MCMC.effectiveSize.burnin.max = 0.5,
+  MCMC.effectiveSize.burnin.nmin = 16,
+  MCMC.effectiveSize.burnin.nmax = 128,
+  MCMC.effectiveSize.burnin.PC = FALSE,
+  MCMC.effectiveSize.burnin.scl = 1024,
+  MCMC.effectiveSize.order.max = NULL,
 
-                                        ...){
+  MCMC.maxedges = Inf,
+  MCMC.packagenames = c(),
+
+  MCMC.runtime.traceplot = FALSE,
+  network.output = "network",
+
+  term.options = NULL,
+
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE,
+
+  ...
+) {
   old.controls <- list(
-                       maxedges="MCMC.maxedges",
-                       prop.weights="MCMC.prop.weights",
-                       prop.args="MCMC.prop.args",
-                       packagenames="MCMC.packagenames"
-                       )
+    maxedges = "MCMC.maxedges",
+    prop.weights = "MCMC.prop.weights",
+    prop.args = "MCMC.prop.args",
+    packagenames = "MCMC.packagenames"
+  )
 
   control <- handle.controls("control.simulate.formula", ...)
   set.control.class("control.simulate.formula")
@@ -104,10 +106,10 @@ control.simulate.formula.ergm<-function(MCMC.burnin=MCMC.interval*16,
 
 #' @rdname control.simulate.ergm
 #' @export control.simulate
-control.simulate<-control.simulate.formula.ergm
+control.simulate <- control.simulate.formula.ergm
 #' @rdname control.simulate.ergm
 #' @export control.simulate.formula
-control.simulate.formula<-control.simulate.formula.ergm
+control.simulate.formula <- control.simulate.formula.ergm
 
 #' @rdname control.simulate.ergm
 #'
@@ -115,49 +117,51 @@ control.simulate.formula<-control.simulate.formula.ergm
 #'   settings, `control.simulate.ergm` when passed as a control
 #'   parameter to [simulate.ergm()] allows some settings to be
 #'   inherited from the ERGM stimation while overriding others.
-#' 
+#'
 #' @export control.simulate.ergm
-control.simulate.ergm<-function(MCMC.burnin=NULL,
-                                MCMC.interval=NULL,
-                                MCMC.scale=1,
-                                MCMC.prop=NULL,
-                                MCMC.prop.weights=NULL,
-                                MCMC.prop.args=NULL,
+control.simulate.ergm <- function(
+  MCMC.burnin = NULL,
+  MCMC.interval = NULL,
+  MCMC.scale = 1,
+  MCMC.prop = NULL,
+  MCMC.prop.weights = NULL,
+  MCMC.prop.args = NULL,
 
-                                MCMC.batch=NULL,
-                                
-                                MCMC.effectiveSize=NULL,
-                                MCMC.effectiveSize.damp=10,
-                                MCMC.effectiveSize.maxruns=1000,
-                                MCMC.effectiveSize.burnin.pval=0.2,
-                                MCMC.effectiveSize.burnin.min=0.05,
-                                MCMC.effectiveSize.burnin.max=0.5,
-                                MCMC.effectiveSize.burnin.nmin=16,
-                                MCMC.effectiveSize.burnin.nmax=128,
-                                MCMC.effectiveSize.burnin.PC=FALSE,
-                                MCMC.effectiveSize.burnin.scl=1024,
-                                MCMC.effectiveSize.order.max=NULL,
-                                
-                                MCMC.maxedges=Inf,
-                                MCMC.packagenames=NULL,
-                                
-                                MCMC.runtime.traceplot=FALSE,
-                                network.output="network",
+  MCMC.batch = NULL,
 
-                                term.options=NULL,
-                                
-                                parallel=0,
-                                parallel.type=NULL,
-                                parallel.version.check=TRUE,
-                                parallel.inherit.MT=FALSE,
+  MCMC.effectiveSize = NULL,
+  MCMC.effectiveSize.damp = 10,
+  MCMC.effectiveSize.maxruns = 1000,
+  MCMC.effectiveSize.burnin.pval = 0.2,
+  MCMC.effectiveSize.burnin.min = 0.05,
+  MCMC.effectiveSize.burnin.max = 0.5,
+  MCMC.effectiveSize.burnin.nmin = 16,
+  MCMC.effectiveSize.burnin.nmax = 128,
+  MCMC.effectiveSize.burnin.PC = FALSE,
+  MCMC.effectiveSize.burnin.scl = 1024,
+  MCMC.effectiveSize.order.max = NULL,
 
-                                ...){
+  MCMC.maxedges = Inf,
+  MCMC.packagenames = NULL,
+
+  MCMC.runtime.traceplot = FALSE,
+  network.output = "network",
+
+  term.options = NULL,
+
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE,
+
+  ...
+) {
   old.controls <- list(
-                       maxedges="MCMC.maxedges",
-                       prop.weights="MCMC.prop.weights",
-                       prop.args="MCMC.prop.args",
-                       packagenames="MCMC.packagenames"
-                       )
+    maxedges = "MCMC.maxedges",
+    prop.weights = "MCMC.prop.weights",
+    prop.args = "MCMC.prop.args",
+    packagenames = "MCMC.packagenames"
+  )
 
   control <- handle.controls("control.simulate.ergm", ...)
   set.control.class("control.simulate.ergm")

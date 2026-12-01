@@ -24,9 +24,9 @@
 #' @concept finite
 #' @concept binary
 #' @concept nonnegative
-InitErgmReference.Bernoulli <- function(nw, arglist, ...){
+InitErgmReference.Bernoulli <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-  list(name="Bernoulli", init_methods=c("MPLE", "CD", "zeros"))
+  list(name = "Bernoulli", init_methods = c("MPLE", "CD", "zeros"))
 }
 
 #' @templateVar name StdNormal
@@ -40,9 +40,9 @@ InitErgmReference.Bernoulli <- function(nw, arglist, ...){
 #' @template ergmReference-general
 #'
 #' @concept continuous
-InitErgmReference.StdNormal <- function(nw, arglist, ...){
+InitErgmReference.StdNormal <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-  list(name="StdNormal", init_methods=c("CD","zeros"))
+  list(name = "StdNormal", init_methods = c("CD", "zeros"))
 }
 
 #' @templateVar name Unif
@@ -57,11 +57,18 @@ InitErgmReference.StdNormal <- function(nw, arglist, ...){
 #' @template ergmReference-general
 #'
 #' @concept continuous
-InitErgmReference.Unif <- function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("a", "b"),
-                      vartypes = c("numeric", "numeric"))
-  list(name="Unif", arguments=list(a=a$a, b=a$b), init_methods=c("CD","zeros"))
+InitErgmReference.Unif <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("a", "b"),
+    vartypes = c("numeric", "numeric")
+  )
+  list(
+    name = "Unif",
+    arguments = list(a = a$a, b = a$b),
+    init_methods = c("CD", "zeros")
+  )
 }
 
 #' @templateVar name DiscUnif
@@ -79,10 +86,25 @@ InitErgmReference.Unif <- function(nw, arglist, ...){
 #'
 #' @concept discrete
 #' @concept finite
-InitErgmReference.DiscUnif <- function(nw, arglist, a, b, ...){
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("a", "b"),
-                      vartypes = c("numeric", "numeric"))
-  if(a$a!=round(a$a) || a$b != round(a$b)) ergm_Init_stop("arguments ", sQuote("a"), " and ", sQuote("b"), "must be integers")
-  list(name="DiscUnif", arguments=list(a=a$a, b=a$b), init_methods=c("CD","zeros"))
+InitErgmReference.DiscUnif <- function(nw, arglist, a, b, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("a", "b"),
+    vartypes = c("numeric", "numeric")
+  )
+  if (a$a != round(a$a) || a$b != round(a$b)) {
+    ergm_Init_stop(
+      "arguments ",
+      sQuote("a"),
+      " and ",
+      sQuote("b"),
+      "must be integers"
+    )
+  }
+  list(
+    name = "DiscUnif",
+    arguments = list(a = a$a, b = a$b),
+    init_methods = c("CD", "zeros")
+  )
 }

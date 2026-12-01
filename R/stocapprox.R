@@ -35,12 +35,12 @@
 #   v: an ergm object as a list containing several items; for details see
 #      the return list in the <ergm> function header (<ergm.stocapprox>=%)
 #
-###########################################################################      
+###########################################################################
 
-ergm.stocapprox <- function(init, s, s.obs,
-                            control,
-                            verbose=FALSE){
-  if(!is.null(s.obs)) stop("Stochastic approximation does not support missing data at this time.")
+ergm.stocapprox <- function(init, s, s.obs, control, verbose = FALSE) {
+  if (!is.null(s.obs)) {
+    stop("Stochastic approximation does not support missing data at this time.")
+  }
 
   model <- s$model
 
@@ -48,42 +48,65 @@ ergm.stocapprox <- function(init, s, s.obs,
   control$metric <- control$MCMLE.metric
   control$metric.settings <- control$MCMLE.metric.settings
 
-  for(ctl in c("SA.phase1_n", "SA.min_iterations", "SA.max_iterations"))
-    if(is.function(control[[ctl]]))
-      control[[ctl]] <- control[[ctl]](q=nparam(model, offset=FALSE), p=nparam(model, offset=FALSE, canonical=TRUE), n=network.size(s))
+  for (ctl in c("SA.phase1_n", "SA.min_iterations", "SA.max_iterations")) {
+    if (is.function(control[[ctl]])) {
+      control[[ctl]] <- control[[ctl]](
+        q = nparam(model, offset = FALSE),
+        p = nparam(model, offset = FALSE, canonical = TRUE),
+        n = network.size(s)
+      )
+    }
+  }
 
   message("Stochastic approximation algorithm with theta_0 equal to:")
   print(init)
 
   theta <- init
 
-  control$MCMC.samplesize <- control$SA.niterations   # Now the number of Phase 2 in ergm.phase2
+  control$MCMC.samplesize <- control$SA.niterations # Now the number of Phase 2 in ergm.phase2
 
-  for(i in 1:control$SA.nsubphases){
-    control$MCMC.samplesize <- trunc(control$MCMC.samplesize*2.52)+1 # 2.52 is approx. 2^(4/3)
+  for (i in 1:control$SA.nsubphases) {
+    control$MCMC.samplesize <- trunc(control$MCMC.samplesize * 2.52) + 1 # 2.52 is approx. 2^(4/3)
   }
-  z <- ergm.phase12(s, theta, control, verbose=verbose)
+  z <- ergm.phase12(s, theta, control, verbose = verbose)
 
   theta <- z$theta
   names(theta) <- names(init)
   message("Stochastic Approximation estimate:")
   message_print(theta)
-  
+
   ## phase 3:  Estimate covariance matrix for final theta
   control$MCMC.samplesize <- control$SA.phase3_n
-  message(paste("Phase 3: ",control$SA.phase3_n,"iterations"),appendLF=FALSE)
-  message(paste(" (interval=",control$MCMC.interval,")",sep=""))
+  message(
+    paste("Phase 3: ", control$SA.phase3_n, "iterations"),
+    appendLF = FALSE
+  )
+  message(paste(" (interval=", control$MCMC.interval, ")", sep = ""))
 
   # Obtain MCMC sample
-  z <- ergm_MCMC_sample(z$state, control, theta=theta, verbose=max(verbose-1,0))
+  z <- ergm_MCMC_sample(
+    z$state,
+    control,
+    theta = theta,
+    verbose = max(verbose - 1, 0)
+  )
 
-  if(verbose){message("Calling MCMLE Optimization...")}
-  if(verbose){message("Using Newton-Raphson Step ...")}
+  if (verbose) {
+    message("Calling MCMLE Optimization...")
+  }
+  if (verbose) {
+    message("Using Newton-Raphson Step ...")
+  }
 
-  v <- ergm.estimate(init = theta, model = model, control = control,
-                     statsmatrices = z$stats, statsmatrices.obs = NULL,
-                     calc.mcmc.se=control$MCMC.addto.se,
-                     verbose=verbose)
+  v <- ergm.estimate(
+    init = theta,
+    model = model,
+    control = control,
+    statsmatrices = z$stats,
+    statsmatrices.obs = NULL,
+    calc.mcmc.se = control$MCMC.addto.se,
+    verbose = verbose
+  )
 
   v$sample <- z$stats
   nws.returned <- lapply(z$networks, as.network)
@@ -129,37 +152,51 @@ ergm.stocapprox <- function(init, s, s.obs,
 #
 ###############################################################################
 
-ergm.phase12 <- function(s, theta0,
-                        control, verbose) {
+ergm.phase12 <- function(s, theta0, control, verbose) {
   on.exit(ergm_Cstate_clear())
 
   z <-
-    if(!is.valued(s))
-      .Call("MCMCPhase12",
-            s,
-            # Phase12 settings
-            as.double(deInf(theta0)),
-            as.integer(control$MCMC.burnin), as.integer(control$MCMC.interval),
-            as.double(control$SA.initial_gain), as.integer(control$SA.phase1_n), as.integer(control$SA.nsubphases),
-            as.integer(control$SA.min_iterations), as.integer(control$SA.max_iterations),
-            as.integer(deInf(NVL(control$MCMC.maxedges,Inf),"maxint")),
-            as.integer(verbose),
-            PACKAGE="ergm")
-    else
-      .Call("WtMCMCPhase12",
-            s,
-            # Phase12 settings
-            as.double(deInf(theta0)),
-            as.integer(control$MCMC.burnin), as.integer(control$MCMC.interval),
-            as.double(control$SA.initial_gain), as.integer(control$SA.phase1_n), as.integer(control$SA.nsubphases),
-            as.integer(control$SA.min_iterations), as.integer(control$SA.max_iterations),
-            as.integer(deInf(NVL(control$MCMC.maxedges,Inf),"maxint")),
-            as.integer(verbose),
-            PACKAGE="ergm")
+    if (!is.valued(s)) {
+      .Call(
+        "MCMCPhase12",
+        s,
+        # Phase12 settings
+        as.double(deInf(theta0)),
+        as.integer(control$MCMC.burnin),
+        as.integer(control$MCMC.interval),
+        as.double(control$SA.initial_gain),
+        as.integer(control$SA.phase1_n),
+        as.integer(control$SA.nsubphases),
+        as.integer(control$SA.min_iterations),
+        as.integer(control$SA.max_iterations),
+        as.integer(deInf(NVL(control$MCMC.maxedges, Inf), "maxint")),
+        as.integer(verbose),
+        PACKAGE = "ergm"
+      )
+    } else {
+      .Call(
+        "WtMCMCPhase12",
+        s,
+        # Phase12 settings
+        as.double(deInf(theta0)),
+        as.integer(control$MCMC.burnin),
+        as.integer(control$MCMC.interval),
+        as.double(control$SA.initial_gain),
+        as.integer(control$SA.phase1_n),
+        as.integer(control$SA.nsubphases),
+        as.integer(control$SA.min_iterations),
+        as.integer(control$SA.max_iterations),
+        as.integer(deInf(NVL(control$MCMC.maxedges, Inf), "maxint")),
+        as.integer(verbose),
+        PACKAGE = "ergm"
+      )
+    }
 
-  if(z$status) return(z) # If there is an error.
+  if (z$status) {
+    return(z)
+  } # If there is an error.
 
   theta <- z$theta
   names(theta) <- names(theta0)
-  list(status = z$status, theta=theta, state=update(z$state))
+  list(status = z$status, theta = theta, state = update(z$state))
 }

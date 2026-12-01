@@ -8,25 +8,24 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-
 #' Auxiliary for Controlling SAN
-#' 
+#'
 #' Auxiliary function as user interface for fine-tuning simulated annealing
 #' algorithm.
-#' 
+#'
 #' This function is only used within a call to the [san()] function.
 #' See the Usage section in [san()] for details.
 #'
 #' @templateVar MCMCType SAN
 #'
 #' @param SAN.maxit Number of temperature levels to use.
-#' 
+#'
 #' @param SAN.tau Tuning parameter, specifying the temperature of the
 #'   process during the *penultimate* iteration. (During the last
 #'   iteration, the temperature is set to 0, resulting in a greedy
 #'   search, and during the previous iterations, the temperature is
 #'   set to `SAN.tau*(iterations left after this one)`.
-#' 
+#'
 #' @param SAN.invcov Initial inverse covariance matrix used to
 #'   calculate Mahalanobis distance in determining how far a proposed
 #'   MCMC move is from the \code{target.stats} vector.  If `NULL`,
@@ -54,29 +53,30 @@
 #' @seealso [san()]
 #' @keywords models
 #' @export control.san
-control.san<-function(SAN.maxit=4,
-                      SAN.tau=1,
-                      SAN.invcov=NULL,
-                      SAN.invcov.diag=FALSE,
-                      SAN.nsteps.alloc=function(nsim) 2^seq_len(nsim),
-                      SAN.nsteps=2^19,
-                      SAN.samplesize=2^12,
-                      
-                      SAN.prop=trim_env(~sparse + .triadic),
-                      SAN.prop.weights="default",
-                      SAN.prop.args=list(),
-                      SAN.packagenames=c(),
-                      
-                      SAN.ignore.finite.offsets=TRUE,
-                      
-                      term.options=list(),
+control.san <- function(
+  SAN.maxit = 4,
+  SAN.tau = 1,
+  SAN.invcov = NULL,
+  SAN.invcov.diag = FALSE,
+  SAN.nsteps.alloc = function(nsim) 2^seq_len(nsim),
+  SAN.nsteps = 2^19,
+  SAN.samplesize = 2^12,
 
-                      seed=NULL,
-                      parallel=0,
-                      parallel.type=NULL,
-                      parallel.version.check=TRUE,
-                      parallel.inherit.MT=FALSE){
+  SAN.prop = trim_env(~ sparse + .triadic),
+  SAN.prop.weights = "default",
+  SAN.prop.args = list(),
+  SAN.packagenames = c(),
 
+  SAN.ignore.finite.offsets = TRUE,
+
+  term.options = list(),
+
+  seed = NULL,
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE
+) {
   control <- handle.controls("control.san")
   set.control.class("control.san")
 }

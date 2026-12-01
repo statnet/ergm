@@ -12,14 +12,10 @@
 #        <ergm.logitreg>
 #============================================================================
 
-
-
-
-
 #############################################################################
 # The <ergm.logitreg> function maximizes the log-likelihood via logistic
 # regression
-# 
+#
 # --PARAMETERS--
 #   x        : the design matrix
 #   y        : the binary outcomes, presumably the vector of edge values
@@ -51,44 +47,69 @@
 #
 #############################################################################
 
-ergm.logitreg <- function(x, y, wt = rep(1, length(y)),
-                          intercept = FALSE, start = NULL,
-                          offset=NULL, m=NULL, maxit=200, verbose=FALSE, ...){
-
-  if(is.null(dim(x))) dim(x) <- c(length(x), 1)
-  if(is.null(offset)) offset <- rep_along(y, 0)
-  if(intercept){
+ergm.logitreg <- function(
+  x,
+  y,
+  wt = rep(1, length(y)),
+  intercept = FALSE,
+  start = NULL,
+  offset = NULL,
+  m = NULL,
+  maxit = 200,
+  verbose = FALSE,
+  ...
+) {
+  if (is.null(dim(x))) {
+    dim(x) <- c(length(x), 1)
+  }
+  if (is.null(offset)) {
+    offset <- rep_along(y, 0)
+  }
+  if (intercept) {
     x <- cbind(1, x)
     dn <- c("(Intercept)", dn)
   }
-  if(is.factor(y)) y <- (unclass(y) != 1)
+  if (is.factor(y)) {
+    y <- (unclass(y) != 1)
+  }
 
-  if(is.null(m)){
+  if (is.null(m)) {
     etamap <- identity
-    etagrad <- function(theta) diag(1,length(theta),length(theta))
+    etagrad <- function(theta) diag(1, length(theta), length(theta))
     dn <- dimnames(x)[[2]]
-    if(!length(dn)) dn <- paste("Var", seq_len(ncol(x)), sep="")
+    if (!length(dn)) {
+      dn <- paste("Var", seq_len(ncol(x)), sep = "")
+    }
     p <- ncol(x)
-  }else{
-    etamap <- function(theta) ergm.eta(theta,m$etamap)
+  } else {
+    etamap <- function(theta) ergm.eta(theta, m$etamap)
     etagrad <- function(theta) ergm.etagrad(theta, m$etamap)
     dn <- param_names(m, FALSE)
     p <- nparam(m, FALSE)
   }
 
   NVL(start) <- rep(NA, p)
-  start %[f]% (\(x) is.na(x) & !is.nan(x)) <- rnorm(sum(is.na(start)), 0, sqrt(.Machine$double.eps))
+  start %[f]% (\(x) is.na(x) & !is.nan(x)) <- rnorm(
+    sum(is.na(start)),
+    0,
+    sqrt(.Machine$double.eps)
+  )
 
   loglikelihoodfn.trust <-
-    if(is.null(m)){
-      function(theta, X, y, w, offset, etamap, etagrad){
+    if (is.null(m)) {
+      function(theta, X, y, w, offset, etamap, etagrad) {
         eta <- as.vector(mat_by_coef(X, etamap(theta)) + offset)
         Xgradt <- X %*% t(etagrad(theta))
         p <- expit(eta)
-        o <- list(value = sum(w * ifelse(y, log(p), log1p(-p))),
-             gradient = as.vector(matrix(w * dlogis(eta) * ifelse(y, 1/p, -1/(1-p)), 1) %*% Xgradt),
-             hessian = -crossprod(Xgradt, w*p*(1-p)*Xgradt))
-        if(verbose){
+        o <- list(
+          value = sum(w * ifelse(y, log(p), log1p(-p))),
+          gradient = as.vector(
+            matrix(w * dlogis(eta) * ifelse(y, 1 / p, -1 / (1 - p)), 1) %*%
+              Xgradt
+          ),
+          hessian = -crossprod(Xgradt, w * p * (1 - p) * Xgradt)
+        )
+        if (verbose) {
           message("theta:")
           message_print(theta)
           message("result:")
@@ -96,15 +117,17 @@ ergm.logitreg <- function(x, y, wt = rep(1, length(y)),
         }
         o
       }
-    }else{
-      function(theta.no, X, y, w, offset, etamap, etagrad){
+    } else {
+      function(theta.no, X, y, w, offset, etamap, etagrad) {
         theta <- start
         theta[!m$etamap$offsettheta] <- theta.no
 
         # Check for box constraint violation.
-        if (any(is.na(theta.no)) ||
+        if (
+          any(is.na(theta.no)) ||
             any(theta.no < m$etamap$mintheta[!m$etamap$offsettheta]) ||
-            any(theta.no > m$etamap$maxtheta[!m$etamap$offsettheta])) {
+            any(theta.no > m$etamap$maxtheta[!m$etamap$offsettheta])
+        ) {
           o <- list(value = -Inf)
         } else {
           eta <- as.vector(mat_by_coef(X, etamap(theta)) + offset)
@@ -120,11 +143,19 @@ ergm.logitreg <- function(x, y, wt = rep(1, length(y)),
           p <- expit(eta)
           o <- list(
             value = sum(w * ifelse(y, log(p), log1p(-p))),
-            gradient = as.vector((matrix(w * dlogis(eta) * ifelse(y, 1/p, -1/(1-p)), 1) %*% Xgradt)[,!m$etamap$offsettheta,drop=FALSE]),
-            hessian = -crossprod(Xgradt, w*p*(1-p)*Xgradt)[!m$etamap$offsettheta,!m$etamap$offsettheta,drop=FALSE]
+            gradient = as.vector((matrix(
+              w * dlogis(eta) * ifelse(y, 1 / p, -1 / (1 - p)),
+              1
+            ) %*%
+              Xgradt)[, !m$etamap$offsettheta, drop = FALSE]),
+            hessian = -crossprod(Xgradt, w * p * (1 - p) * Xgradt)[
+              !m$etamap$offsettheta,
+              !m$etamap$offsettheta,
+              drop = FALSE
+            ]
           )
         }
-        if(verbose){
+        if (verbose) {
           message("theta:")
           message_print(theta)
           message("result:")
@@ -134,20 +165,37 @@ ergm.logitreg <- function(x, y, wt = rep(1, length(y)),
       }
     }
 
-  init <- if(is.null(m)) start else .constrain_init(m, start)[!m$etamap$offsettheta]
-  
-  fit <- trust(objfun=loglikelihoodfn.trust, parinit=init,
-               rinit=1, 
-               rmax=100, 
-               parscale=rep(1,length(init)), iterlim=maxit, minimize=FALSE,
-               X = x, y = y, w = wt, offset=offset, etamap=etamap, etagrad=etagrad)
+  init <- if (is.null(m)) {
+    start
+  } else {
+    .constrain_init(m, start)[!m$etamap$offsettheta]
+  }
+
+  fit <- trust(
+    objfun = loglikelihoodfn.trust,
+    parinit = init,
+    rinit = 1,
+    rmax = 100,
+    parscale = rep(1, length(init)),
+    iterlim = maxit,
+    minimize = FALSE,
+    X = x,
+    y = y,
+    w = wt,
+    offset = offset,
+    etamap = etamap,
+    etagrad = etagrad
+  )
   fit$coefficients <- fit$argument
-  names(fit$coefficients) <- dn[if(!is.null(m)) !m$etamap$offsettheta else TRUE]
-  fit$deviance <- -2*fit$value
+  names(fit$coefficients) <- dn[
+    if (!is.null(m)) !m$etamap$offsettheta else TRUE
+  ]
+  fit$deviance <- -2 * fit$value
   fit$iter <- fit$iterations
-  asycov <- sginv(-fit$hessian, tol=.Machine$double.eps^(3/4))
+  asycov <- sginv(-fit$hessian, tol = .Machine$double.eps^(3 / 4))
   fit$cov.unscaled <- asycov
-  if(!fit$converged)
-      message("Trust region algorithm did not converge.")
+  if (!fit$converged) {
+    message("Trust region algorithm did not converge.")
+  }
   fit
 }

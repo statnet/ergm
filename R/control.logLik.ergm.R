@@ -8,7 +8,6 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-
 #' @rdname control.ergm.bridge
 #'
 #' @description By default, the bridge sampler inherits its control
@@ -20,38 +19,39 @@
 #'
 #' @seealso [logLik.ergm()]
 #' @export control.logLik.ergm
-control.logLik.ergm<-function(bridge.nsteps=16,
-                              bridge.target.se=NULL,
-                              bridge.bidirectional = TRUE,
+control.logLik.ergm <- function(
+  bridge.nsteps = 16,
+  bridge.target.se = NULL,
+  bridge.bidirectional = TRUE,
 
-                              drop = NULL,
+  drop = NULL,
 
-                              MCMC.burnin=NULL,
-                              MCMC.interval=NULL,
-                              MCMC.samplesize=NULL,
-                              obs.MCMC.samplesize=MCMC.samplesize,
-                              obs.MCMC.interval=MCMC.interval,
-                              obs.MCMC.burnin=MCMC.burnin,
-                              
-                              MCMC.prop=NULL,
-                              MCMC.prop.weights=NULL,
-                              MCMC.prop.args=NULL,
-                              obs.MCMC.prop=MCMC.prop,
-                              obs.MCMC.prop.weights=MCMC.prop.weights,
-                              obs.MCMC.prop.args=MCMC.prop.args,
+  MCMC.burnin = NULL,
+  MCMC.interval = NULL,
+  MCMC.samplesize = NULL,
+  obs.MCMC.samplesize = MCMC.samplesize,
+  obs.MCMC.interval = MCMC.interval,
+  obs.MCMC.burnin = MCMC.burnin,
 
-                              MCMC.maxedges=Inf,
-                              MCMC.packagenames=NULL,
-                              
-                              term.options=NULL,
-                              seed=NULL,
-                              parallel=NULL,
-                              parallel.type=NULL,
-                              parallel.version.check=TRUE,
-                              parallel.inherit.MT=FALSE,
+  MCMC.prop = NULL,
+  MCMC.prop.weights = NULL,
+  MCMC.prop.args = NULL,
+  obs.MCMC.prop = MCMC.prop,
+  obs.MCMC.prop.weights = MCMC.prop.weights,
+  obs.MCMC.prop.args = MCMC.prop.args,
 
-                              ...
-){
+  MCMC.maxedges = Inf,
+  MCMC.packagenames = NULL,
+
+  term.options = NULL,
+  seed = NULL,
+  parallel = NULL,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE,
+
+  ...
+) {
   old.controls <- list(nsteps = bridge.nsteps)
   control <- handle.controls("control.logLik.ergm", ...)
   set.control.class("control.logLik.ergm")

@@ -8,16 +8,19 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-bipnet<-network.initialize(4,bipartite=2,directed=FALSE)
-add.edges(bipnet,tail=c(1),head=c(4))
+bipnet <- network.initialize(4, bipartite = 2, directed = FALSE)
+add.edges(bipnet, tail = c(1), head = c(4))
 # set an attribute on the the vertices of the second mode
-set.vertex.attribute(bipnet,'felines',c('cat','tiger'),v=3:4)
+set.vertex.attribute(bipnet, 'felines', c('cat', 'tiger'), v = 3:4)
 
 test_that("NA check works for b1factor", {
-  expect_error(summary(bipnet~b1factor('felines')), "Attribute .\"felines\". has missing data, which is not currently supported by ergm.")
+  expect_error(
+    summary(bipnet ~ b1factor('felines')),
+    "Attribute .\"felines\". has missing data, which is not currently supported by ergm."
+  )
 })
 
 test_that("Correct statistics for b2factor()", {
-  o <- gf_summary(bipnet~b2factor('felines'))
-  expect_equal(o, 1, ignore_attr=TRUE)
+  o <- gf_summary(bipnet ~ b2factor('felines'))
+  expect_equal(o, 1, ignore_attr = TRUE)
 })

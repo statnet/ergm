@@ -520,238 +520,374 @@
 #'
 #' @keywords models
 #' @export control.ergm
-control.ergm<-function(drop=TRUE,
+control.ergm <- function(
+  drop = TRUE,
 
-                       init=NULL,
-                       init.method=NULL,
+  init = NULL,
+  init.method = NULL,
 
-                       main.method=c("MCMLE", "Stochastic-Approximation"),
-                       force.main=FALSE,
-                       main.hessian=TRUE,
+  main.method = c("MCMLE", "Stochastic-Approximation"),
+  force.main = FALSE,
+  main.hessian = TRUE,
 
-                       checkpoint=NULL,
-                       resume=NULL,
+  checkpoint = NULL,
+  resume = NULL,
 
-                       MPLE.samplesize=.Machine$integer.max,
-                       init.MPLE.samplesize=function(d,e) max(sqrt(d),e,40)*8,
-                       MPLE.type=c("glm", "penalized","logitreg"),
-                       MPLE.maxit=10000,
-                       MPLE.nonvar=c("warning","message","error"),
-                       MPLE.nonident=c("warning","message","error"),
-                       MPLE.nonident.tol=1e-10,
-                       MPLE.covariance.samplesize =500,
-                       MPLE.covariance.method ="invHess",
-                       MPLE.covariance.sim.burnin = 1024,
-                       MPLE.covariance.sim.interval = 1024,
-                       MPLE.check = c("glpk", "lpsolve", "skip"),
-                       MPLE.constraints.ignore = FALSE,
+  MPLE.samplesize = .Machine$integer.max,
+  init.MPLE.samplesize = function(d, e) max(sqrt(d), e, 40) * 8,
+  MPLE.type = c("glm", "penalized", "logitreg"),
+  MPLE.maxit = 10000,
+  MPLE.nonvar = c("warning", "message", "error"),
+  MPLE.nonident = c("warning", "message", "error"),
+  MPLE.nonident.tol = 1e-10,
+  MPLE.covariance.samplesize = 500,
+  MPLE.covariance.method = "invHess",
+  MPLE.covariance.sim.burnin = 1024,
+  MPLE.covariance.sim.interval = 1024,
+  MPLE.check = c("glpk", "lpsolve", "skip"),
+  MPLE.constraints.ignore = FALSE,
 
-                       MCMC.prop=trim_env(~sparse + .triadic),
-                       MCMC.prop.weights="default", MCMC.prop.args=list(),
-                       MCMC.interval=NULL,
-                       MCMC.burnin=EVL(MCMC.interval*16),
-                       MCMC.samplesize=NULL,
-                       MCMC.effectiveSize=NULL,
-                       MCMC.effectiveSize.damp=10,
-                       MCMC.effectiveSize.maxruns=16,
-                       MCMC.effectiveSize.burnin.pval=0.2,
-                       MCMC.effectiveSize.burnin.min=0.05,
-                       MCMC.effectiveSize.burnin.max=0.5,
-                       MCMC.effectiveSize.burnin.nmin=16,
-                       MCMC.effectiveSize.burnin.nmax=128,
-                       MCMC.effectiveSize.burnin.PC=FALSE,
-                       MCMC.effectiveSize.burnin.scl=32,
-                       MCMC.effectiveSize.order.max=NULL,
-                       MCMC.return.stats=2^12,
-                       MCMC.runtime.traceplot=FALSE,
-                       MCMC.maxedges=Inf,
-                       MCMC.addto.se=TRUE,
-                       MCMC.packagenames=c(),
+  MCMC.prop = trim_env(~ sparse + .triadic),
+  MCMC.prop.weights = "default",
+  MCMC.prop.args = list(),
+  MCMC.interval = NULL,
+  MCMC.burnin = EVL(MCMC.interval * 16),
+  MCMC.samplesize = NULL,
+  MCMC.effectiveSize = NULL,
+  MCMC.effectiveSize.damp = 10,
+  MCMC.effectiveSize.maxruns = 16,
+  MCMC.effectiveSize.burnin.pval = 0.2,
+  MCMC.effectiveSize.burnin.min = 0.05,
+  MCMC.effectiveSize.burnin.max = 0.5,
+  MCMC.effectiveSize.burnin.nmin = 16,
+  MCMC.effectiveSize.burnin.nmax = 128,
+  MCMC.effectiveSize.burnin.PC = FALSE,
+  MCMC.effectiveSize.burnin.scl = 32,
+  MCMC.effectiveSize.order.max = NULL,
+  MCMC.return.stats = 2^12,
+  MCMC.runtime.traceplot = FALSE,
+  MCMC.maxedges = Inf,
+  MCMC.addto.se = TRUE,
+  MCMC.packagenames = c(),
 
-                       SAN.maxit=4,
-                       SAN.nsteps.times=8,
-                       SAN=control.san(
-                         term.options=term.options,
-                         SAN.maxit=SAN.maxit,
-                         SAN.prop=MCMC.prop,
-                         SAN.prop.weights=MCMC.prop.weights,
-                         SAN.prop.args=MCMC.prop.args,
+  SAN.maxit = 4,
+  SAN.nsteps.times = 8,
+  SAN = control.san(
+    term.options = term.options,
+    SAN.maxit = SAN.maxit,
+    SAN.prop = MCMC.prop,
+    SAN.prop.weights = MCMC.prop.weights,
+    SAN.prop.args = MCMC.prop.args,
 
-                         SAN.nsteps=EVL(MCMC.burnin,16384)*SAN.nsteps.times,
-                         SAN.samplesize=EVL(MCMC.samplesize,1024),
-                         SAN.packagenames=MCMC.packagenames,
+    SAN.nsteps = EVL(MCMC.burnin, 16384) * SAN.nsteps.times,
+    SAN.samplesize = EVL(MCMC.samplesize, 1024),
+    SAN.packagenames = MCMC.packagenames,
 
-                         parallel=parallel,
-                         parallel.type=parallel.type,
-                         parallel.version.check=parallel.version.check),
+    parallel = parallel,
+    parallel.type = parallel.type,
+    parallel.version.check = parallel.version.check
+  ),
 
-                       MCMLE.termination=c("confidence", "Hummel", "Hotelling", "precision", "none"),
-                       MCMLE.maxit=60,
-                       MCMLE.conv.min.pval=0.5,
-                       MCMLE.confidence=0.99,
-                       MCMLE.confidence.boost=2,
-                       MCMLE.confidence.boost.threshold=1,
-                       MCMLE.confidence.boost.lag=4,
-                       obs.MCMC.mul=1/4,
-                       obs.MCMC.samplesize.mul=sqrt(obs.MCMC.mul),
-                       obs.MCMC.samplesize=EVL(round(MCMC.samplesize*obs.MCMC.samplesize.mul)),
-                       obs.MCMC.effectiveSize=NVL3(MCMC.effectiveSize, .*obs.MCMC.mul),
-                       obs.MCMC.interval.mul=sqrt(obs.MCMC.mul),
-                       obs.MCMC.interval=EVL(round(MCMC.interval*obs.MCMC.interval.mul)),
-                       obs.MCMC.burnin.mul=sqrt(obs.MCMC.mul),
-                       obs.MCMC.burnin=EVL(round(MCMC.burnin*obs.MCMC.burnin.mul)),
-                       obs.MCMC.prop=NULL, obs.MCMC.prop.weights=MCMC.prop.weights, obs.MCMC.prop.args=MCMC.prop.args,
-                       obs.MCMC.impute.min_informative = function(nw) network.size(nw)/4,
-                       obs.MCMC.impute.default_density = function(nw) 2/network.size(nw),
+  MCMLE.termination = c(
+    "confidence",
+    "Hummel",
+    "Hotelling",
+    "precision",
+    "none"
+  ),
+  MCMLE.maxit = 60,
+  MCMLE.conv.min.pval = 0.5,
+  MCMLE.confidence = 0.99,
+  MCMLE.confidence.boost = 2,
+  MCMLE.confidence.boost.threshold = 1,
+  MCMLE.confidence.boost.lag = 4,
+  obs.MCMC.mul = 1 / 4,
+  obs.MCMC.samplesize.mul = sqrt(obs.MCMC.mul),
+  obs.MCMC.samplesize = EVL(round(MCMC.samplesize * obs.MCMC.samplesize.mul)),
+  obs.MCMC.effectiveSize = NVL3(MCMC.effectiveSize, . * obs.MCMC.mul),
+  obs.MCMC.interval.mul = sqrt(obs.MCMC.mul),
+  obs.MCMC.interval = EVL(round(MCMC.interval * obs.MCMC.interval.mul)),
+  obs.MCMC.burnin.mul = sqrt(obs.MCMC.mul),
+  obs.MCMC.burnin = EVL(round(MCMC.burnin * obs.MCMC.burnin.mul)),
+  obs.MCMC.prop = NULL,
+  obs.MCMC.prop.weights = MCMC.prop.weights,
+  obs.MCMC.prop.args = MCMC.prop.args,
+  obs.MCMC.impute.min_informative = function(nw) network.size(nw) / 4,
+  obs.MCMC.impute.default_density = function(nw) 2 / network.size(nw),
 
-                       MCMLE.min.depfac = MCMLE.samplesize.min / MCMLE.effectiveSize,
-                       MCMLE.sampsize.boost.pow=0.5,
+  MCMLE.min.depfac = MCMLE.samplesize.min / MCMLE.effectiveSize,
+  MCMLE.sampsize.boost.pow = 0.5,
 
-                       MCMLE.MCMC.precision=if(startsWith("confidence", MCMLE.termination[1])) 0.05 else 0.005,
-                       MCMLE.MCMC.max.ESS.frac=0.1,
-                       MCMLE.metric = c("lognormal", "logtaylor", "median", "naive",
-                                        "Median.Likelihood", "EF.Likelihood", "Loglikelihood"),
-                       MCMLE.metric.settings = list(
-                         varweight = 0.5,
-                         dampening = FALSE,
-                         dampening.min.ess = 20,
-                         dampening.level = 0.1
-                       ),
-                       MCMLE.steplength.margin=0.05,
-                       MCMLE.steplength=NVL2(MCMLE.steplength.margin, 1, 0.5),
-                       MCMLE.steplength.parallel = c("observational", "never"),
-                       MCMLE.sequential=TRUE,
-                       MCMLE.density.guard.min=10000,
-                       MCMLE.density.guard=exp(3),
-                       MCMLE.effectiveSize=64,
-                       obs.MCMLE.effectiveSize=NULL,
-                       MCMLE.interval=1024,
-                       MCMLE.burnin=MCMLE.interval*16,
-                       MCMLE.samplesize.per_theta = 64,
-                       MCMLE.samplesize.min = 512,
-                       MCMLE.samplesize=NULL,
-                       obs.MCMLE.samplesize.per_theta=round(MCMLE.samplesize.per_theta*obs.MCMC.samplesize.mul),
-                       obs.MCMLE.samplesize.min = MCMLE.samplesize.min,
-                       obs.MCMLE.samplesize=NULL,
-                       obs.MCMLE.interval=round(MCMLE.interval*obs.MCMC.interval.mul),
-                       obs.MCMLE.burnin=round(MCMLE.burnin*obs.MCMC.burnin.mul),
-                       MCMLE.steplength.solver=c("glpk","lpsolve"),
+  MCMLE.MCMC.precision = if (startsWith("confidence", MCMLE.termination[1])) {
+    0.05
+  } else {
+    0.005
+  },
+  MCMLE.MCMC.max.ESS.frac = 0.1,
+  MCMLE.metric = c(
+    "lognormal",
+    "logtaylor",
+    "median",
+    "naive",
+    "Median.Likelihood",
+    "EF.Likelihood",
+    "Loglikelihood"
+  ),
+  MCMLE.metric.settings = list(
+    varweight = 0.5,
+    dampening = FALSE,
+    dampening.min.ess = 20,
+    dampening.level = 0.1
+  ),
+  MCMLE.steplength.margin = 0.05,
+  MCMLE.steplength = NVL2(MCMLE.steplength.margin, 1, 0.5),
+  MCMLE.steplength.parallel = c("observational", "never"),
+  MCMLE.sequential = TRUE,
+  MCMLE.density.guard.min = 10000,
+  MCMLE.density.guard = exp(3),
+  MCMLE.effectiveSize = 64,
+  obs.MCMLE.effectiveSize = NULL,
+  MCMLE.interval = 1024,
+  MCMLE.burnin = MCMLE.interval * 16,
+  MCMLE.samplesize.per_theta = 64,
+  MCMLE.samplesize.min = 512,
+  MCMLE.samplesize = NULL,
+  obs.MCMLE.samplesize.per_theta = round(
+    MCMLE.samplesize.per_theta * obs.MCMC.samplesize.mul
+  ),
+  obs.MCMLE.samplesize.min = MCMLE.samplesize.min,
+  obs.MCMLE.samplesize = NULL,
+  obs.MCMLE.interval = round(MCMLE.interval * obs.MCMC.interval.mul),
+  obs.MCMLE.burnin = round(MCMLE.burnin * obs.MCMC.burnin.mul),
+  MCMLE.steplength.solver = c("glpk", "lpsolve"),
 
-                       MCMLE.last.boost=4,
-                       MCMLE.steplength.esteq=TRUE,
-                       MCMLE.steplength.miss.sample=function(x1) c(max(ncol(rbind(x1))*2, 30), 10),
-                       MCMLE.steplength.min=0.0001,
-                       MCMLE.effectiveSize.interval_drop=2,
-                       MCMLE.save_intermediates=NULL,
-                       MCMLE.nonvar=c("message","warning","error"),
-                       MCMLE.nonident=c("warning","message","error"),
-                       MCMLE.nonident.tol=1e-10,
+  MCMLE.last.boost = 4,
+  MCMLE.steplength.esteq = TRUE,
+  MCMLE.steplength.miss.sample = function(x1) {
+    c(max(ncol(rbind(x1)) * 2, 30), 10)
+  },
+  MCMLE.steplength.min = 0.0001,
+  MCMLE.effectiveSize.interval_drop = 2,
+  MCMLE.save_intermediates = NULL,
+  MCMLE.nonvar = c("message", "warning", "error"),
+  MCMLE.nonident = c("warning", "message", "error"),
+  MCMLE.nonident.tol = 1e-10,
 
-                       SA.phase1_n=function(q, ...) max(200, 7 + 3*q),
-                       SA.initial_gain=0.1,
-                       SA.nsubphases=4,
-                       SA.min_iterations=function(q, ...) (7 + q),
-                       SA.max_iterations=function(q, ...) (207 + q),
-                       SA.phase3_n=1000,
-                       SA.interval=1024,
-                       SA.burnin=SA.interval*16,
-                       SA.samplesize=1024,
+  SA.phase1_n = function(q, ...) max(200, 7 + 3 * q),
+  SA.initial_gain = 0.1,
+  SA.nsubphases = 4,
+  SA.min_iterations = function(q, ...) (7 + q),
+  SA.max_iterations = function(q, ...) (207 + q),
+  SA.phase3_n = 1000,
+  SA.interval = 1024,
+  SA.burnin = SA.interval * 16,
+  SA.samplesize = 1024,
 
-                       CD.samplesize.per_theta=128,
-                       obs.CD.samplesize.per_theta=128,
-                       CD.nsteps=8,
-                       CD.multiplicity=1,
-                       CD.nsteps.obs=128,
-                       CD.multiplicity.obs=1,
-                       CD.maxit=60,
-                       CD.conv.min.pval=0.5,
-                       CD.metric = c("naive", "lognormal", "logtaylor", "median",
-                                     "EF.Likelihood", "Median.Likelihood", "Loglikelihood"),
-                       CD.metric.settings = MCMLE.metric.settings,
-                       CD.steplength.margin=0.5,
-                       CD.steplength=1,
-                       CD.steplength.esteq=TRUE,
-                       CD.steplength.miss.sample=function(x1) ceiling(sqrt(ncol(rbind(x1)))),
-                       CD.steplength.min=0.0001,
-                       CD.steplength.parallel = c("observational", "never"),
-                       CD.steplength.solver=c("glpk","lpsolve"),
+  CD.samplesize.per_theta = 128,
+  obs.CD.samplesize.per_theta = 128,
+  CD.nsteps = 8,
+  CD.multiplicity = 1,
+  CD.nsteps.obs = 128,
+  CD.multiplicity.obs = 1,
+  CD.maxit = 60,
+  CD.conv.min.pval = 0.5,
+  CD.metric = c(
+    "naive",
+    "lognormal",
+    "logtaylor",
+    "median",
+    "EF.Likelihood",
+    "Median.Likelihood",
+    "Loglikelihood"
+  ),
+  CD.metric.settings = MCMLE.metric.settings,
+  CD.steplength.margin = 0.5,
+  CD.steplength = 1,
+  CD.steplength.esteq = TRUE,
+  CD.steplength.miss.sample = function(x1) ceiling(sqrt(ncol(rbind(x1)))),
+  CD.steplength.min = 0.0001,
+  CD.steplength.parallel = c("observational", "never"),
+  CD.steplength.solver = c("glpk", "lpsolve"),
 
-                       loglik=control.logLik.ergm(),
+  loglik = control.logLik.ergm(),
 
-                       term.options=NULL,
+  term.options = NULL,
 
-                       seed=NULL,
-                       parallel=0,
-                       parallel.type=NULL,
-                       parallel.version.check=TRUE,
-                       parallel.inherit.MT=FALSE,
+  seed = NULL,
+  parallel = 0,
+  parallel.type = NULL,
+  parallel.version.check = TRUE,
+  parallel.inherit.MT = FALSE,
 
-                       ...
-                       ){
-  old.controls <- list(SAN.control="SAN",
-                       loglik.control="loglik",
+  ...
+) {
+  old.controls <- list(
+    SAN.control = "SAN",
+    loglik.control = "loglik",
 
-                       CD.Hummel.esteq="CD.steplength.esteq",
-                       CD.Hummel.miss.sample="CD.steplength.miss.sample",
-                       MCMLE.Hummel.esteq="MCMLE.steplength.esteq",
-                       MCMLE.Hummel.miss.sample="MCMLE.steplength.miss.sample",
+    CD.Hummel.esteq = "CD.steplength.esteq",
+    CD.Hummel.miss.sample = "CD.steplength.miss.sample",
+    MCMLE.Hummel.esteq = "MCMLE.steplength.esteq",
+    MCMLE.Hummel.miss.sample = "MCMLE.steplength.miss.sample",
 
-                       mcmc.precision="MCMLE.MCMC.precision",
-                       packagenames="MCMC.packagenames",
-                       SAN.burnin.times="SAN.nsteps.times",
-                       MCMLE.dampening = "MCMLE.metric.settings",
-                       MCMLE.dampening.min.ess = "MCMLE.metric.settings",
-                       MCMLE.dampening.level = "MCMLE.metric.settings",
-                       CD.dampening = "CD.metric.settings",
-                       CD.dampening.min.ess = "CD.metric.settings",
-                       CD.dampening.level = "CD.metric.settings")
+    mcmc.precision = "MCMLE.MCMC.precision",
+    packagenames = "MCMC.packagenames",
+    SAN.burnin.times = "SAN.nsteps.times",
+    MCMLE.dampening = "MCMLE.metric.settings",
+    MCMLE.dampening.min.ess = "MCMLE.metric.settings",
+    MCMLE.dampening.level = "MCMLE.metric.settings",
+    CD.dampening = "CD.metric.settings",
+    CD.dampening.min.ess = "CD.metric.settings",
+    CD.dampening.level = "CD.metric.settings"
+  )
 
-  for(trustarg in c("MCMLE.trustregion", "MCMLE.adaptive.trustregion",
-                    "CD.trustregion", "CD.adaptive.trustregion",
-                    "SA.trustregion"))
-    old.controls[[trustarg]] <- list(action = warning, message = paste("The trust region mechanism has been obviated by step length", sQuote("*.steplen"), "and other mechanisms and has been removed."))
-  old.controls[["MPLE.max.dyad.types"]] <- list(action = warning, message = paste("Argument", sQuote("MPLE.max.dyad.types"), " has been deprecated and will be removed in a future version."))
+  for (trustarg in c(
+    "MCMLE.trustregion",
+    "MCMLE.adaptive.trustregion",
+    "CD.trustregion",
+    "CD.adaptive.trustregion",
+    "SA.trustregion"
+  )) {
+    old.controls[[trustarg]] <- list(
+      action = warning,
+      message = paste(
+        "The trust region mechanism has been obviated by step length",
+        sQuote("*.steplen"),
+        "and other mechanisms and has been removed."
+      )
+    )
+  }
+  old.controls[["MPLE.max.dyad.types"]] <- list(
+    action = warning,
+    message = paste(
+      "Argument",
+      sQuote("MPLE.max.dyad.types"),
+      " has been deprecated and will be removed in a future version."
+    )
+  )
 
-  if (isFALSE(MPLE.check)) MPLE.check <- "skip"
-  if (isTRUE(MPLE.check)) MPLE.check <- "gplk"
+  if (isFALSE(MPLE.check)) {
+    MPLE.check <- "skip"
+  }
+  if (isTRUE(MPLE.check)) {
+    MPLE.check <- "gplk"
+  }
 
-  match.arg.pars <- c("MPLE.nonident", "MPLE.nonvar", "MPLE.type", "MPLE.check",
-                      "main.method", "MCMLE.metric", "MCMLE.nonvar",
-                      "MCMLE.termination", "MCMLE.nonident",
-                      "MCMLE.steplength.parallel",
-                      "CD.metric", "CD.steplength.parallel")
+  match.arg.pars <- c(
+    "MPLE.nonident",
+    "MPLE.nonvar",
+    "MPLE.type",
+    "MPLE.check",
+    "main.method",
+    "MCMLE.metric",
+    "MCMLE.nonvar",
+    "MCMLE.termination",
+    "MCMLE.nonident",
+    "MCMLE.steplength.parallel",
+    "CD.metric",
+    "CD.steplength.parallel"
+  )
 
   control <- handle.controls("control.ergm", ...)
 
-  if((control$MCMLE.steplength!=1 || is.null(control$MCMLE.steplength.margin)) && control$MCMLE.termination %in% c("Hummel", "precision"))
-    stop("Hummel and precision-based termination require non-null MCMLE.steplength.margin and MCMLE.steplength = 1.")
+  if (
+    (control$MCMLE.steplength != 1 ||
+      is.null(control$MCMLE.steplength.margin)) &&
+      control$MCMLE.termination %in% c("Hummel", "precision")
+  ) {
+    stop(
+      "Hummel and precision-based termination require non-null MCMLE.steplength.margin and MCMLE.steplength = 1."
+    )
+  }
 
-  if(!is.null(control$checkpoint) && control$main.method!="MCMLE") stop("Only MCMLE supports checkpointing and resuming at this time.")
+  if (!is.null(control$checkpoint) && control$main.method != "MCMLE") {
+    stop("Only MCMLE supports checkpointing and resuming at this time.")
+  }
 
   set.control.class("control.ergm")
 }
 
 
-handle.control.toplevel<-function(myname, ...){
-  myctrlname <- paste0("control.",myname)
-  control.names <- ...names()[...names() %in% names(formals(get(myctrlname, mode="function")))]
-  if(length(control.names)) stop("Argument(s) ", paste.and(sQuote(control.names)), " should be passed via control.",myname,"().")
+handle.control.toplevel <- function(myname, ...) {
+  myctrlname <- paste0("control.", myname)
+  control.names <- ...names()[
+    ...names() %in% names(formals(get(myctrlname, mode = "function")))
+  ]
+  if (length(control.names)) {
+    stop(
+      "Argument(s) ",
+      paste.and(sQuote(control.names)),
+      " should be passed via control.",
+      myname,
+      "()."
+    )
+  }
 }
 
 SCALABLE_MCMC_CONTROLS <- c("MCMC.burnin", "MCMC.interval")
-STATIC_MCMC_CONTROLS <- c("MCMC.samplesize", "MCMC.prop", "MCMC.prop.weights", "MCMC.prop.args", "MCMC.packagenames", "MCMC.maxedges", "term.options", "obs.MCMC.mul", "obs.MCMC.samplesize.mul", "obs.MCMC.samplesize", "obs.MCMC.interval.mul", "obs.MCMC.interval", "obs.MCMC.burnin.mul", "obs.MCMC.burnin", "obs.MCMC.prop", "obs.MCMC.prop.weights", "obs.MCMC.prop.args", "MCMC.batch")
-ADAPTIVE_MCMC_CONTROLS <- c("MCMC.effectiveSize", "MCMC.effectiveSize.damp", "MCMC.effectiveSize.maxruns", "MCMC.effectiveSize.burnin.pval", "MCMC.effectiveSize.burnin.min", "MCMC.effectiveSize.burnin.max", "MCMC.effectiveSize.burnin.nmin", "MCMC.effectiveSize.burnin.nmax", "MCMC.effectiveSize.burnin.PC", "MCMC.effectiveSize.burnin.scl", "obs.MCMC.effectiveSize")
-PARALLEL_MCMC_CONTROLS <- c("parallel","parallel.type","parallel.version.check")
-OBS_MCMC_CONTROLS <- c("MCMC.base.samplesize", "MCMC.base.effectiveSize", "MCMC.samplesize", "MCMC.effectiveSize", "MCMC.interval", "MCMC.burnin")
+STATIC_MCMC_CONTROLS <- c(
+  "MCMC.samplesize",
+  "MCMC.prop",
+  "MCMC.prop.weights",
+  "MCMC.prop.args",
+  "MCMC.packagenames",
+  "MCMC.maxedges",
+  "term.options",
+  "obs.MCMC.mul",
+  "obs.MCMC.samplesize.mul",
+  "obs.MCMC.samplesize",
+  "obs.MCMC.interval.mul",
+  "obs.MCMC.interval",
+  "obs.MCMC.burnin.mul",
+  "obs.MCMC.burnin",
+  "obs.MCMC.prop",
+  "obs.MCMC.prop.weights",
+  "obs.MCMC.prop.args",
+  "MCMC.batch"
+)
+ADAPTIVE_MCMC_CONTROLS <- c(
+  "MCMC.effectiveSize",
+  "MCMC.effectiveSize.damp",
+  "MCMC.effectiveSize.maxruns",
+  "MCMC.effectiveSize.burnin.pval",
+  "MCMC.effectiveSize.burnin.min",
+  "MCMC.effectiveSize.burnin.max",
+  "MCMC.effectiveSize.burnin.nmin",
+  "MCMC.effectiveSize.burnin.nmax",
+  "MCMC.effectiveSize.burnin.PC",
+  "MCMC.effectiveSize.burnin.scl",
+  "obs.MCMC.effectiveSize"
+)
+PARALLEL_MCMC_CONTROLS <- c(
+  "parallel",
+  "parallel.type",
+  "parallel.version.check"
+)
+OBS_MCMC_CONTROLS <- c(
+  "MCMC.base.samplesize",
+  "MCMC.base.effectiveSize",
+  "MCMC.samplesize",
+  "MCMC.effectiveSize",
+  "MCMC.interval",
+  "MCMC.burnin"
+)
 MPLE_CONTROLS <- c("MPLE.samplesize", "MPLE.type", "MPLE.maxit", "drop")
 
-remap_algorithm_MCMC_controls <- function(control, algorithm){
-  CTRLS <- c(SCALABLE_MCMC_CONTROLS, STATIC_MCMC_CONTROLS, ADAPTIVE_MCMC_CONTROLS) %>% keep(startsWith,"MCMC.") %>% substr(6, 10000L)
-  for(obs in c("", "obs.")){
-    for(ctrl in CTRLS){
+remap_algorithm_MCMC_controls <- function(control, algorithm) {
+  CTRLS <- c(
+    SCALABLE_MCMC_CONTROLS,
+    STATIC_MCMC_CONTROLS,
+    ADAPTIVE_MCMC_CONTROLS
+  ) %>%
+    keep(startsWith, "MCMC.") %>%
+    substr(6, 10000L)
+  for (obs in c("", "obs.")) {
+    for (ctrl in CTRLS) {
       dest <- paste0(obs, "MCMC.", ctrl)
       src <- paste0(obs, algorithm, ".", ctrl)
-      if(length(control[[dest]])==0 && length(control[[src]])!=0) control[[dest]] <- control[[src]]
+      if (length(control[[dest]]) == 0 && length(control[[src]]) != 0) {
+        control[[dest]] <- control[[src]]
+      }
     }
   }
   control

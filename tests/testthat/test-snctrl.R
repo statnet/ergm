@@ -19,7 +19,18 @@ test_that("snctrl() has at least some of the correct arguments", {
 
 test_that("snctrl() works", {
   # Warn on unrecognized argument:
-  expect_warning(ctrl <- ergm(flomarriage~edges, control=snctrl(parallel=2, MCMLE.maxit=42, SAN.packagenames="blah", misspelled_argument=7))$control, "^.*misspelled_argument.*$")
+  expect_warning(
+    ctrl <- ergm(
+      flomarriage ~ edges,
+      control = snctrl(
+        parallel = 2,
+        MCMLE.maxit = 42,
+        SAN.packagenames = "blah",
+        misspelled_argument = 7
+      )
+    )$control,
+    "^.*misspelled_argument.*$"
+  )
   # Set values are correctly assigned in nested lists:
   expect_equal(ctrl$MCMLE.maxit, 42)
   expect_equal(ctrl$SAN$SAN.packagenames, "blah")

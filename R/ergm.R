@@ -12,12 +12,12 @@
 #'
 #' [ergm()] is used to fit exponential-family random graph
 #' models (ERGMs), in which
-#' the probability of a given network, \eqn{y}, on a set of nodes is 
+#' the probability of a given network, \eqn{y}, on a set of nodes is
 #' \eqn{h(y) \exp\{\eta(\theta) \cdot
 #' g(y)\}/c(\theta)}, where
 #' \eqn{h(y)} is the reference measure (usually \eqn{h(y)=1}),
 #' \eqn{g(y)} is a vector of network statistics for \eqn{y},
-#' \eqn{\eta(\theta)} is a natural parameter vector of the same 
+#' \eqn{\eta(\theta)} is a natural parameter vector of the same
 #' length (with \eqn{\eta(\theta)=\theta} for most terms), and \eqn{c(\theta)} is the
 #' normalizing constant for the distribution.
 #' [ergm()] can return a maximum pseudo-likelihood
@@ -170,7 +170,7 @@
 #'   through from the Arguments).}  \item{offset}{vector of logical
 #'   telling which model parameters are to be set at a fixed value
 #'   (i.e., not estimated).}
-#' 
+#'
 #' \item{drop}{If \code{\link[=control.ergm]{control$drop}=TRUE}, a numeric vector indicating which terms were dropped due to to extreme values of the
 #' corresponding statistics on the observed network, and how:
 #' \describe{
@@ -181,7 +181,7 @@
 #' \code{+Inf}.}
 #' }
 #' }
-#' 
+#'
 #' \item{estimable}{A logical vector indicating which terms could not be
 #' estimated due to a \code{constraints} constraint fixing that term at a
 #' constant value.
@@ -200,13 +200,13 @@
 #' \item{`valued`}{Logical indicator of whether the model is valued.}
 #'
 #' }}
-#' 
+#'
 #' \item{null.lik}{Log-likelihood of the null model. Valid only for
 #' unconstrained models.}
 #' \item{mle.lik}{The approximate log-likelihood for the MLE.
-#' The value is only approximate because it is estimated based 
+#' The value is only approximate because it is estimated based
 #' on the MCMC random sample.}
-#' 
+#'
 #' @section Notes on model specification:
 #' Although each of the statistics in a given model is a summary
 #' statistic for the entire network, it is rarely necessary to
@@ -216,32 +216,32 @@
 #' a census of all triangles in the observed network is never
 #' taken; instead, only the change in the number of triangles
 #' is recorded for each edge toggle.
-#' 
+#'
 #' In the implementation of [ergm()], the model is
 #' initialized in \R, then all the model information is passed to a C
 #' program that generates the sample of network statistics using MCMC.
 #' This sample is then returned to \R, which then uses one of several
 #' algorithms, selected by `main.method=` [control.ergm()] parameter
 #' to update the estimate.
-#' 
+#'
 #' The mechanism for proposing new networks for the MCMC sampling
-#' scheme, which is a Metropolis-Hastings algorithm, depends on 
+#' scheme, which is a Metropolis-Hastings algorithm, depends on
 #' two things:  The \code{constraints}, which define the set of possible
 #' networks that could be proposed in a particular Markov chain step,
-#' and the weights placed on these possible steps by the 
+#' and the weights placed on these possible steps by the
 #' proposal distribution.  The former may be controlled using the
 #' \code{constraints} argument described above.  The latter may
 #' be controlled using the \code{prop.weights} argument to the
 #' [control.ergm()] function.
-#' 
-#' The package is designed so that the user could conceivably add additional 
-#' proposal types. 
-#' 
+#'
+#' The package is designed so that the user could conceivably add additional
+#' proposal types.
+#'
 #' @references \insertAllCited{}
-#' 
+#'
 #' @seealso [`network`], [`%v%`], [`%n%`], [`ergmTerm`], [`ergmMPLE`],
 #' [summary.ergm()]
-#' 
+#'
 #' @examples
 #' \donttest{
 #' #
@@ -263,7 +263,7 @@
 #' #
 #' flomarriage[,]
 #' #
-#' # create a vector indicating the wealth of each family (in thousands of lira) 
+#' # create a vector indicating the wealth of each family (in thousands of lira)
 #' # and add it as a covariate to the network object
 #' #
 #' flomarriage %v% "wealth" <- c(10,36,27,146,55,44,20,8,42,103,48,49,10,48,32,3)
@@ -292,11 +292,11 @@
 #' summary(gest)
 #' #
 #' # add terms for the propensity to form 2-stars and triangles
-#' # of families 
+#' # of families
 #' #
 #' gest <- ergm(flomarriage ~ kstar(1:2) + absdiff("wealth") + triangle)
 #' summary(gest)
-#' 
+#'
 #' # import synthetic network that looks like a molecule
 #' data(molecule)
 #' # Add a attribute to it to mimic the atomic type
@@ -306,11 +306,11 @@
 #' # colored by atomic type
 #' #
 #' plot(molecule, vertex.col="atomic type",vertex.cex=3)
-#' 
+#'
 #' # measure tendency to match within each atomic type
 #' gest <- ergm(molecule ~ edges + kstar(2) + triangle + nodematch("atomic type"))
 #' summary(gest)
-#' 
+#'
 #' # compare it to differential homophily by atomic type
 #' gest <- ergm(molecule ~ edges + kstar(2) + triangle
 #'                         + nodematch("atomic type",diff=TRUE))
@@ -319,19 +319,22 @@
 #' @keywords models
 #' @aliases is.ergm ergm.object
 #' @export
-ergm <- function(formula, response=NULL,
-                 reference=~Bernoulli,
-                 constraints=~.,
-                 obs.constraints=~.-observed,
-                 offset.coef=NULL,
-                 target.stats=NULL,
-                 eval.loglik=getOption("ergm.eval.loglik"),
-                 estimate=c("MLE", "MPLE", "CD"),
-                 control=control.ergm(),
-                 verbose=FALSE,
-                 ...,
-                 basis=ergm.getnetwork(formula),
-                 newnetwork=c("one", "all", "none")) {
+ergm <- function(
+  formula,
+  response = NULL,
+  reference = ~Bernoulli,
+  constraints = ~.,
+  obs.constraints = ~ . - observed,
+  offset.coef = NULL,
+  target.stats = NULL,
+  eval.loglik = getOption("ergm.eval.loglik"),
+  estimate = c("MLE", "MPLE", "CD"),
+  control = control.ergm(),
+  verbose = FALSE,
+  ...,
+  basis = ergm.getnetwork(formula),
+  newnetwork = c("one", "all", "none")
+) {
   check_dots_used(error = unused_dots_warning)
   check.control.class("ergm", "ergm")
   handle.control.toplevel("ergm", ...)
@@ -341,93 +344,150 @@ ergm <- function(formula, response=NULL,
   reference <- trim_env_const_formula(reference)
   constraints <- trim_env_const_formula(constraints)
   obs.constraints <- trim_env_const_formula(obs.constraints)
-  
+
   control$estimate <- estimate <- match.arg(estimate)
   newnetwork <-
-    if(isFALSE(newnetwork)) "none"
-    else if(is.character(newnetwork)) match.arg(newnetwork)
+    if (isFALSE(newnetwork)) {
+      "none"
+    } else if (is.character(newnetwork)) {
+      match.arg(newnetwork)
+    }
 
-  if(estimate=="CD"){
+  if (estimate == "CD") {
     control$init.method <- "skip"
     control$main.method <- "CD"
     eval.loglik <- FALSE
   }
 
-  if(estimate=="MPLE"){
+  if (estimate == "MPLE") {
     control$init.method <- "skip"
     control$main.method <- "MPLE"
   }
-  
-  if(!is.null(control$seed))  set.seed(as.integer(control$seed))
-  if (verbose) message("Evaluating network in model.")
-  
-  nw <- basis
-  ergm_preprocess_response(nw,response)
 
-  ## FIXME: a more general framework is needed?
-  if(is.valued(nw) && reference==trim_env(~Bernoulli)){
-    warn(paste0("The default Bernoulli reference distribution operates in the binary (",sQuote("response=NULL"),") mode only. Did you specify the ",sQuote("reference")," argument?"))
+  if (!is.null(control$seed)) {
+    set.seed(as.integer(control$seed))
+  }
+  if (verbose) {
+    message("Evaluating network in model.")
   }
 
-  tmp <- .init_ergm_proposal(nw, reference, list(constraints, obs.constraints),
-                             NA, control, verbose, target.stats = target.stats)
+  nw <- basis
+  ergm_preprocess_response(nw, response)
+
+  ## FIXME: a more general framework is needed?
+  if (is.valued(nw) && reference == trim_env(~Bernoulli)) {
+    warn(paste0(
+      "The default Bernoulli reference distribution operates in the binary (",
+      sQuote("response=NULL"),
+      ") mode only. Did you specify the ",
+      sQuote("reference"),
+      " argument?"
+    ))
+  }
+
+  tmp <- .init_ergm_proposal(
+    nw,
+    reference,
+    list(constraints, obs.constraints),
+    NA,
+    control,
+    verbose,
+    target.stats = target.stats
+  )
   nw <- tmp$nw
   proposal <- tmp$prop
   proposal.obs <- tmp$prop.obs
 
-  if (verbose) message("Initializing model...")
-  model <- ergm_model(formula, nw, extra.aux = NVL3(proposal$auxiliaries,list(proposal=.)), term.options=control$term.options)
+  if (verbose) {
+    message("Initializing model...")
+  }
+  model <- ergm_model(
+    formula,
+    nw,
+    extra.aux = NVL3(proposal$auxiliaries, list(proposal = .)),
+    term.options = control$term.options
+  )
   proposal$aux.slots <- model$slots.extra.aux$proposal
-  if (verbose) message("Model initialized.")
+  if (verbose) {
+    message("Model initialized.")
+  }
 
   model.obs <- NULL
-  if(identical(proposal$auxiliaries, proposal.obs$auxiliaries)){
+  if (identical(proposal$auxiliaries, proposal.obs$auxiliaries)) {
     ## Reuse auxiliaries from the unconstrained proposal if identical.
     proposal.obs$aux.slots <- model$slots.extra.aux$proposal
-  }else if(!is.null(proposal.obs$auxiliaries)){
-    if (verbose) message("Constrained proposal requires different auxiliaries: reinitializing model...")
-    model.obs <- ergm_model(formula, nw, extra.aux = NVL3(proposal.obs$auxiliaries,list(proposal=.)), term.options=control$term.options)
+  } else if (!is.null(proposal.obs$auxiliaries)) {
+    if (verbose) {
+      message(
+        "Constrained proposal requires different auxiliaries: reinitializing model..."
+      )
+    }
+    model.obs <- ergm_model(
+      formula,
+      nw,
+      extra.aux = NVL3(proposal.obs$auxiliaries, list(proposal = .)),
+      term.options = control$term.options
+    )
     proposal.obs$aux.slots <- model.obs$slots.extra.aux$proposal
     if (verbose) message("Model reinitialized.")
   }
 
   info <- list(
     terms_dind = is.dyad.independent(model),
-    space_dind = is.dyad.independent(proposal$arguments$constraints, proposal.obs$arguments$constraints),
-    n_info_dyads = if(!control$MPLE.constraints.ignore) sum(as.rlebdm(proposal$arguments$constraints, proposal.obs$arguments$constraints, which="informative")) else NA,
+    space_dind = is.dyad.independent(
+      proposal$arguments$constraints,
+      proposal.obs$arguments$constraints
+    ),
+    n_info_dyads = if (!control$MPLE.constraints.ignore) {
+      sum(as.rlebdm(
+        proposal$arguments$constraints,
+        proposal.obs$arguments$constraints,
+        which = "informative"
+      ))
+    } else {
+      NA
+    },
     obs = !is.null(proposal.obs),
     valued = is.valued(nw)
   )
-  info$MPLE_is_MLE <- (proposal$reference$name=="Bernoulli"
-      && info$terms_dind
-      && !control$force.main
-      && info$space_dind)
+  info$MPLE_is_MLE <- (proposal$reference$name == "Bernoulli" &&
+    info$terms_dind &&
+    !control$force.main &&
+    info$space_dind)
 
   ## Construct approximate response network if target.stats are given.
-  if(!is.null(target.stats)){
-    target.stats <- match_names(target.stats, param_names(model, canonical=TRUE, offset=FALSE))
-    
+  if (!is.null(target.stats)) {
+    target.stats <- match_names(
+      target.stats,
+      param_names(model, canonical = TRUE, offset = FALSE)
+    )
+
     # no need to pass the offset term's init to SAN
     san.control <- control$SAN
-    
-    if(verbose) message("Constructing an approximate response network.")
+
+    if (verbose) {
+      message("Constructing an approximate response network.")
+    }
     ## If target.stats are given, overwrite the given network and formula
     ## with SAN-ed network and formula.
-    if(control$SAN.maxit > 0){
-      TARGET_STATS<-san(formula, target.stats=target.stats,
-                reference=reference,
-                constraints=constraints,
-                control=san.control,
-                only.last=TRUE,
-                output="ergm_state",
-                verbose=verbose,
-                basis=nw,
-                offset.coef=NVL(offset.coef,control$init[model$etamap$offsettheta]))
-      if(verbose) message("Finished SAN run.")
-    }else{
+    if (control$SAN.maxit > 0) {
+      TARGET_STATS <- san(
+        formula,
+        target.stats = target.stats,
+        reference = reference,
+        constraints = constraints,
+        control = san.control,
+        only.last = TRUE,
+        output = "ergm_state",
+        verbose = verbose,
+        basis = nw,
+        offset.coef = NVL(offset.coef, control$init[model$etamap$offsettheta])
+      )
+      if (verbose) message("Finished SAN run.")
+    } else {
       TARGET_STATS <- nw
     }
-    
+
     # From this point on, target.stats has NAs corresponding to the
     # offset terms.
     #
@@ -438,9 +498,15 @@ ergm <- function(formula, response=NULL,
 
     nw <- TARGET_STATS <- as.network(TARGET_STATS)
     #' @importFrom statnet.common nonsimp_update.formula
-    formula<-nonsimp_update.formula(formula,TARGET_STATS~., from.new="TARGET_STATS")
+    formula <- nonsimp_update.formula(
+      formula,
+      TARGET_STATS ~ .,
+      from.new = "TARGET_STATS"
+    )
   } else {
-    if (network.edgecount(nw) == 0) warning("Network is empty and no target stats are specified.")
+    if (network.edgecount(nw) == 0) {
+      warning("Network is empty and no target stats are specified.")
+    }
   }
 
   # The following kludge knocks out MPLE if the sample space
@@ -450,84 +516,168 @@ ergm <- function(formula, response=NULL,
   # TODO: Create a flexible and general framework to manage methods
   # for obtaining initial values.
   init.candidates <- c(proposal$reference$init_methods, "skip")
-  if("MPLE" %in% init.candidates && !info$space_dind){
+  if ("MPLE" %in% init.candidates && !info$space_dind) {
     init.candidates <- init.candidates %[.]% (. != "MPLE")
-    if(verbose) message("MPLE cannot be used for this constraint structure.")
+    if (verbose) message("MPLE cannot be used for this constraint structure.")
   }
 
-  control$init.method <- ERRVL2(match.arg(control$init.method, init.candidates), {
-    message("Specified initial parameter method ", sQuote(control$init.method), " is not in the list of candidates. Use at your own risk.")
-    control$init.method
-  })
-  if(verbose && control$init.method!="skip") message(paste0("Using initial method '",control$init.method,"'."))
-
-  if(is.curved(model) ||
-     !all(model$etamap$mintheta==-Inf) ||
-     !all(model$etamap$maxtheta==+Inf)){ # Curved or constrained model: use ergm.logitreg() rather than glm().
-      control$MPLE.type <- "logitreg"
+  control$init.method <- ERRVL2(
+    match.arg(control$init.method, init.candidates),
+    {
+      message(
+        "Specified initial parameter method ",
+        sQuote(control$init.method),
+        " is not in the list of candidates. Use at your own risk."
+      )
+      control$init.method
+    }
+  )
+  if (verbose && control$init.method != "skip") {
+    message(paste0("Using initial method '", control$init.method, "'."))
   }
-  
+
+  if (
+    is.curved(model) ||
+      !all(model$etamap$mintheta == -Inf) ||
+      !all(model$etamap$maxtheta == +Inf)
+  ) {
+    # Curved or constrained model: use ergm.logitreg() rather than glm().
+    control$MPLE.type <- "logitreg"
+  }
+
   # If some control$init is specified...
-  control$init <- match_names(NVL(control$init, structure(numeric(0), names=character(0))),
-                              param_names(model, canonical=FALSE), NA)
- 
-  if(!is.null(offset.coef)){
-    offset.coef <- match_names(offset.coef, param_names(model, canonical=FALSE, offset=TRUE))
-    control$init[model$etamap$offsettheta]<-offset.coef
+  control$init <- match_names(
+    NVL(control$init, structure(numeric(0), names = character(0))),
+    param_names(model, canonical = FALSE),
+    NA
+  )
+
+  if (!is.null(offset.coef)) {
+    offset.coef <- match_names(
+      offset.coef,
+      param_names(model, canonical = FALSE, offset = TRUE)
+    )
+    control$init[model$etamap$offsettheta] <- offset.coef
   }
 
-  if(verbose){
+  if (verbose) {
     message("Initial parameters provided by caller:", appendLF = FALSE)
     init <- discard(control$init, is.na)
     if (length(init)) {
       message("")
       message_print(init)
-    } else message(" None.")
-    message("  number of free parameters: ", nparam(model, canonical = FALSE, offset = FALSE))
-    message("  number of fixed parameters: ", nparam(model, canonical = FALSE, offset = TRUE))
+    } else {
+      message(" None.")
+    }
+    message(
+      "  number of free parameters: ",
+      nparam(model, canonical = FALSE, offset = FALSE)
+    )
+    message(
+      "  number of fixed parameters: ",
+      nparam(model, canonical = FALSE, offset = TRUE)
+    )
   }
 
   # Make sure any offset elements are given in control$init.
-  if(any(tmp <- is.NA(control$init) & model$etamap$offsettheta)) stop("The model contains offset terms whose parameter values have not been specified:", paste.and(sQuote(param_names(model)[tmp])), ".", sep="")
+  if (any(tmp <- is.NA(control$init) & model$etamap$offsettheta)) {
+    stop(
+      "The model contains offset terms whose parameter values have not been specified:",
+      paste.and(sQuote(param_names(model)[tmp])),
+      ".",
+      sep = ""
+    )
+  }
 
   # Make sure any NAN elements are offsets.
-  if(any(tmp <- is.nan(control$init) & !model$etamap$offsettheta)) stop("The model contains non-offset terms whose parameter values are NAN:", paste.and(sQuote(param_names(model)[tmp])), ".", sep="")
+  if (any(tmp <- is.nan(control$init) & !model$etamap$offsettheta)) {
+    stop(
+      "The model contains non-offset terms whose parameter values are NAN:",
+      paste.and(sQuote(param_names(model)[tmp])),
+      ".",
+      sep = ""
+    )
+  }
 
   # Check if any terms are constrained to a constant and issue a warning.
   constrcheck <- ergm.checkconstraints.model(model, proposal, control$init)
-  model <- constrcheck$model; control$init <- constrcheck$init
-  
+  model <- constrcheck$model
+  control$init <- constrcheck$init
+
   # Check if any terms are at their extremes and handle them depending on control$drop.
-  extremecheck <- ergm.checkextreme.model(model=model, nw=nw, init=control$init, target.stats=target.stats, drop=control$drop)
-  model <- extremecheck$model; control$init <- extremecheck$init
-  
+  extremecheck <- ergm.checkextreme.model(
+    model = model,
+    nw = nw,
+    init = control$init,
+    target.stats = target.stats,
+    drop = control$drop
+  )
+  model <- extremecheck$model
+  control$init <- extremecheck$init
+
   # MPLE is not supported for valued ERGMs.
-  if(estimate=="MPLE"){
-    if(is.valued(nw)) stop("Maximum Pseudo-Likelihood (MPLE) estimation for valued ERGM terms is not implemented at this time. You may want to use Contrastive Divergence by passing estimate='CD' instead.")
-    if(!is.dyad.independent(proposal$arguments$constraints,
-                            proposal.obs$arguments$constraints))
-      message("Maximum Pseudo-Likelihood (MPLE) estimation for ERGMs with dyad-dependent constraints is not implemented at this time. You may want to use Contrastive Divergence by passing estimate='CD' instead.")
+  if (estimate == "MPLE") {
+    if (is.valued(nw)) {
+      stop(
+        "Maximum Pseudo-Likelihood (MPLE) estimation for valued ERGM terms is not implemented at this time. You may want to use Contrastive Divergence by passing estimate='CD' instead."
+      )
+    }
+    if (
+      !is.dyad.independent(
+        proposal$arguments$constraints,
+        proposal.obs$arguments$constraints
+      )
+    ) {
+      message(
+        "Maximum Pseudo-Likelihood (MPLE) estimation for ERGMs with dyad-dependent constraints is not implemented at this time. You may want to use Contrastive Divergence by passing estimate='CD' instead."
+      )
+    }
   }
-  
+
   ## Run the fit.
-  fit <- ergm.fit(nw, target.stats, model, model.obs, proposal, proposal.obs, info, control, verbose, ...)
+  fit <- ergm.fit(
+    nw,
+    target.stats,
+    model,
+    model.obs,
+    proposal,
+    proposal.obs,
+    info,
+    control,
+    verbose,
+    ...
+  )
 
   ## Process MCMC sample results.
-  if(control$MCMC.return.stats == 0) fit$sample <- fit$sample.obs <- NULL
-  else{ # Thin the chains.
+  if (control$MCMC.return.stats == 0) {
+    fit$sample <- fit$sample.obs <- NULL
+  } else {
+    # Thin the chains.
     fit$sample <- NVL3(fit$sample, {
-      w <- window(., thin = thin(.) * (et <- max(ceiling(niter(.) / control$MCMC.return.stats), 1)))
+      w <- window(
+        .,
+        thin = thin(.) *
+          (et <- max(ceiling(niter(.) / control$MCMC.return.stats), 1))
+      )
       structure(w, extra_thin = et)
     })
     fit$sample.obs <- NVL3(fit$sample.obs, {
-      w <- window(., thin = thin(.) * (et <- max(ceiling(niter(.) / control$MCMC.return.stats), 1)))
+      w <- window(
+        .,
+        thin = thin(.) *
+          (et <- max(ceiling(niter(.) / control$MCMC.return.stats), 1))
+      )
       structure(w, extra_thin = et)
     })
   }
 
   ## Clear the new networks if not needed.
-  if(newnetwork == "none") fit$newnetwork <- NULL
-  if(newnetwork != "all") fit$newnetworks <- NULL
+  if (newnetwork == "none") {
+    fit$newnetwork <- NULL
+  }
+  if (newnetwork != "all") {
+    fit$newnetworks <- NULL
+  }
 
   ## Add miscellaneous information to the fit.
   fit$call <- ergm_call
@@ -535,59 +685,95 @@ ergm <- function(formula, response=NULL,
   fit$ergm_version <- namespaceVersion("ergm")
   fit$info <- info
   fit$MPLE_is_MLE <- info$MPLE_is_MLE
-  fit$drop <- if(control$drop) extremecheck$extremeval.theta
+  fit$drop <- if (control$drop) extremecheck$extremeval.theta
   fit$offset <- model$etamap$offsettheta
   fit$estimable <- constrcheck$estimable
   fit$etamap <- model$etamap
   fit$formula <- formula
   fit$target.stats <- suppressWarnings(na.omit(target.stats))
-  fit$target.esteq <- suppressWarnings(na.omit(if(!is.null(target.stats)) ergm.estfun(rbind(target.stats), coef(fit), model)))
-  fit$reference<-reference
+  fit$target.esteq <- suppressWarnings(na.omit(
+    if (!is.null(target.stats)) {
+      ergm.estfun(rbind(target.stats), coef(fit), model)
+    }
+  ))
+  fit$reference <- reference
   fit$constraints <- constraints
   fit$obs.constraints <- obs.constraints
   fit$estimate <- estimate
-  fit$estimate.desc <- switch(estimate,
-                              MPLE = if(info$MPLE_is_MLE) "Maximum Likelihood"
-                                     else "Maximum Pseudolikelihood",
-                              CD = "Contrastive Divergence",
-                              MLE = paste0(if(NVL(fit$MCMCflag,FALSE)) # If not, it's just MLE.
-                                             switch(control$main.method,
-                                                    MCMLE = "Monte Carlo ",
-                                                    `Stochastic-Approximation`="Stochastic Approximation "),
-                                           "Maximum Likelihood"))
+  fit$estimate.desc <- switch(
+    estimate,
+    MPLE = if (info$MPLE_is_MLE) {
+      "Maximum Likelihood"
+    } else {
+      "Maximum Pseudolikelihood"
+    },
+    CD = "Contrastive Divergence",
+    MLE = paste0(
+      if (NVL(fit$MCMCflag, FALSE)) {
+        # If not, it's just MLE.
+        switch(
+          control$main.method,
+          MCMLE = "Monte Carlo ",
+          `Stochastic-Approximation` = "Stochastic Approximation "
+        )
+      },
+      "Maximum Likelihood"
+    )
+  )
 
   NVL(fit$control) <- control
 
   class(fit) <- "ergm"
 
   ## Call the likelihood estimation.
-  if(eval.loglik){
-    message("Evaluating log-likelihood at the estimate. ", appendLF=FALSE)
-    fit<-logLik(fit, add=TRUE, control=control$loglik, verbose=verbose)
+  if (eval.loglik) {
+    message("Evaluating log-likelihood at the estimate. ", appendLF = FALSE)
+    fit <- logLik(fit, add = TRUE, control = control$loglik, verbose = verbose)
     message("")
   }
 
-  if (NVL(fit$MCMCflag,FALSE)) {
-    message(paste(strwrap("This model was fit using MCMC.  To examine model diagnostics and check for degeneracy, use the mcmc.diagnostics() function."),collapse="\n"))
+  if (NVL(fit$MCMCflag, FALSE)) {
+    message(paste(
+      strwrap(
+        "This model was fit using MCMC.  To examine model diagnostics and check for degeneracy, use the mcmc.diagnostics() function."
+      ),
+      collapse = "\n"
+    ))
   }
-  
+
   fit
 }
 
-ergm.fit <- function(nw, target.stats, model, model.obs, proposal, proposal.obs, info, control, verbose, ...){
+ergm.fit <- function(
+  nw,
+  target.stats,
+  model,
+  model.obs,
+  proposal,
+  proposal.obs,
+  info,
+  control,
+  verbose,
+  ...
+) {
   ## Short-circuit the optimization if all terms are either offsets or dropped.
-  if(all(model$etamap$offsettheta)){
+  if (all(model$etamap$offsettheta)) {
     ## Note that this cannot be overridden with control$force.main.
-    message("All terms are either offsets or extreme values. No optimization is performed.")
-    return(list(coefficients=control$init,
-                iterations=0,
-                loglikelihood=NA,
-                gradient=rep(NA,length=length(control$init)),
-                mple.lik=NA_real_
-                ))
+    message(
+      "All terms are either offsets or extreme values. No optimization is performed."
+    )
+    return(list(
+      coefficients = control$init,
+      iterations = 0,
+      loglikelihood = NA,
+      gradient = rep(NA, length = length(control$init)),
+      mple.lik = NA_real_
+    ))
   }
 
-  if(verbose) message("Fitting initial model.")
+  if (verbose) {
+    message("Fitting initial model.")
+  }
 
   ## Impute missing dyads and construct a state object.
   ##
@@ -598,7 +784,15 @@ ergm.fit <- function(nw, target.stats, model, model.obs, proposal, proposal.obs,
   ## stat shifts will be 0. target.stats and missing dyads are
   ## mutually exclusive, so target.stats will be set equal to
   ## network stats, causing this to happen.
-  s <- single.impute.dyads(nw, constraints=proposal$arguments$constraints, constraints.obs=proposal.obs$arguments$constraints, min_informative = control$obs.MCMC.impute.min_informative, default_density = control$obs.MCMC.impute.default_density, output="ergm_state", verbose=verbose)
+  s <- single.impute.dyads(
+    nw,
+    constraints = proposal$arguments$constraints,
+    constraints.obs = proposal.obs$arguments$constraints,
+    min_informative = control$obs.MCMC.impute.min_informative,
+    default_density = control$obs.MCMC.impute.default_density,
+    output = "ergm_state",
+    verbose = verbose
+  )
 
   ## statshift is the difference between the target.stats (if
   ## specified) and the statistics of the networks in the LHS of the
@@ -609,8 +803,11 @@ ergm.fit <- function(nw, target.stats, model, model.obs, proposal, proposal.obs,
   nw.stats <- summary(model, s)
   statshift <- (nw.stats - NVL(target.stats, nw.stats)) |> replace(is.na, 0)
 
-  s <- update(s, model=model, proposal=proposal, stats=statshift)
-  s.obs <- NVL3(proposal.obs, update(s, model=NVL(model.obs,model), proposal=.))
+  s <- update(s, model = model, proposal = proposal, stats = statshift)
+  s.obs <- NVL3(
+    proposal.obs,
+    update(s, model = NVL(model.obs, model), proposal = .)
+  )
 
   # If all other criteria for MPLE=MLE are met, _and_ SAN network
   # matches target.stats exactly, we can get away with MPLE.
@@ -620,47 +817,75 @@ ergm.fit <- function(nw, target.stats, model, model.obs, proposal, proposal.obs,
     TRUE
   )
 
-  if (!tgtmet) message("Unable to match target stats. Using MCMLE estimation.")
-  if (control$estimate == "MLE"
-      && info$MPLE_is_MLE && tgtmet
-      && !control$force.main) {
+  if (!tgtmet) {
+    message("Unable to match target stats. Using MCMLE estimation.")
+  }
+  if (
+    control$estimate == "MLE" &&
+      info$MPLE_is_MLE &&
+      tgtmet &&
+      !control$force.main
+  ) {
     control$init.method <- "skip"
     control$main.method <- "MPLE"
   }
 
-  ergm.getCluster(control, max(verbose-1,0)) # Set up parallel processing if necessary.
-  
-  initialfit <- ergm.initialfit(init=control$init,
-                                s=s, s.obs=s.obs,
-                                control=control,
-                                verbose=max(verbose-1,0),
-                                ...)
+  ergm.getCluster(control, max(verbose - 1, 0)) # Set up parallel processing if necessary.
+
+  initialfit <- ergm.initialfit(
+    init = control$init,
+    s = s,
+    s.obs = s.obs,
+    control = control,
+    verbose = max(verbose - 1, 0),
+    ...
+  )
 
   ## Extract and process the initial value for the next stage:
   init <- coef(initialfit) |> replace(is.NA, 0)
   names(init) <- param_names(model, FALSE)
 
   c(
-    switch(control$main.method,
-           "MPLE" = ergm.mple(s, s.obs,
-                              init=init,
-                              control=control,
-                              verbose=verbose, ...),
+    switch(
+      control$main.method,
+      "MPLE" = ergm.mple(
+        s,
+        s.obs,
+        init = init,
+        control = control,
+        verbose = verbose,
+        ...
+      ),
 
-           "CD" = ergm.CD.fixed(.constrain_init(s$model, ifelse(is.NA(init),0,init)),
-                      s, s.obs, control, verbose,...),
+      "CD" = ergm.CD.fixed(
+        .constrain_init(s$model, ifelse(is.NA(init), 0, init)),
+        s,
+        s.obs,
+        control,
+        verbose,
+        ...
+      ),
 
-           "Stochastic-Approximation" = ergm.stocapprox(init, s, s.obs,
-                                                        control=control,
-                                                        verbose=verbose,
-                                                        ...),
+      "Stochastic-Approximation" = ergm.stocapprox(
+        init,
+        s,
+        s.obs,
+        control = control,
+        verbose = verbose,
+        ...
+      ),
 
-           "MCMLE" = ergm.MCMLE(init, s, s.obs,
-                              control=control,
-                              verbose=verbose,
-                              ...),
-                    
-           stop("Method ", control$main.method, " is not implemented.")),
-    list(nw.stats=nw.stats)
+      "MCMLE" = ergm.MCMLE(
+        init,
+        s,
+        s.obs,
+        control = control,
+        verbose = verbose,
+        ...
+      ),
+
+      stop("Method ", control$main.method, " is not implemented.")
+    ),
+    list(nw.stats = nw.stats)
   )
 }

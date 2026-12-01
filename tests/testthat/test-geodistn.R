@@ -7,12 +7,12 @@
 #
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
-geodist <- function(M){
+geodist <- function(M) {
   n <- nrow(M)
   R <- M
   D <- matrix(Inf, n, n)
   diag(D) <- 0
-  for(d in seq_len(n-1)){
+  for (d in seq_len(n - 1)) {
     D[c(R != 0)] <- pmin(D[c(R != 0)], d)
     R <- R %*% M
   }
@@ -21,8 +21,8 @@ geodist <- function(M){
 }
 
 
-geodistn <- function(M){
-  c(table(factor(c(geodist(M)), levels = c(seq_len(nrow(M)-1), Inf))))
+geodistn <- function(M) {
+  c(table(factor(c(geodist(M)), levels = c(seq_len(nrow(M) - 1), Inf))))
 }
 
 
@@ -30,7 +30,7 @@ test_that("geodesic distance calculation (undirected)", {
   data(florentine)
   expect_equal(
     ergm.geodistdist(flomarriage),
-    geodistn(as.matrix(flomarriage))/2
+    geodistn(as.matrix(flomarriage)) / 2
   )
 })
 

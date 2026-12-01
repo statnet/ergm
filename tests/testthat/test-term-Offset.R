@@ -14,7 +14,8 @@ test_that("Estimation with Offset() operator works", {
 
   expect_message(
     ergm_model(nw ~ edges + offset(Offset(~triangle, which = 1, coef = 0.1))),
-    offset_RE)
+    offset_RE
+  )
 
   expect_no_message(
     off <- ergm(nw ~ edges + offset(triangle), offset.coef = 0.1),
@@ -30,7 +31,19 @@ test_that("Estimation with Offset() operator works", {
 })
 
 test_that("Offset operator with curved terms works", {
-  m <- ergm_model(nw ~ Offset(~edges + triangle + gwesp(0, fixed = T) + gwesp(fixed = F, cutoff = 3), which = 1, coef = 1))
-  expect_equal(param_names(m), c("triangle", "gwesp.fixed.0", "gwesp", "gwesp.decay"))
-  expect_equal(param_names(m, canonical=TRUE), c("edges", "triangle", "gwesp.fixed.0", "esp#1", "esp#2", "esp#3" ))
+  m <- ergm_model(
+    nw ~ Offset(
+      ~ edges + triangle + gwesp(0, fixed = T) + gwesp(fixed = F, cutoff = 3),
+      which = 1,
+      coef = 1
+    )
+  )
+  expect_equal(
+    param_names(m),
+    c("triangle", "gwesp.fixed.0", "gwesp", "gwesp.decay")
+  )
+  expect_equal(
+    param_names(m, canonical = TRUE),
+    c("edges", "triangle", "gwesp.fixed.0", "esp#1", "esp#2", "esp#3")
+  )
 })

@@ -19,19 +19,23 @@ NULL
 
 #' @describeIn dyad_attr Set a dyad attribute.
 #' @export
-set.dyad.attribute <- function(x, attrname, value, ...) UseMethod("set.dyad.attribute")
+set.dyad.attribute <- function(x, attrname, value, ...) {
+  UseMethod("set.dyad.attribute")
+}
 
 #' @rdname dyad_attr
 #' @export
 set.dyad.attribute.network <- function(x, attrname, value, ...) {
   i <- seq_len(network.size(x))
   if (is.bipartite(x)) {
-    if ((nrow(value) != b1.size(x) || ncol(value) != b2.size(x)))
+    if ((nrow(value) != b1.size(x) || ncol(value) != b2.size(x))) {
       stop("dyad attribute is not a b1*b2 rectangular matrix")
-    i[i > (b <- x%v%"bipartite")] <- i - b
+    }
+    i[i > (b <- x %v% "bipartite")] <- i - b
   } else {
-    if (any(dim(value) != network.size(x)))
+    if (any(dim(value) != network.size(x))) {
       stop("dyad attribute is not an n*n square matrix")
+    }
   }
 
   x %v% paste0(".vid_orig.", attrname) <- i
@@ -59,8 +63,12 @@ get.dyad.attribute.network <- function(x, attrname) {
     if (is.bipartite(x)) {
       xi1 <- xi[seq_len(x %n% "bipartite")]
       xi2 <- xi[-seq_len(x %n% "bipartite")]
-      if (!identical(xi1, seq_len(nrow(a))) ||
-          !identical(xi2, seq_len(ncol(a)))) a <- a[xi1, xi2]
+      if (
+        !identical(xi1, seq_len(nrow(a))) ||
+          !identical(xi2, seq_len(ncol(a)))
+      ) {
+        a <- a[xi1, xi2]
+      }
     } else {
       if (!identical(xi, seq_len(nrow(a)))) a <- a[xi, xi]
     }

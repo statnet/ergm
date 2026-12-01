@@ -15,7 +15,7 @@
 #'
 #' @details This is a network analogue of the statistic introduced by
 #'   \insertCite{HoBl23m;textual}{ergm}.
-#' 
+#'
 #' @usage
 #' # binary: nodecovrange(attr)
 #'
@@ -27,15 +27,20 @@
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodecovrange<-function (nw, arglist, ...) {
-### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
-                      varnames = c("attr"),
-                      vartypes = c(ERGM_VATTR_SPEC))
-### Process the arguments
-  nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric")
+InitErgmTerm.nodecovrange <- function(nw, arglist, ...) {
+  ### Check the network and arguments to make sure they are appropriate.
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = NULL,
+    bipartite = NULL,
+    varnames = c("attr"),
+    vartypes = c(ERGM_VATTR_SPEC)
+  )
+  ### Process the arguments
+  nodecov <- ergm_get_vattr(a$attr, nw, accept = "numeric")
   coef.names <- nodecov_names(nodecov, "nodecovrange")
-  list(name="nodecovrange", coef.names=coef.names, inputs=c(nodecov))
+  list(name = "nodecovrange", coef.names = coef.names, inputs = c(nodecov))
 }
 
 
@@ -53,15 +58,20 @@ InitErgmTerm.nodecovrange<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept directed
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodeocovrange<-function (nw, arglist, ...) {
-### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
-                      varnames = c("attr"),
-                      vartypes = c(ERGM_VATTR_SPEC))
-### Process the arguments
-  nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric")
+InitErgmTerm.nodeocovrange <- function(nw, arglist, ...) {
+  ### Check the network and arguments to make sure they are appropriate.
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    bipartite = NULL,
+    varnames = c("attr"),
+    vartypes = c(ERGM_VATTR_SPEC)
+  )
+  ### Process the arguments
+  nodecov <- ergm_get_vattr(a$attr, nw, accept = "numeric")
   coef.names <- nodecov_names(nodecov, "nodeocovrange")
-  list(name="nodeocovrange", coef.names=coef.names, inputs=c(nodecov))
+  list(name = "nodeocovrange", coef.names = coef.names, inputs = c(nodecov))
 }
 
 
@@ -79,15 +89,20 @@ InitErgmTerm.nodeocovrange<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept directed
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodeicovrange<-function (nw, arglist, ...) {
-### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
-                      varnames = c("attr"),
-                      vartypes = c(ERGM_VATTR_SPEC))
-### Process the arguments
-  nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric")
+InitErgmTerm.nodeicovrange <- function(nw, arglist, ...) {
+  ### Check the network and arguments to make sure they are appropriate.
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = TRUE,
+    bipartite = NULL,
+    varnames = c("attr"),
+    vartypes = c(ERGM_VATTR_SPEC)
+  )
+  ### Process the arguments
+  nodecov <- ergm_get_vattr(a$attr, nw, accept = "numeric")
   coef.names <- nodecov_names(nodecov, "nodeicovrange")
-  list(name="nodeicovrange", coef.names=coef.names, inputs=c(nodecov))
+  list(name = "nodeicovrange", coef.names = coef.names, inputs = c(nodecov))
 }
 
 
@@ -105,17 +120,21 @@ InitErgmTerm.nodeicovrange<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept bipartite
 #' @concept quantitative nodal attribute
-InitErgmTerm.b1covrange<-function (nw, arglist, ...) {
-### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=TRUE,
-                      varnames = c("attr"),
-                      vartypes = c(ERGM_VATTR_SPEC))
-### Process the arguments
-  nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", bip="b2")
+InitErgmTerm.b1covrange <- function(nw, arglist, ...) {
+  ### Check the network and arguments to make sure they are appropriate.
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = NULL,
+    bipartite = TRUE,
+    varnames = c("attr"),
+    vartypes = c(ERGM_VATTR_SPEC)
+  )
+  ### Process the arguments
+  nodecov <- ergm_get_vattr(a$attr, nw, accept = "numeric", bip = "b2")
   coef.names <- nodecov_names(nodecov, "b1covrange")
-  list(name="b1covrange", coef.names=coef.names, inputs=c(nodecov))
+  list(name = "b1covrange", coef.names = coef.names, inputs = c(nodecov))
 }
-
 
 
 #' @templateVar name b2covrange
@@ -132,44 +151,71 @@ InitErgmTerm.b1covrange<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept bipartite
 #' @concept quantitative nodal attribute
-InitErgmTerm.b2covrange<-function (nw, arglist, ...) {
-### Check the network and arguments to make sure they are appropriate.
-  a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=TRUE,
-                      varnames = c("attr"),
-                      vartypes = c(ERGM_VATTR_SPEC))
-### Process the arguments
-  nodecov <- ergm_get_vattr(a$attr, nw, accept="numeric", bip="b1")
+InitErgmTerm.b2covrange <- function(nw, arglist, ...) {
+  ### Check the network and arguments to make sure they are appropriate.
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = NULL,
+    bipartite = TRUE,
+    varnames = c("attr"),
+    vartypes = c(ERGM_VATTR_SPEC)
+  )
+  ### Process the arguments
+  nodecov <- ergm_get_vattr(a$attr, nw, accept = "numeric", bip = "b1")
   coef.names <- nodecov_names(nodecov, "b2covrange")
-  list(name="nodeicovrange", coef.names=coef.names, inputs=c(nodecov))
+  list(name = "nodeicovrange", coef.names = coef.names, inputs = c(nodecov))
 }
 
 
-
-.nodefactordistinct_impl <- function(deg, dir, bip, nw, arglist, ..., degname=deg){
-  a <- check.ErgmTerm(nw, arglist, directed=dir, bipartite=bip,
-                      varnames = c("attr", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                      required = c(TRUE, FALSE))
+.nodefactordistinct_impl <- function(
+  deg,
+  dir,
+  bip,
+  nw,
+  arglist,
+  ...,
+  degname = deg
+) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    directed = dir,
+    bipartite = bip,
+    varnames = c("attr", "levels"),
+    vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+    required = c(TRUE, FALSE)
+  )
 
   attr <- a$attr
   levels <- a$levels
 
-  nodecov <- if(NVL(bip, FALSE)) ergm_get_vattr(attr, nw, bip = c(b1="b2",b2="b1")[deg]) else ergm_get_vattr(attr, nw)
+  nodecov <- if (NVL(bip, FALSE)) {
+    ergm_get_vattr(attr, nw, bip = c(b1 = "b2", b2 = "b1")[deg])
+  } else {
+    ergm_get_vattr(attr, nw)
+  }
   attrname <- attr(nodecov, "name")
   u <- ergm_attr_levels(levels, nodecov, nw, levels = sort(unique(nodecov)))
 
-  if (length(u)==0) { # Get outta here!  (can happen if user passes attribute with one value)
+  if (length(u) == 0) {
+    # Get outta here!  (can happen if user passes attribute with one value)
     return()
   }
   #   Recode to numeric
-  nodepos <- match(nodecov,u,nomatch=0)
+  nodepos <- match(nodecov, u, nomatch = 0)
   ### Construct the list to return
   inputs <- c(max(nodepos), nodepos)
-  list(name=paste0(degname, "factordistinct"),                                        #required
-       coef.names = paste(paste0(deg, "factordistinct"), paste(attrname,collapse="."), sep="."), #required
-       iinputs = inputs,
-       minval = 0
-       )
+  list(
+    name = paste0(degname, "factordistinct"), #required
+    coef.names = paste(
+      paste0(deg, "factordistinct"),
+      paste(attrname, collapse = "."),
+      sep = "."
+    ), #required
+    iinputs = inputs,
+    minval = 0
+  )
 }
 
 #' @templateVar name nodefactordistinct
@@ -195,11 +241,14 @@ InitErgmTerm.b2covrange<-function (nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.nodefactordistinct<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(TRUE, FALSE))
+InitErgmTerm.nodefactordistinct <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "levels"),
+    vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+    required = c(TRUE, FALSE)
+  )
   .nodefactordistinct_impl("node", NULL, NULL, nw, arglist)
 }
 
@@ -221,11 +270,14 @@ InitErgmTerm.nodefactordistinct<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.nodeofactordistinct<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(TRUE, FALSE))
+InitErgmTerm.nodeofactordistinct <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "levels"),
+    vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+    required = c(TRUE, FALSE)
+  )
   .nodefactordistinct_impl("nodeo", TRUE, NULL, nw, arglist)
 }
 
@@ -247,11 +299,14 @@ InitErgmTerm.nodeofactordistinct<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.nodeifactordistinct<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(TRUE, FALSE))
+InitErgmTerm.nodeifactordistinct <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "levels"),
+    vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+    required = c(TRUE, FALSE)
+  )
   .nodefactordistinct_impl("nodei", TRUE, NULL, nw, arglist)
 }
 
@@ -273,11 +328,14 @@ InitErgmTerm.nodeifactordistinct<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept bipartite
 #' @concept categorical nodal attribute
-InitErgmTerm.b1factordistinct<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(TRUE, FALSE))
+InitErgmTerm.b1factordistinct <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "levels"),
+    vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+    required = c(TRUE, FALSE)
+  )
   .nodefactordistinct_impl("b1", NULL, TRUE, nw, arglist)
 }
 
@@ -299,10 +357,13 @@ InitErgmTerm.b1factordistinct<-function (nw, arglist, ...) {
 #' @references \insertAllCited{}
 #' @concept bipartite
 #' @concept categorical nodal attribute
-InitErgmTerm.b2factordistinct<-function (nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "levels"),
-                        vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
-                        required = c(TRUE, FALSE))
+InitErgmTerm.b2factordistinct <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "levels"),
+    vartypes = c(ERGM_VATTR_SPEC, ERGM_LEVELS_SPEC),
+    required = c(TRUE, FALSE)
+  )
   .nodefactordistinct_impl("b2", NULL, TRUE, nw, arglist)
 }

@@ -13,20 +13,20 @@ attach(MLE.tools)
 data(florentine)
 y <- flomarriage
 
-test_that("Log-likelihood with attainable target statistics",{
+test_that("Log-likelihood with attainable target statistics", {
   set.seed(1)
   ts <- 3
-  llk.ergm <- as.vector(logLik(ergm(flomarriage~edges, target.stats=ts)))
-  llk <- edges.llk(y,e=ts)
-  expect_equal(llk,llk.ergm)
+  llk.ergm <- as.vector(logLik(ergm(flomarriage ~ edges, target.stats = ts)))
+  llk <- edges.llk(y, e = ts)
+  expect_equal(llk, llk.ergm)
 })
 
-test_that("Log-likelihood with unattainable target statistics",{
+test_that("Log-likelihood with unattainable target statistics", {
   set.seed(1)
   ts <- 3.5
-  llk.ergm <- as.vector(logLik(ergm(flomarriage~edges, target.stats=ts)))
-  llk <- edges.llk(y,e=ts)
-  expect_equal(llk,llk.ergm,tolerance=0.05)
+  llk.ergm <- as.vector(logLik(ergm(flomarriage ~ edges, target.stats = ts)))
+  llk <- edges.llk(y, e = ts)
+  expect_equal(llk, llk.ergm, tolerance = 0.05)
 })
 
 # A nearly empty network with 0 triangles:
@@ -43,17 +43,32 @@ mle <- -0.2144383 # hard-code to save time
 
 set.seed(1)
 
-for (theta in c(mle, rnorm(1, -0.5, 0.25))) { # MLE and a random value
-  test_that(paste("log-likelihood calculation for the situation where network stats differ significantly from target stats:",
-                  if (theta == mle) "MLE" else format(theta)), {
-    # network stats != target stats
-    llk0 <- ergm.bridge.dindstart.llk(nw0~triangles, coef = theta, target.stats = 8, llkonly = FALSE)
-    # network stats == target stats
-    llk1 <- ergm.bridge.dindstart.llk(nw1~triangles, coef = theta, llkonly = FALSE)
+for (theta in c(mle, rnorm(1, -0.5, 0.25))) {
+  # MLE and a random value
+  test_that(
+    paste(
+      "log-likelihood calculation for the situation where network stats differ significantly from target stats:",
+      if (theta == mle) "MLE" else format(theta)
+    ),
+    {
+      # network stats != target stats
+      llk0 <- ergm.bridge.dindstart.llk(
+        nw0 ~ triangles,
+        coef = theta,
+        target.stats = 8,
+        llkonly = FALSE
+      )
+      # network stats == target stats
+      llk1 <- ergm.bridge.dindstart.llk(
+        nw1 ~ triangles,
+        coef = theta,
+        llkonly = FALSE
+      )
 
-    # difference |Z| < 3
-    expect_lt((llk0$llk - llk1$llk)^2 / (llk0$vcov.llr + llk1$vcov.llr), 9)
-  })
+      # difference |Z| < 3
+      expect_lt((llk0$llk - llk1$llk)^2 / (llk0$vcov.llr + llk1$vcov.llr), 9)
+    }
+  )
 }
 
 detach(MLE.tools)

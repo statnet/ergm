@@ -7,7 +7,7 @@
 #
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
-InitErgmConstraint.TNT<-function(nw, arglist, ...){
+InitErgmConstraint.TNT <- function(nw, arglist, ...) {
   .Deprecate_once("sparse")
   InitErgmConstraint.sparse(nw, arglist, ...)
 }
@@ -22,9 +22,27 @@ InitErgmConstraint.TNT<-function(nw, arglist, ...){
 #' @template ergmHint-general
 #'
 #' @concept dyad-independent
-InitErgmConstraint.sparse<-function(nw, arglist, ...){
+InitErgmConstraint.sparse <- function(nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist)
-  list(priority=10, impliedby=c("sparse", "edges", "degrees", "edges", "idegrees", "odegrees", "b1degrees", "b2degrees", "idegreedist", "odegreedist", "degreedist", "b1degreedist", "b2degreedist"), constrain="sparse")
+  list(
+    priority = 10,
+    impliedby = c(
+      "sparse",
+      "edges",
+      "degrees",
+      "edges",
+      "idegrees",
+      "odegrees",
+      "b1degrees",
+      "b2degrees",
+      "idegreedist",
+      "odegreedist",
+      "degreedist",
+      "b1degreedist",
+      "b2degreedist"
+    ),
+    constrain = "sparse"
+  )
 }
 
 #' @templateVar name triadic
@@ -44,14 +62,25 @@ InitErgmConstraint.sparse<-function(nw, arglist, ...){
 #' @references \insertAllCited{}
 #'
 #' @concept dyad-dependent
-InitErgmConstraint.triadic<-function(nw, arglist, ...){
-  a <- check.ErgmTerm(nw, arglist, bipartite = FALSE,
-                      varnames = c("triFocus", "type"),
-                      vartypes = c("numeric", "character"),
-                      defaultvalues = list(0.25, "OTP"),
-                      required = c(FALSE, FALSE))
-  if(!is.directed(nw)) a$type <- "UTP"
-  list(triFocus=a$triFocus, type = a$type, priority=4, constrain="triadic")
+InitErgmConstraint.triadic <- function(nw, arglist, ...) {
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    bipartite = FALSE,
+    varnames = c("triFocus", "type"),
+    vartypes = c("numeric", "character"),
+    defaultvalues = list(0.25, "OTP"),
+    required = c(FALSE, FALSE)
+  )
+  if (!is.directed(nw)) {
+    a$type <- "UTP"
+  }
+  list(
+    triFocus = a$triFocus,
+    type = a$type,
+    priority = 4,
+    constrain = "triadic"
+  )
 }
 
 #' @templateVar name triadic
@@ -65,12 +94,15 @@ InitErgmConstraint.triadic<-function(nw, arglist, ...){
 #'   in bipartite networks. The dotted form is thus suitable as a
 #'   default argument when the bipartitedness of the network is not
 #'   known *a priori*.
-InitErgmConstraint..triadic<-function(nw, arglist, ...){
-  if(is.bipartite(nw)) NULL
-  else InitErgmConstraint.triadic(nw, arglist, ...)
+InitErgmConstraint..triadic <- function(nw, arglist, ...) {
+  if (is.bipartite(nw)) {
+    NULL
+  } else {
+    InitErgmConstraint.triadic(nw, arglist, ...)
+  }
 }
 
-InitErgmConstraint.Strat<-function(nw, arglist, ...){
+InitErgmConstraint.Strat <- function(nw, arglist, ...) {
   .Deprecate_once("strat")
   InitErgmConstraint.strat(nw, arglist, ...)
 }
@@ -87,7 +119,7 @@ InitErgmConstraint.Strat<-function(nw, arglist, ...){
 #'   [Specifying Vertex Attributes and Levels for
 #'   details][nodal_attributes] on specifying vertex attributes. The
 #'   matrix `pmat`, if specified, must have the same dimensions as a
-#'   mixing matrix for the network and vertex attribute under 
+#'   mixing matrix for the network and vertex attribute under
 #'   consideration, and the correspondence between rows and columns of
 #'   `pmat` and values of `attr` is the same as for a mixing matrix.
 #'
@@ -117,22 +149,29 @@ InitErgmConstraint.Strat<-function(nw, arglist, ...){
 #'
 #' @concept dyad-independent
 InitErgmConstraint.strat <- function(nw, arglist, ...) {
-  a <- check.ErgmTerm(nw, arglist,
-                      varnames = c("attr", "pmat", "empirical"),
-                      vartypes = c(ERGM_VATTR_SPEC, "matrix,table", "logical"),
-                      defaultvalues = list(NULL, NULL, FALSE),
-                      required = c(TRUE, FALSE, FALSE))
-  attr <- a$attr; pmat <- a$pmat; empirical <- a$empirical
+  a <- check.ErgmTerm(
+    nw,
+    arglist,
+    varnames = c("attr", "pmat", "empirical"),
+    vartypes = c(ERGM_VATTR_SPEC, "matrix,table", "logical"),
+    defaultvalues = list(NULL, NULL, FALSE),
+    required = c(TRUE, FALSE, FALSE)
+  )
+  attr <- a$attr
+  pmat <- a$pmat
+  empirical <- a$empirical
 
-  if(is.bipartite(nw)) {
+  if (is.bipartite(nw)) {
     strat_row_nodecov <- ergm_get_vattr(attr, nw, bip = "b1")
     strat_col_nodecov <- ergm_get_vattr(attr, nw, bip = "b2")
 
     strat_row_levels <- sort(unique(strat_row_nodecov))
     strat_col_levels <- sort(unique(strat_col_nodecov))
 
-    strat_nodecov <- c(match(strat_row_nodecov, strat_row_levels),
-                       match(strat_col_nodecov, strat_col_levels) + length(strat_row_levels))
+    strat_nodecov <- c(
+      match(strat_row_nodecov, strat_row_levels),
+      match(strat_col_nodecov, strat_col_levels) + length(strat_row_levels)
+    )
 
     strat_levels <- c(strat_row_levels, strat_col_levels)
   } else {
@@ -146,37 +185,50 @@ InitErgmConstraint.strat <- function(nw, arglist, ...) {
     strat_col_levels <- strat_levels
   }
 
-  pmat <- NVL(pmat, matrix(1, nrow = length(strat_row_levels), ncol = length(strat_col_levels)))
+  pmat <- NVL(
+    pmat,
+    matrix(1, nrow = length(strat_row_levels), ncol = length(strat_col_levels))
+  )
 
-  if(NROW(pmat) != length(strat_row_levels) || NCOL(pmat) != length(strat_col_levels)) {
-    ergm_Init_stop(sQuote("pmat"), " does not have the correct dimensions for ", sQuote("attr"), ".")
+  if (
+    NROW(pmat) != length(strat_row_levels) ||
+      NCOL(pmat) != length(strat_col_levels)
+  ) {
+    ergm_Init_stop(
+      sQuote("pmat"),
+      " does not have the correct dimensions for ",
+      sQuote("attr"),
+      "."
+    )
   }
 
-  if(!is.bipartite(nw) && !is.directed(nw)) {
+  if (!is.bipartite(nw) && !is.directed(nw)) {
     # for undirected unipartite, symmetrize pmat and then set the sub-diagonal to zero
-    pmat <- (pmat + t(pmat))/2
+    pmat <- (pmat + t(pmat)) / 2
     pmat[lower.tri(pmat, diag = FALSE)] <- 0
   }
 
   # record the tail and head attr code for each mixing type with positive probability
   prob_inds <- which(pmat > 0, arr.ind = TRUE)
-  tailattrs <- prob_inds[,1]
-  headattrs <- prob_inds[,2]
+  tailattrs <- prob_inds[, 1]
+  headattrs <- prob_inds[, 2]
   probvec <- pmat[prob_inds]
 
-  if(is.bipartite(nw)) {
+  if (is.bipartite(nw)) {
     headattrs <- headattrs + length(strat_row_levels)
   }
 
   # record the number of unique attr codes
   nlevels <- length(strat_levels)
 
-  list(priority = 4,
-       tailattrs = tailattrs,
-       headattrs = headattrs,
-       probvec = probvec,
-       nlevels = nlevels,
-       nodecov = strat_nodecov,
-       empirical = empirical,
-       constrain = "strat")
+  list(
+    priority = 4,
+    tailattrs = tailattrs,
+    headattrs = headattrs,
+    probvec = probvec,
+    nlevels = nlevels,
+    nodecov = strat_nodecov,
+    empirical = empirical,
+    constrain = "strat"
+  )
 }

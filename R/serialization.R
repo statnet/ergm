@@ -16,9 +16,9 @@
 #'
 #' @param x object to be serialized.
 #' @param ... arguments for methods.
-#' 
+#'
 #' @export
-to_ergm_Cdouble <- function(x, ...){
+to_ergm_Cdouble <- function(x, ...) {
   UseMethod("to_ergm_Cdouble")
 }
 
@@ -27,11 +27,11 @@ to_ergm_Cdouble <- function(x, ...){
 #' Method for [`network`] objects.
 #'
 #' @param attrname name of an edge attribute.
-#' 
+#'
 #' @export
-to_ergm_Cdouble.network <- function(x, attrname=NULL, ...){
-  xm <- as.edgelist(x, attrname=attrname)
-  c(nrow(xm),c(na.omit(xm)))
+to_ergm_Cdouble.network <- function(x, attrname = NULL, ...) {
+  xm <- as.edgelist(x, attrname = attrname)
+  c(nrow(xm), c(na.omit(xm)))
 }
 
 #' @describeIn to_ergm_Cdouble
@@ -52,10 +52,17 @@ to_ergm_Cdouble.ergm_state <- to_ergm_Cdouble.network
 #'   will ensure that \eqn{t < h}.)
 #' @keywords internal
 #' @export
-to_ergm_Cdouble.matrix <- function(x, prototype=NULL, ...){
-  x <- if(!is.null(prototype)) as.edgelist(x, n=network.size(prototype), directed=is.directed(prototype),
-                                           bipartite = b1.size(prototype),
-                                           loops=has.loops(prototype))
-       else x[order(x[,1],x[,2]),,drop=FALSE]
-  c(nrow(x),c(na.omit(x)))
+to_ergm_Cdouble.matrix <- function(x, prototype = NULL, ...) {
+  x <- if (!is.null(prototype)) {
+    as.edgelist(
+      x,
+      n = network.size(prototype),
+      directed = is.directed(prototype),
+      bipartite = b1.size(prototype),
+      loops = has.loops(prototype)
+    )
+  } else {
+    x[order(x[, 1], x[, 2]), , drop = FALSE]
+  }
+  c(nrow(x), c(na.omit(x)))
 }

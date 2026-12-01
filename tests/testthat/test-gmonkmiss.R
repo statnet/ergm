@@ -8,7 +8,7 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-o <- options(ergm.eval.loglik=FALSE)
+o <- options(ergm.eval.loglik = FALSE)
 
 data(sampson)
 
@@ -21,8 +21,12 @@ run.test <- function() {
   # summary(samplike)
 
   set.seed(123)
-  respondent <- rep(FALSE,network.size(samplike))
-  respondent[sample(1:network.size(samplike), size=network.size(samplike)-2,replace=FALSE)] <- TRUE
+  respondent <- rep(FALSE, network.size(samplike))
+  respondent[sample(
+    1:network.size(samplike),
+    size = network.size(samplike) - 2,
+    replace = FALSE
+  )] <- TRUE
   respondent
 
   summary(samplike)
@@ -30,28 +34,37 @@ run.test <- function() {
   degreedist(samplike)
 
   set.seed(234)
-  efit <- ergm(samplike~edges + gwesp(0.2, fixed=T), estimate="MPLE")
+  efit <- ergm(samplike ~ edges + gwesp(0.2, fixed = T), estimate = "MPLE")
   summary(efit)
 
   set.seed(345)
-  efit <- ergm(samplike~edges + gwesp(0.2, fixed=T), control=control.ergm(MCMLE.maxit=3))
+  efit <- ergm(
+    samplike ~ edges + gwesp(0.2, fixed = T),
+    control = control.ergm(MCMLE.maxit = 3)
+  )
   summary(efit)
 
   ## Test bounded degrees.
   set.seed(456)
-  efit <- ergm(samplike~edges + gwesp(0.2, fixed=T), constraints=~bd(maxout=9),
-               control=control.ergm(MCMLE.maxit=3))
+  efit <- ergm(
+    samplike ~ edges + gwesp(0.2, fixed = T),
+    constraints = ~ bd(maxout = 9),
+    control = control.ergm(MCMLE.maxit = 3)
+  )
   summary(efit)
 
   samplike <- set.vertex.attribute(samplike, "respondent", respondent)
   rm(respondent)
   summary(samplike)
 
-  efit <- ergm(samplike~edges + gwesp(0.2, fixed=T), estimate="MPLE")
+  efit <- ergm(samplike ~ edges + gwesp(0.2, fixed = T), estimate = "MPLE")
   summary(efit)
 
   set.seed(567)
-  efit <- ergm(samplike~edges + gwesp(0.2, fixed=T), control=control.ergm(MCMLE.maxit=3))
+  efit <- ergm(
+    samplike ~ edges + gwesp(0.2, fixed = T),
+    control = control.ergm(MCMLE.maxit = 3)
+  )
   summary(efit)
 }
 

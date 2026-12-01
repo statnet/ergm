@@ -18,7 +18,7 @@
 #
 # --RETURNED--
 #   x
-# 
+#
 ###############################################################################
 
 #' @describeIn ergm Print the call, the estimate, and the method used to obtain it.
@@ -26,13 +26,24 @@
 #' @param x,digits See [print()].
 #'
 #' @export
-print.ergm <- function (x, digits = max(3, getOption("digits") - 3), ...) {
+print.ergm <- function(x, digits = max(3, getOption("digits") - 3), ...) {
   # The following code is based on stats:::print.lm(), but there really isn't another concise way to do this:
-  if(!is.null(x$call)) cat("\nCall:\n", paste(deparse(x$call), sep="\n", collapse="\n"), "\n", sep="")
+  if (!is.null(x$call)) {
+    cat(
+      "\nCall:\n",
+      paste(deparse(x$call), sep = "\n", collapse = "\n"),
+      "\n",
+      sep = ""
+    )
+  }
 
-  cat("\n",x$estimate.desc," Coefficients:\n",sep="")
-  print.default(format(coef(x), digits = digits), print.gap = 2, ...,
-                quote = FALSE)
+  cat("\n", x$estimate.desc, " Coefficients:\n", sep = "")
+  print.default(
+    format(coef(x), digits = digits),
+    print.gap = 2,
+    ...,
+    quote = FALSE
+  )
 
   invisible(x)
 }

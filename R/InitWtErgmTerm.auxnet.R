@@ -105,7 +105,7 @@
 ##   list(name="_blockdiag_net", coef.names = c(), iinputs=nodecov, dependence=FALSE)
 ## }
 
-InitWtErgmTerm..undir.net <- function(...){
+InitWtErgmTerm..undir.net <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm..undir.net
@@ -114,7 +114,7 @@ InitWtErgmTerm..undir.net <- function(...){
   term
 }
 
-InitWtErgmTerm..subgraph.net <- function(...){
+InitWtErgmTerm..subgraph.net <- function(...) {
   # Rename the function to avoid the extra nesting level in the
   # diagnostic messages.
   f <- InitErgmTerm..subgraph.net

@@ -16,42 +16,72 @@
 #' @param type the type of matrix that is `x`.
 #' @param action,nonident_action,nonvar_action what to do in case of non-identifiable and nonvarying statistics; `action` controls both but can be overridden.
 #' @noRd
-check_nonidentifiability <- function(x, theta, model, tol=1e-10, type=c("covariates","statistics"), action=c("warning","message","error"), nonident_action=action, nonvar_action=action){
+check_nonidentifiability <- function(
+  x,
+  theta,
+  model,
+  tol = 1e-10,
+  type = c("covariates", "statistics"),
+  action = c("warning", "message", "error"),
+  nonident_action = action,
+  nonvar_action = action
+) {
   type <- match.arg(type)
   nonident_action <- match.arg(nonident_action)
   nonvar_action <- match.arg(nonvar_action)
-  if(!missing(theta) && !is.null(theta)) x <- ergm.estfun(x,theta,model)
-  v <- switch(type,
-              covariates = crossprod(x),
-              statistics = cov(x)
-              )
-  nonvarying <- diag(v)==0
-  nonvarying_names <- param_names(model, canonical=FALSE, offset=FALSE)[nonvarying]
+  if (!missing(theta) && !is.null(theta)) {
+    x <- ergm.estfun(x, theta, model)
+  }
+  v <- switch(type, covariates = crossprod(x), statistics = cov(x))
+  nonvarying <- diag(v) == 0
+  nonvarying_names <- param_names(model, canonical = FALSE, offset = FALSE)[
+    nonvarying
+  ]
 
-  msg <- structure(vector("list",3), names=c("message","warning","error"))
-  if(any(nonvarying)) msg[[nonvar_action]] <- paste0("Model statistics ", paste.and(sQuote(nonvarying_names)), " are not varying. This may indicate that the observed data occupies an extreme point in the sample space or that the estimation has reached a dead-end configuration.")
+  msg <- structure(vector("list", 3), names = c("message", "warning", "error"))
+  if (any(nonvarying)) {
+    msg[[nonvar_action]] <- paste0(
+      "Model statistics ",
+      paste.and(sQuote(nonvarying_names)),
+      " are not varying. This may indicate that the observed data occupies an extreme point in the sample space or that the estimation has reached a dead-end configuration."
+    )
+  }
 
-  v <- v[!nonvarying,!nonvarying]
+  v <- v[!nonvarying, !nonvarying]
 
   lindep <- ergm_lindep(v, tol = tol)
 
-  if (nrow(lindep))
+  if (nrow(lindep)) {
     msg[[nonident_action]] <-
-      paste(c(msg[[nonident_action]],
-              paste0("The following linear dependence has been detected among the model statistics:\n",
-                     paste("  ", format(lindep), collapse = "\n"),
-                     "\nThis may indicate that the model is nonidentifiable.")),
-            collapse = " ")
+      paste(
+        c(
+          msg[[nonident_action]],
+          paste0(
+            "The following linear dependence has been detected among the model statistics:\n",
+            paste("  ", format(lindep), collapse = "\n"),
+            "\nThis may indicate that the model is nonidentifiable."
+          )
+        ),
+        collapse = " "
+      )
+  }
 
-  for(action in names(msg))
-    if(!is.null(m <- msg[[action]]))
-      switch(action,
-             error = stop(m, call.=FALSE),
-             warning = warning(m, immediate.=TRUE, call.=FALSE), # Warn immediately, so the user gets the warning before the MCMC starts.
-             message = message(m)
-           )
+  for (action in names(msg)) {
+    if (!is.null(m <- msg[[action]])) {
+      switch(
+        action,
+        error = stop(m, call. = FALSE),
+        warning = warning(m, immediate. = TRUE, call. = FALSE), # Warn immediately, so the user gets the warning before the MCMC starts.
+        message = message(m)
+      )
+    }
+  }
 
-  invisible(list(lindep = lindep, nonvarying = nonvarying, nonvarying_names = nonvarying_names))
+  invisible(list(
+    lindep = lindep,
+    nonvarying = nonvarying,
+    nonvarying_names = nonvarying_names
+  ))
 }
 
 
@@ -81,9 +111,13 @@ format.ergm_lindep <- function(x, ...) {
   format_term <- function(coeff, var_name) {
     frac <- as.character(fractions(abs(coeff)))
     var_name <- quote_var_name(var_name)
-    if (frac == "1") var_name
-    else if (frac == "0") character(0)
-    else paste0(frac, " * ", var_name)
+    if (frac == "1") {
+      var_name
+    } else if (frac == "0") {
+      character(0)
+    } else {
+      paste0(frac, " * ", var_name)
+    }
   }
 
   apply(x, 1, function(row) {
@@ -116,7 +150,12 @@ format.ergm_lindep <- function(x, ...) {
 #' @noRd
 #' @export
 print.ergm_lindep <- function(x, ...) {
-  cat(strwrppst("Detected linear dependence in ERGM sufficient statistics or estimating functions:"), "\n")
+  cat(
+    strwrppst(
+      "Detected linear dependence in ERGM sufficient statistics or estimating functions:"
+    ),
+    "\n"
+  )
   cat(strwrppst(format(x, ...), exdent = 2, parsep = "\n"))
 }
 

@@ -7,7 +7,7 @@
 #
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
-add_eattr <- function(nw, attr, f = runif){
+add_eattr <- function(nw, attr, f = runif) {
   nwn <- substitute(nw)
   nw %e% attr <- f(network.edgecount(nw, na.omit = FALSE))
 

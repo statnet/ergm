@@ -23,7 +23,7 @@
 #' @examples
 #'
 #' preproc_check_print <- function(nw, response){
-#'   ergm_preprocess_response(nw, response) 
+#'   ergm_preprocess_response(nw, response)
 #'   str(list(
 #'        valued = is.valued(nw),
 #'        el = head(as.edgelist(nw, attrname=nw%ergmlhs%"response", output="tibble"),3)
@@ -44,48 +44,64 @@
 #'
 #' # Binary from valued
 #' preproc_check_print(flomarriage, ~s>0)
-#' 
+#'
 #' # Default edge attribute mode is valued
 #' flomarriage[,] <- 0 # Empty network
 #' preproc_check_print(flomarriage, ~w*s)
-#' 
+#'
 #' # Force default edge attribute mode to binary
 #' preproc_check_print(flomarriage, ~w|TRUE)
-#' 
+#'
 #' @keywords internal
 #' @export
-ergm_preprocess_response <- function(nw, response){
+ergm_preprocess_response <- function(nw, response) {
   nwname <- deparse(substitute(nw))
   respname <- deparse(substitute(response))
 
   inplace <- exists(nwname, parent.frame()) && exists(respname, parent.frame())
 
-  clear_eattrs <- function(nw, except="na"){
-    for(a in setdiff(list.edge.attributes(nw), except))
+  clear_eattrs <- function(nw, except = "na") {
+    for (a in setdiff(list.edge.attributes(nw), except)) {
       nw <- delete.edge.attribute(nw, a)
+    }
     nw
   }
 
-  if(!is.null(response)) nw %ergmlhs% "response" <- response
-  else response <- nw %ergmlhs% "response"
+  if (!is.null(response)) {
+    nw %ergmlhs% "response" <- response
+  } else {
+    response <- nw %ergmlhs% "response"
+  }
 
-  if(is.null(response) || is.logical(response)){
+  if (is.null(response) || is.logical(response)) {
     nw <- clear_eattrs(nw)
-  }else{
+  } else {
     binary_basis <- NULL
-    if(is.character(response) && length(response)==1){
-      el <- as_tibble(nw, attrnames=response, na.rm=FALSE)
+    if (is.character(response) && length(response) == 1) {
+      el <- as_tibble(nw, attrnames = response, na.rm = FALSE)
       name <- response
-    }else if(is(response,"formula")){
-      if(length(ult(response))>1 && ult(response)[[1]]=="|"){ # I.e., RHS is a|b,
+    } else if (is(response, "formula")) {
+      if (length(ult(response)) > 1 && ult(response)[[1]] == "|") {
+        # I.e., RHS is a|b,
         binary_basis <- ult(response)[[3]] # use b as a basis, and
         ult(response) <- ult(response)[[2]] # use a as the expression.
       }
 
-      el <- as_tibble(nw, attrnames=list.edge.attributes(nw), na.rm=FALSE)
-      name <- if(length(response)==3) as.character(response[[2]]) else despace(deparse(ult(response), 500L))
-      a <- if(nrow(el)) eval(ult(response), envir=c(list(.nw=nw), as.list(el)), enclos=environment(response))
-           else c()
+      el <- as_tibble(nw, attrnames = list.edge.attributes(nw), na.rm = FALSE)
+      name <- if (length(response) == 3) {
+        as.character(response[[2]])
+      } else {
+        despace(deparse(ult(response), 500L))
+      }
+      a <- if (nrow(el)) {
+        eval(
+          ult(response),
+          envir = c(list(.nw = nw), as.list(el)),
+          enclos = environment(response)
+        )
+      } else {
+        c()
+      }
       el <- el[1:2]
       el[[name]] <- a
     }
@@ -93,18 +109,35 @@ ergm_preprocess_response <- function(nw, response){
     nw[,] <- 0
     binary <- is.logical(NVL(binary_basis, el[[name]]))
 
-    if(nrow(el)!=0L){
-      el <- el[is.na(el[[name]]) | el[[name]],]
-      el$eal <- lapply(el[[name]], if(binary) function(a) list(na=is.na(a)) else function(a) list(is.na(a),a))
-      nw <- add.edges(nw, tail=el$.tail, head=el$.head, names.eval=rep(list(c("na", if(!binary) name)), nrow(el)), vals.eval=el$eal)
+    if (nrow(el) != 0L) {
+      el <- el[is.na(el[[name]]) | el[[name]], ]
+      el$eal <- lapply(
+        el[[name]],
+        if (binary) {
+          function(a) list(na = is.na(a))
+        } else {
+          function(a) list(is.na(a), a)
+        }
+      )
+      nw <- add.edges(
+        nw,
+        tail = el$.tail,
+        head = el$.head,
+        names.eval = rep(list(c("na", if (!binary) name)), nrow(el)),
+        vals.eval = el$eal
+      )
     }
 
-    nw %ergmlhs% "response" <- response <- if(!binary) structure(name, valued=!binary)
+    nw %ergmlhs% "response" <- response <- if (!binary) {
+      structure(name, valued = !binary)
+    }
   }
 
-  if(inplace){
-    assign(nwname, nw, pos=parent.frame())
-    rm(list=respname, pos=parent.frame())
+  if (inplace) {
+    assign(nwname, nw, pos = parent.frame())
+    rm(list = respname, pos = parent.frame())
     NULL
-  }else nw
+  } else {
+    nw
+  }
 }

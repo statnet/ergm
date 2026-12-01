@@ -43,8 +43,10 @@
 #' @return \code{ergm.design} returns a [`rlebdm`] of
 #'   informative (non-missing, non fixed) dyads.
 #' @export ergm.design
-ergm.design <- function(nw, ...){
+ergm.design <- function(nw, ...) {
   basecon <- ergm_conlist(~.attributes, nw, ...)
-  misscon <- if(!is.ergm_state(nw) && network.naedgecount(nw)) ergm_conlist(~.attributes+observed, nw, ...)
-  as.rlebdm(basecon, misscon, which="informative")
+  misscon <- if (!is.ergm_state(nw) && network.naedgecount(nw)) {
+    ergm_conlist(~ .attributes + observed, nw, ...)
+  }
+  as.rlebdm(basecon, misscon, which = "informative")
 }

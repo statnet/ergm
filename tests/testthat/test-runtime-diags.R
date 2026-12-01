@@ -8,11 +8,16 @@
 #  Copyright 2003-2026 Statnet Commons
 ################################################################################
 
-o <- options(ergm.eval.loglik=FALSE)
+o <- options(ergm.eval.loglik = FALSE)
 data(florentine)
 
 test_that("runtime diagnostics", {
-  expect_error(ergm(flomarriage ~ kstar(1:2) + absdiff("wealth") + triangle,
-               control=control.ergm(MCMC.runtime.traceplot=TRUE)), NA)
+  expect_error(
+    ergm(
+      flomarriage ~ kstar(1:2) + absdiff("wealth") + triangle,
+      control = control.ergm(MCMC.runtime.traceplot = TRUE)
+    ),
+    NA
+  )
 })
 options(o)

@@ -13,11 +13,10 @@
 #             <model.matrix.pen.glm>
 #===================================================================
 
-.BernLogLik <- function(p, y, w=1){
-  stopifnot(all(y%in%c(0,1)))
-  sum(ifelse(y, log(p), log1p(-p))*w)
+.BernLogLik <- function(p, y, w = 1) {
+  stopifnot(all(y %in% c(0, 1)))
+  sum(ifelse(y, log(p), log1p(-p)) * w)
 }
-
 
 
 ###############################################################################
@@ -25,7 +24,7 @@
 # a penalized glm approach
 #
 # --PARAMETERS--
-#   formula: a formula 'y ~ x + ..', presumably y as the 'zy' returned by 
+#   formula: a formula 'y ~ x + ..', presumably y as the 'zy' returned by
 #            <ergm.pl> and x as 'xmat' returned by <ergm.pl>
 #   data   : the dataframe or environment in which to find the variables
 #            contained in 'formula'; defaults to the formula's environment.
@@ -47,7 +46,7 @@
 #   fit: a 'pen.glm' object as a list containing:
 #     coefficients     : the theta coefficients maximizing the penalized
 #                        log-likelihood
-#     alpha            : the 'alpha' above 
+#     alpha            : the 'alpha' above
 #     var              : the covariance matrix
 #     df               : the degrees of freedom
 #     loglik           : the log-likelihood corresponding to 'coefficients'
@@ -63,85 +62,108 @@
 #
 ##############################################################################
 
-ergm.pen.glm <- function(formula,
-  data, alpha = 0.05,
-  maxit = 25, maxhs = 5, epsilon = 0.0001, maxstep = 10, 
-  start=NULL,
-  weights=NULL)
-{
-  if(missing(data)) data <- environment(formula)
+ergm.pen.glm <- function(
+  formula,
+  data,
+  alpha = 0.05,
+  maxit = 25,
+  maxhs = 5,
+  epsilon = 0.0001,
+  maxstep = 10,
+  start = NULL,
+  weights = NULL
+) {
+  if (missing(data)) {
+    data <- environment(formula)
+  }
   y <- as.vector(model.extract(model.frame(formula, data = data), "response"))
   n <- length(y)
-  x <- model.matrix(formula, data = data)  # Model-Matrix
+  x <- model.matrix(formula, data = data) # Model-Matrix
 
-#  aaa <- rep(seq(along=weights),weights)
-#  x <- as.matrix(x[aaa,])
-#  y <- y[aaa]
-#  n <- length(y)
-#  weights <- y-y+1
+  #  aaa <- rep(seq(along=weights),weights)
+  #  x <- as.matrix(x[aaa,])
+  #  y <- y[aaa]
+  #  n <- length(y)
+  #  weights <- y-y+1
 
-  k <- ncol(x)  # Anzahl Effekte
+  k <- ncol(x) # Anzahl Effekte
 
   int <- 0
-  coltotest <-1:k
+  coltotest <- 1:k
 
-  if (missing(weights)) weights <- rep_len(1, n)
-  beta <- c(log((sum(y*weights)/sum((1-y)*weights))),
-            rep(0, k - 1))
-  if (!missing(start) && !is.null(start)
-      && ncol(x) == length(start) && !anyNA(start)) {
-    beta[1] <- beta[1] - sum((x %*% start)*weights)
+  if (missing(weights)) {
+    weights <- rep_len(1, n)
+  }
+  beta <- c(log((sum(y * weights) / sum((1 - y) * weights))), rep(0, k - 1))
+  if (
+    !missing(start) &&
+      !is.null(start) &&
+      ncol(x) == length(start) &&
+      !anyNA(start)
+  ) {
+    beta[1] <- beta[1] - sum((x %*% start) * weights)
   }
   iter <- 0
   pi <- expit(drop(x %*% beta))
   loglik <- .BernLogLik(pi, y, weights)
-  XW2 <- sweep(x, 1, (weights*(pi * (1 - pi)))^0.5, "*")  #### X' (W ^ 1/2)
-  Fisher <- crossprod(XW2)  #### X' W  X
+  XW2 <- sweep(x, 1, (weights * (pi * (1 - pi)))^0.5, "*") #### X' (W ^ 1/2)
+  Fisher <- crossprod(XW2) #### X' W  X
   loglik <- loglik + 0.5 * determinant(Fisher)$modulus[1]
   repeat {
-   iter <- iter + 1
-   XW2 <- sweep(x, 1, (weights*(pi * (1 - pi)))^0.5, "*") #### X' (W ^ 1/2)
-   Fisher <- crossprod(XW2)  #### X' W  X
-   covs <- sginv(Fisher, tol=.Machine$double.eps^(3/4))  ### (X' W  X) ^ -1
-#  H <- crossprod(XW2, covs) %*% XW2
-#  H <- XW2 %*% covs %*% t(XW2)
-   diagH <- map_dbl(seq_along(pi), function(i) xTAx(XW2[i, ], covs))
-#  U.star <- crossprod(x, y - pi)
-#  U.star <- crossprod(x, (y - pi)*weights)
-#  U.star <- crossprod(x, (y - pi + diagH * (0.5 - pi))*weights)
-   U.star <- crossprod(x, (y - pi)*weights + diagH * (0.5 - pi))
-   delta <- as.vector(covs %*% U.star)
-   mx <- max(abs(delta))/maxstep
-   if(mx > 1){
-    delta <- delta/mx
-   }
-   beta <- beta + delta
-   loglik.old <- loglik
-   for(halfs in 1:maxhs) {
-## Half-Steps
-    pi <- expit(drop(x %*% beta))
-    loglik <- .BernLogLik(pi, y, weights)
-    XW2 <- sweep(x, 1, (weights*(pi * (1 - pi)))^0.5, "*") #### X' (W ^ 1/2)
+    iter <- iter + 1
+    XW2 <- sweep(x, 1, (weights * (pi * (1 - pi)))^0.5, "*") #### X' (W ^ 1/2)
     Fisher <- crossprod(XW2) #### X' W  X
-    loglik <- loglik + 0.5 * determinant(Fisher)$modulus[1]
-    if(loglik > loglik.old) break
-    beta <- beta - delta * 2^( - halfs) ##beta-A enderung verkleinern
-   }
-   if(iter == maxit | sum(abs(delta)) <= epsilon){break}
+    covs <- sginv(Fisher, tol = .Machine$double.eps^(3 / 4)) ### (X' W  X) ^ -1
+    #  H <- crossprod(XW2, covs) %*% XW2
+    #  H <- XW2 %*% covs %*% t(XW2)
+    diagH <- map_dbl(seq_along(pi), function(i) xTAx(XW2[i, ], covs))
+    #  U.star <- crossprod(x, y - pi)
+    #  U.star <- crossprod(x, (y - pi)*weights)
+    #  U.star <- crossprod(x, (y - pi + diagH * (0.5 - pi))*weights)
+    U.star <- crossprod(x, (y - pi) * weights + diagH * (0.5 - pi))
+    delta <- as.vector(covs %*% U.star)
+    mx <- max(abs(delta)) / maxstep
+    if (mx > 1) {
+      delta <- delta / mx
+    }
+    beta <- beta + delta
+    loglik.old <- loglik
+    for (halfs in 1:maxhs) {
+      ## Half-Steps
+      pi <- expit(drop(x %*% beta))
+      loglik <- .BernLogLik(pi, y, weights)
+      XW2 <- sweep(x, 1, (weights * (pi * (1 - pi)))^0.5, "*") #### X' (W ^ 1/2)
+      Fisher <- crossprod(XW2) #### X' W  X
+      loglik <- loglik + 0.5 * determinant(Fisher)$modulus[1]
+      if (loglik > loglik.old) {
+        break
+      }
+      beta <- beta - delta * 2^(-halfs) ##beta-A enderung verkleinern
+    }
+    if (iter == maxit | sum(abs(delta)) <= epsilon) {
+      break
+    }
   }
 
-  fit <- list(coefficients = beta, alpha = alpha, var = covs, 
-              df = (k-int), 
-              loglik = loglik,
-              deviance = -2*loglik,
-              iter = iter, n = n, 
-              terms = colnames(x), y = y, 
-              formula = as.formula(formula), call=match.call(),
-              data = data, 
-              model.matrix = x, 
-              method = "pen.glm.fit",
-              linear.predictors=as.vector(x %*% beta))
+  fit <- list(
+    coefficients = beta,
+    alpha = alpha,
+    var = covs,
+    df = (k - int),
+    loglik = loglik,
+    deviance = -2 * loglik,
+    iter = iter,
+    n = n,
+    terms = colnames(x),
+    y = y,
+    formula = as.formula(formula),
+    call = match.call(),
+    data = data,
+    model.matrix = x,
+    method = "pen.glm.fit",
+    linear.predictors = as.vector(x %*% beta)
+  )
   class(fit) <- c("pen.glm")
-# vars <- diag(covs)
+  # vars <- diag(covs)
   fit
 }
