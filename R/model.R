@@ -147,6 +147,11 @@ ergm_model.ergm_model <- function(object, nw, ..., env=globalenv(), extra.aux=li
   model
 }
 
+
+# Generally useful:
+naux <- function(trm) NVL3(trm$auxiliaries, length(if (is(., "formula")) list_rhs.formula(.) else .), 0L)
+
+
 #' Locate and call an ERGM term and term-alike initialization functions.
 #'
 #' This is a family of helper functions that searche attached and
@@ -192,8 +197,8 @@ call.ErgmTerm <- function(term, env, nw, ..., term.options=list()){
   # If the term requests auxiliaries or is an auxiliary itself,
   # reserve space in the input vector.
   attr(out, "aux.slots") <-
-    integer(NVL3(out$auxiliaries, length(list_rhs.formula(.)), 0) + # requests auxiliaries
-            (length(out$coef.names)==0)) # is an auxiliary
+    integer(naux(out) + # requests auxiliaries
+            (length(out$coef.names)==0L)) # is an auxiliary
 
   # Ensure input vectors are of the correct storage mode. (There is no
   # checking on C level at this time.) Note that as.double() and
@@ -245,9 +250,6 @@ updatemodel.ErgmTerm <- function(model, outlist, offset=FALSE, offset.decorate=T
 c.ergm_model <- function(...){
   l <- list(...)
   o <- l[[1]]
-
-  # Generally useful:
-  naux <- function(trm) NVL3(trm$auxiliaries, length(list_rhs.formula(.)), 0L)
 
   for(m in l[-1]){
     if(is.null(m)) next
