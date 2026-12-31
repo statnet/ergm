@@ -2,9 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.dgw_sp.R
 \name{dsp-ergmTerm}
 \alias{dsp-ergmTerm}
-\alias{InitErgmTerm.ddsp}
 \alias{ddsp-ergmTerm}
-\alias{InitErgmTerm.dsp}
 \title{Directed dyadwise shared partners}
 \usage{
 # binary: ddsp(d, type="OTP")

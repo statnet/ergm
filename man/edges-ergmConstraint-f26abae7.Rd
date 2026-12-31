@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{edges-ergmConstraint}
 \alias{edges-ergmConstraint}
-\alias{InitErgmConstraint.edges}
 \title{Preserve the edge count of the given network}
 \usage{
 # edges

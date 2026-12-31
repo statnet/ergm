@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{opentriad-ergmTerm}
 \alias{opentriad-ergmTerm}
-\alias{InitErgmTerm.opentriad}
 \title{Open triads}
 \usage{
 # binary: opentriad

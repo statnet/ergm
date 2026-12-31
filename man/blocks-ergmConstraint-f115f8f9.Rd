@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{blocks-ergmConstraint}
 \alias{blocks-ergmConstraint}
-\alias{InitErgmConstraint.blocks}
 \title{Constrain blocks of dyads defined by mixing type on a vertex attribute.}
 \usage{
 # blocks(attr=NULL, levels=NULL, levels2=FALSE, b1levels=NULL, b2levels=NULL)

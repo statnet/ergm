@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{tripercent-ergmTerm}
 \alias{tripercent-ergmTerm}
-\alias{InitErgmTerm.tripercent}
 \title{Triangle percentage}
 \usage{
 # binary: tripercent(attr=NULL, diff=FALSE, levels=NULL)

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{simmelian-ergmTerm}
 \alias{simmelian-ergmTerm}
-\alias{InitErgmTerm.simmelian}
 \title{Simmelian triads}
 \usage{
 # binary: simmelian

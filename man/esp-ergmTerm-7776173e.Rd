@@ -2,9 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.dgw_sp.R
 \name{esp-ergmTerm}
 \alias{esp-ergmTerm}
-\alias{InitErgmTerm.desp}
 \alias{desp-ergmTerm}
-\alias{InitErgmTerm.esp}
 \title{Directed edgewise shared partners}
 \usage{
 # binary: desp(d, type="OTP")

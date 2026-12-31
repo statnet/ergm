@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.spcache.R
 \name{.spcache.net-ergmAuxiliary}
 \alias{.spcache.net-ergmAuxiliary}
-\alias{InitErgmTerm..spcache.net}
 \title{Shared Partner Cache}
 \usage{
 # binary: .spcache(type)

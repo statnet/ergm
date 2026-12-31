@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b1star-ergmTerm}
 \alias{b1star-ergmTerm}
-\alias{InitErgmTerm.b1star}
 \title{\eqn{k}-stars for the first mode in a bipartite network}
 \usage{
 # binary: b1star(k, attr=NULL, levels=NULL)

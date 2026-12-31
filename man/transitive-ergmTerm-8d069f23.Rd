@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{transitive-ergmTerm}
 \alias{transitive-ergmTerm}
-\alias{InitErgmTerm.transitive}
 \title{Transitive triads}
 \usage{
 # binary: transitive

@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodeifactor-ergmTerm}
 \alias{nodeifactor-ergmTerm}
-\alias{InitErgmTerm.nodeifactor}
-\alias{InitWtErgmTerm.nodeifactor}
 \title{Factor attribute effect for in-edges}
 \usage{
 # binary: nodeifactor(attr, base=1, levels=-1)

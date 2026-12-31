@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{mm-ergmTerm}
 \alias{mm-ergmTerm}
-\alias{InitErgmTerm.mm}
-\alias{InitWtErgmTerm.mm}
 \title{Mixing matrix cells and margins}
 \usage{
 # binary: mm(attrs, levels=NULL, levels2=-1)

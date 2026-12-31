@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodeicov-ergmTerm}
 \alias{nodeicov-ergmTerm}
-\alias{InitErgmTerm.nodeicov}
-\alias{InitWtErgmTerm.nodeicov}
 \title{Main effect of a covariate for in-edges}
 \usage{
 # binary: nodeicov(attr)

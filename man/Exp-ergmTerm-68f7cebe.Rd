@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Exp-ergmTerm}
 \alias{Exp-ergmTerm}
-\alias{InitErgmTerm.Exp}
-\alias{InitWtErgmTerm.Exp}
 \title{Exponentiate a network's statistic}
 \usage{
 # binary: Exp(formula)

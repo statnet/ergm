@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{odegreedist-ergmConstraint}
 \alias{odegreedist-ergmConstraint}
-\alias{InitErgmConstraint.odegreedist}
 \title{Preserve the outdegree distribution}
 \usage{
 # odegreedist

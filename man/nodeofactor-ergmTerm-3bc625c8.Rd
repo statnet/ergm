@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodeofactor-ergmTerm}
 \alias{nodeofactor-ergmTerm}
-\alias{InitErgmTerm.nodeofactor}
-\alias{InitWtErgmTerm.nodeofactor}
 \title{Factor attribute effect for out-edges}
 \usage{
 # binary: nodeofactor(attr, base=1, levels=-1)

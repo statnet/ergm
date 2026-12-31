@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{degrees-ergmConstraint}
 \alias{degrees-ergmConstraint}
-\alias{InitErgmConstraint.degrees}
-\alias{InitErgmConstraint.nodedegrees}
 \alias{nodedegrees-ergmConstraint}
 \title{Preserve the degree of each vertex of the given network}
 \usage{

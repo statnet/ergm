@@ -2,9 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.dgw_sp.R
 \name{gwesp-ergmTerm}
 \alias{gwesp-ergmTerm}
-\alias{InitErgmTerm.dgwesp}
 \alias{dgwesp-ergmTerm}
-\alias{InitErgmTerm.gwesp}
 \title{Geometrically weighted edgewise shared partner distribution}
 \usage{
 # binary: dgwesp(decay, fixed=FALSE, cutoff=30, type="OTP")

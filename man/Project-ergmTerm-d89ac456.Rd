@@ -2,10 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.projection.R
 \name{Project-ergmTerm}
 \alias{Project-ergmTerm}
-\alias{InitErgmTerm.Project}
-\alias{InitErgmTerm.Proj1}
 \alias{Proj1-ergmTerm}
-\alias{InitErgmTerm.Proj2}
 \alias{Proj2-ergmTerm}
 \title{Evaluation on a projection of a bipartite network}
 \usage{

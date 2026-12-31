@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Sum-ergmTerm}
 \alias{Sum-ergmTerm}
-\alias{InitErgmTerm.Sum}
-\alias{InitWtErgmTerm.Sum}
 \title{A sum (or an arbitrary linear combination) of one or more formulas}
 \usage{
 # binary: Sum(formulas, label)

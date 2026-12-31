@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.extra.R
 \name{concurrentties-ergmTerm}
 \alias{concurrentties-ergmTerm}
-\alias{InitErgmTerm.concurrentties}
 \title{Concurrent tie count}
 \usage{
 # binary: concurrentties(by=NULL, levels=NULL)

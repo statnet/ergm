@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.coincidence.R
 \name{coincidence-ergmTerm}
 \alias{coincidence-ergmTerm}
-\alias{InitErgmTerm.coincidence}
 \title{Coincident node count for the second mode in a bipartite (aka two-mode) network}
 \usage{
 # binary: coincidence(levels=NULL,active=0)

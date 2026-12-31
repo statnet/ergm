@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{bd-ergmConstraint}
 \alias{bd-ergmConstraint}
-\alias{InitErgmConstraint.bd}
 \title{Constrain maximum and minimum vertex degree}
 \usage{
 # bd(attribs, maxout, maxin, minout, minin)

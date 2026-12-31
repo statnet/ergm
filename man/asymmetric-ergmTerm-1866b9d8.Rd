@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{asymmetric-ergmTerm}
 \alias{asymmetric-ergmTerm}
-\alias{InitErgmTerm.asymmetric}
 \title{Asymmetric dyads}
 \usage{
 # binary: asymmetric(attr=NULL, diff=FALSE, keep=NULL, levels=NULL)

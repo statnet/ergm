@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{balance-ergmTerm}
 \alias{balance-ergmTerm}
-\alias{InitErgmTerm.balance}
 \title{Balanced triads}
 \usage{
 # binary: balance

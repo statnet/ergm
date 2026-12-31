@@ -11,6 +11,7 @@
 #' @name <%= name %>-ergmAuxiliary
 #' @rdname <%= ergm:::.term.rdname("ergmAuxiliary", name) %>
 #' @keywords internal
+#' @aliases NULL <%= name %>-ergmAuxiliary
 #' @seealso [`ergmAuxiliary`] for index of auxiliaries currently visible to the package.
 #'
 #' \Sexpr[results=rd,stage=render]{ergm:::.formatTermKeywords("ergmAuxiliary", "<%= name %>", "subsection")}

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{atleast-ergmTerm}
 \alias{atleast-ergmTerm}
-\alias{InitWtErgmTerm.atleast}
 \title{Number of dyads with values greater than or equal to a threshold}
 \usage{
 # valued: atleast(threshold=0)

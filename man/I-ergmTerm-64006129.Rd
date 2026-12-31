@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{I-ergmTerm}
 \alias{I-ergmTerm}
-\alias{InitErgmTerm.I}
-\alias{InitWtErgmTerm.I}
 \title{Substitute a formula into the model formula}
 \usage{
 # binary: I(formula)

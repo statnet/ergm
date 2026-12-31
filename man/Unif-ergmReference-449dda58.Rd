@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmReference.R
 \name{Unif-ergmReference}
 \alias{Unif-ergmReference}
-\alias{InitErgmReference.Unif}
 \title{Continuous Uniform reference}
 \usage{
 # Unif(a,b)

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b1concurrent-ergmTerm}
 \alias{b1concurrent-ergmTerm}
-\alias{InitErgmTerm.b1concurrent}
 \title{Concurrent node count for the first mode in a bipartite network}
 \usage{
 # binary: b1concurrent(by=NULL, levels=NULL)

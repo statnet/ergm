@@ -15,6 +15,7 @@
 #' \if{text}{\Sexpr[results=rd,stage=render]{ergm:::.formatProposalsText(ergm:::.buildProposalsList(proposal="<%= name %>"))}}
 #' \if{latex}{\Sexpr[results=rd,stage=render]{ergm:::.formatProposalsLatex(ergm:::.buildProposalsList(proposal="<%= name %>"))}}
 #' @keywords internal
+#' @aliases NULL <%= name %>-ergmProposal
 #' @seealso [`ergmProposal`] for index of proposals currently visible to the package.
 #'
 #' \Sexpr[results=rd,stage=render]{ergm:::.formatTermKeywords("ergmProposal", "<%= name %>", "subsection")}

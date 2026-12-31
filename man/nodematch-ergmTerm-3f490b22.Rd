@@ -2,9 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodematch-ergmTerm}
 \alias{nodematch-ergmTerm}
-\alias{InitErgmTerm.nodematch}
-\alias{InitWtErgmTerm.nodematch}
-\alias{InitWtErgmTerm.match}
 \alias{match-ergmTerm}
 \title{Uniform homophily and differential homophily}
 \usage{

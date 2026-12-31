@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{dyadnoise-ergmConstraint}
 \alias{dyadnoise-ergmConstraint}
-\alias{InitErgmConstraint.dyadnoise}
 \title{A soft constraint to adjust the sampled distribution for
 dyad-level noise with known perturbation probabilities}
 \usage{

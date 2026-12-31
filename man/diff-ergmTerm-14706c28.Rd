@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{diff-ergmTerm}
 \alias{diff-ergmTerm}
-\alias{InitErgmTerm.diff}
-\alias{InitWtErgmTerm.diff}
 \title{Difference}
 \usage{
 # binary: diff(attr, pow=1, dir="t-h", sign.action="identity")

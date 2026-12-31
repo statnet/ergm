@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{idegrange-ergmTerm}
 \alias{idegrange-ergmTerm}
-\alias{InitErgmTerm.idegrange}
 \title{In-degree range}
 \usage{
 # binary: idegrange(from, to=+Inf, by=NULL, homophily=FALSE, levels=NULL)

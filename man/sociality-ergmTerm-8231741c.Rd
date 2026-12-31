@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{sociality-ergmTerm}
 \alias{sociality-ergmTerm}
-\alias{InitErgmTerm.sociality}
-\alias{InitWtErgmTerm.sociality}
 \title{Undirected degree}
 \usage{
 # binary: sociality(attr=NULL, base=1, levels=NULL, nodes=-1)

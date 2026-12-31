@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{b2degrees-ergmConstraint}
 \alias{b2degrees-ergmConstraint}
-\alias{InitErgmConstraint.b2degrees}
 \title{Preserve the receiver degree for bipartite networks}
 \usage{
 # b2degrees

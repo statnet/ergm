@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{degree-ergmTerm}
 \alias{degree-ergmTerm}
-\alias{InitErgmTerm.degree}
 \title{Degree}
 \usage{
 # binary: degree(d, by=NULL, homophily=FALSE, levels=NULL)

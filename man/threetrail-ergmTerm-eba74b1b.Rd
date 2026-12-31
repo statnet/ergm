@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{threetrail-ergmTerm}
 \alias{threetrail-ergmTerm}
-\alias{InitErgmTerm.threetrail}
-\alias{InitErgmTerm.threepath}
 \alias{threepath-ergmTerm}
 \title{Three-trails}
 \usage{

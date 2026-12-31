@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.transitiveties.R
 \name{transitiveties-ergmTerm}
 \alias{transitiveties-ergmTerm}
-\alias{InitErgmTerm.transitiveties}
 \title{Transitive ties}
 \usage{
 # binary: transitiveties(attr=NULL, levels=NULL)

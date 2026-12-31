@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{odegrees-ergmConstraint}
 \alias{odegrees-ergmConstraint}
-\alias{InitErgmConstraint.odegrees}
 \title{Preserve outdegree for directed networks}
 \usage{
 # odegrees

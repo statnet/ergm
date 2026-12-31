@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{odegrange-ergmTerm}
 \alias{odegrange-ergmTerm}
-\alias{InitErgmTerm.odegrange}
 \title{Out-degree range}
 \usage{
 # binary: odegrange(from, to=+Inf, by=NULL, homophily=FALSE, levels=NULL)

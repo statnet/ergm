@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{cyclicalweights-ergmTerm}
 \alias{cyclicalweights-ergmTerm}
-\alias{InitWtErgmTerm.cyclicalweights}
 \title{Cyclical weights}
 \usage{
 # valued: cyclicalweights(twopath="min", combine="max", affect="min")

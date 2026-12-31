@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{altkstar-ergmTerm}
 \alias{altkstar-ergmTerm}
-\alias{InitErgmTerm.altkstar}
 \title{Alternating \eqn{k}-star}
 \usage{
 # binary: altkstar(lambda,

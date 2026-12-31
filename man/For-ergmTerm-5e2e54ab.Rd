@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{For-ergmTerm}
 \alias{For-ergmTerm}
-\alias{InitErgmTerm.For}
-\alias{InitWtErgmTerm.For}
 \title{A \code{\link{for}} operator for terms}
 \usage{
 # binary: For(...)

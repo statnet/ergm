@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{edgecov-ergmTerm}
 \alias{edgecov-ergmTerm}
-\alias{InitErgmTerm.edgecov}
-\alias{InitWtErgmTerm.edgecov}
 \title{Edge covariate}
 \usage{
 # binary: edgecov(x, attrname=NULL)

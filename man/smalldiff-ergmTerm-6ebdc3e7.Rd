@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{smalldiff-ergmTerm}
 \alias{smalldiff-ergmTerm}
-\alias{InitErgmTerm.smalldiff}
 \title{Number of ties between actors with similar attribute values}
 \usage{
 # binary: smalldiff(attr, cutoff)

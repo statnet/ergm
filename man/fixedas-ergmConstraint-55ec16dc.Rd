@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{fixedas-ergmConstraint}
 \alias{fixedas-ergmConstraint}
-\alias{InitErgmConstraint.fixedas}
 \title{Fix specific dyads}
 \usage{
 # fixedas(fixed.dyads, present, absent)

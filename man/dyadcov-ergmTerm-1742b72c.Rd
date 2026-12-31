@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{dyadcov-ergmTerm}
 \alias{dyadcov-ergmTerm}
-\alias{InitErgmTerm.dyadcov}
 \title{Dyadic covariate}
 \usage{
 # binary: dyadcov(x, attrname=NULL)

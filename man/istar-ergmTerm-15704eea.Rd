@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{istar-ergmTerm}
 \alias{istar-ergmTerm}
-\alias{InitErgmTerm.istar}
 \title{In-stars}
 \usage{
 # binary: istar(k, attr=NULL, levels=NULL)

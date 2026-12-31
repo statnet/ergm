@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{concurrent-ergmTerm}
 \alias{concurrent-ergmTerm}
-\alias{InitErgmTerm.concurrent}
 \title{Concurrent node count}
 \usage{
 # binary: concurrent(by=NULL, levels=NULL)

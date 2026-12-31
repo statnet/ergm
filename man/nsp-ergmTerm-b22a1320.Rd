@@ -2,9 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.dgw_sp.R
 \name{nsp-ergmTerm}
 \alias{nsp-ergmTerm}
-\alias{InitErgmTerm.dnsp}
 \alias{dnsp-ergmTerm}
-\alias{InitErgmTerm.nsp}
 \title{Directed non-edgewise shared partners}
 \usage{
 # binary: dnsp(d, type="OTP")

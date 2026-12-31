@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{idegrees-ergmConstraint}
 \alias{idegrees-ergmConstraint}
-\alias{InitErgmConstraint.idegrees}
 \title{Preserve indegree for directed networks}
 \usage{
 # idegrees

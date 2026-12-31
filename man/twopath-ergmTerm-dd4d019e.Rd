@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{twopath-ergmTerm}
 \alias{twopath-ergmTerm}
-\alias{InitErgmTerm.twopath}
 \title{2-Paths}
 \usage{
 # binary: twopath

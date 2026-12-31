@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{sender-ergmTerm}
 \alias{sender-ergmTerm}
-\alias{InitErgmTerm.sender}
-\alias{InitWtErgmTerm.sender}
 \title{Sender effect}
 \usage{
 # binary: sender(base=1, nodes=-1)

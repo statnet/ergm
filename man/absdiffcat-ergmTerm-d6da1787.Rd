@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{absdiffcat-ergmTerm}
 \alias{absdiffcat-ergmTerm}
-\alias{InitErgmTerm.absdiffcat}
-\alias{InitWtErgmTerm.absdiffcat}
 \title{Categorical absolute difference in nodal attribute}
 \usage{
 # binary: absdiffcat(attr,

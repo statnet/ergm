@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.diversity.R
 \name{b1factordistinct-ergmTerm}
 \alias{b1factordistinct-ergmTerm}
-\alias{InitErgmTerm.b1factordistinct}
 \title{Number of distinct neighbor types for the first node}
 \usage{
 # binary: b1factordistinct(attr, levels=TRUE)

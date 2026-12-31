@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{b1degrees-ergmConstraint}
 \alias{b1degrees-ergmConstraint}
-\alias{InitErgmConstraint.b1degrees}
 \title{Preserve the actor degree for bipartite networks}
 \usage{
 # b1degrees

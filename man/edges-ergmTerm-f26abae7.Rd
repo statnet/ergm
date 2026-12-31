@@ -2,10 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{edges-ergmTerm}
 \alias{edges-ergmTerm}
-\alias{InitErgmTerm.edges}
-\alias{InitWtErgmTerm.nonzero}
 \alias{nonzero-ergmTerm}
-\alias{InitWtErgmTerm.edges}
 \title{Number of edges in the network}
 \usage{
 # binary: edges

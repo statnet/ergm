@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.operator.R
 \name{B-ergmTerm}
 \alias{B-ergmTerm}
-\alias{InitWtErgmTerm.B}
 \title{Wrap binary terms for use in valued models}
 \usage{
 # valued: B(formula, form)

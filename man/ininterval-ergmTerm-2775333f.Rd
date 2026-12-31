@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{ininterval-ergmTerm}
 \alias{ininterval-ergmTerm}
-\alias{InitWtErgmTerm.ininterval}
 \title{Number of dyads whose values are in an interval}
 \usage{
 # valued: ininterval(lower=-Inf, upper=+Inf, open=c(TRUE,TRUE))

@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{ctriple-ergmTerm}
 \alias{ctriple-ergmTerm}
-\alias{InitErgmTerm.ctriple}
-\alias{InitErgmTerm.ctriad}
 \alias{ctriad-ergmTerm}
 \title{Cyclic triples}
 \usage{

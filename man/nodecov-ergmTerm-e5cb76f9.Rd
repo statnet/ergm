@@ -2,11 +2,7 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodecov-ergmTerm}
 \alias{nodecov-ergmTerm}
-\alias{InitErgmTerm.nodecov}
-\alias{InitErgmTerm.nodemain}
 \alias{nodemain-ergmTerm}
-\alias{InitWtErgmTerm.nodecov}
-\alias{InitWtErgmTerm.nodemain}
 \title{Main effect of a covariate}
 \usage{
 # binary: nodecov(attr)

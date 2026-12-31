@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.blockdiag.R
 \name{blockdiag-ergmConstraint}
 \alias{blockdiag-ergmConstraint}
-\alias{InitErgmConstraint.blockdiag}
 \title{Block-diagonal structure constraint}
 \usage{
 # blockdiag(attr, noncontig = "merge")

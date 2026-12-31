@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{transitiveweights-ergmTerm}
 \alias{transitiveweights-ergmTerm}
-\alias{InitWtErgmTerm.transitiveweights}
 \title{Transitive weights}
 \usage{
 # valued: transitiveweights(twopath="min", combine="max", affect="min")

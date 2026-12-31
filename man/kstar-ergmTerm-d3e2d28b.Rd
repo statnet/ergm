@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{kstar-ergmTerm}
 \alias{kstar-ergmTerm}
-\alias{InitErgmTerm.kstar}
 \title{\eqn{k}-stars}
 \usage{
 # binary: kstar(k, attr=NULL, levels=NULL)

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{idegree-ergmTerm}
 \alias{idegree-ergmTerm}
-\alias{InitErgmTerm.idegree}
 \title{In-degree}
 \usage{
 # binary: idegree(d, by=NULL, homophily=FALSE, levels=NULL)

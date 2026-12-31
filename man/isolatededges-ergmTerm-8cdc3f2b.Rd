@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{isolatededges-ergmTerm}
 \alias{isolatededges-ergmTerm}
-\alias{InitErgmTerm.isolatededges}
 \title{Isolated edges}
 \usage{
 # binary: isolatededges

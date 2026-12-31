@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{fixallbut-ergmConstraint}
 \alias{fixallbut-ergmConstraint}
-\alias{InitErgmConstraint.fixallbut}
 \title{Preserve the dyad status in all but the given edges}
 \usage{
 # fixallbut(free.dyads)

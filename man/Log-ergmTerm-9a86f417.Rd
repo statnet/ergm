@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Log-ergmTerm}
 \alias{Log-ergmTerm}
-\alias{InitErgmTerm.Log}
-\alias{InitWtErgmTerm.Log}
 \title{Take a natural logarithm of a network's statistic}
 \usage{
 # binary: Log(formula, log0=-1/sqrt(.Machine$double.eps))

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{triadcensus-ergmTerm}
 \alias{triadcensus-ergmTerm}
-\alias{InitErgmTerm.triadcensus}
 \title{Triad census}
 \usage{
 # binary: triadcensus(levels)

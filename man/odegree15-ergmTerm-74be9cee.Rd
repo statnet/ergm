@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{odegree1.5-ergmTerm}
 \alias{odegree1.5-ergmTerm}
-\alias{InitErgmTerm.odegree1.5}
 \title{Out-degree to the 3/2 power}
 \usage{
 # binary: odegree1.5

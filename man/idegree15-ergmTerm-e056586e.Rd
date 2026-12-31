@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{idegree1.5-ergmTerm}
 \alias{idegree1.5-ergmTerm}
-\alias{InitErgmTerm.idegree1.5}
 \title{In-degree to the 3/2 power}
 \usage{
 # binary: idegree1.5

@@ -10,6 +10,7 @@
 #' <% name <- if(startsWith(name, "'")) substr(name, 2, 1000) else name %>
 #' @name <%= name %>-ergmTerm
 #' @rdname <%= ergm:::.term.rdname("ergmTerm", name) %>
+#' @aliases NULL <%= name %>-ergmTerm
 #' @seealso [`ergmTerm`] for index of model terms currently visible to the package.
 #'
 #' \Sexpr[results=rd,stage=render]{ergm:::.formatTermKeywords("ergmTerm", "<%= name %>", "subsection")}

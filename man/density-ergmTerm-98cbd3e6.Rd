@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{density-ergmTerm}
 \alias{density-ergmTerm}
-\alias{InitErgmTerm.density}
 \title{Density}
 \usage{
 # binary: density

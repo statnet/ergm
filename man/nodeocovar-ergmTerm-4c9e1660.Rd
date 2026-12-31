@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{nodeocovar-ergmTerm}
 \alias{nodeocovar-ergmTerm}
-\alias{InitWtErgmTerm.nodeocovar}
 \title{Covariance of out-dyad values incident on each actor}
 \usage{
 # valued: nodeocovar(center, transform)

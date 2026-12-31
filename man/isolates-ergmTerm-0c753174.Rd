@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{isolates-ergmTerm}
 \alias{isolates-ergmTerm}
-\alias{InitErgmTerm.isolates}
 \title{Isolates}
 \usage{
 # binary: isolates

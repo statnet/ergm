@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{gwb1dsp-ergmTerm}
 \alias{gwb1dsp-ergmTerm}
-\alias{InitErgmTerm.gwb1dsp}
 \title{Geometrically weighted dyadwise shared partner distribution for dyads in the first bipartition}
 \usage{
 # binary: gwb1dsp(decay=0, fixed=FALSE, cutoff=30)

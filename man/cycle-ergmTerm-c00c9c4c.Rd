@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{cycle-ergmTerm}
 \alias{cycle-ergmTerm}
-\alias{InitErgmTerm.cycle}
 \title{k-Cycle Census}
 \usage{
 # binary: cycle(k, semi=FALSE)

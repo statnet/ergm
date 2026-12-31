@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Prod-ergmTerm}
 \alias{Prod-ergmTerm}
-\alias{InitErgmTerm.Prod}
-\alias{InitWtErgmTerm.Prod}
 \title{A product (or an arbitrary power combination) of one or more formulas}
 \usage{
 # binary: Prod(formulas, label)

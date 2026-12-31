@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{degreedist-ergmConstraint}
 \alias{degreedist-ergmConstraint}
-\alias{InitErgmConstraint.degreedist}
 \title{Preserve the degree distribution of the given network}
 \usage{
 # degreedist

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{degcrossprod-ergmTerm}
 \alias{degcrossprod-ergmTerm}
-\alias{InitErgmTerm.degcrossprod}
 \title{Degree Cross-Product}
 \usage{
 # binary: degcrossprod

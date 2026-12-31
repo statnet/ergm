@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{sum-ergmTerm}
 \alias{sum-ergmTerm}
-\alias{InitWtErgmTerm.sum}
 \title{Sum of dyad values (optionally taken to a power)}
 \usage{
 # valued: sum(pow=1)

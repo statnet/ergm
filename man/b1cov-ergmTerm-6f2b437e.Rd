@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{b1cov-ergmTerm}
 \alias{b1cov-ergmTerm}
-\alias{InitErgmTerm.b1cov}
-\alias{InitWtErgmTerm.b1cov}
 \title{Main effect of a covariate for the first mode in a bipartite network}
 \usage{
 # binary: b1cov(attr)

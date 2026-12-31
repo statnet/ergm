@@ -1,5 +1,5 @@
 Package: ergm
-Version: 4.13.0-8277
+Version: 4.13.0-8280
 Date: 2026-12-31
 Title: Fit, Simulate and Diagnose Exponential-Family Models for Networks
 Authors@R: c(

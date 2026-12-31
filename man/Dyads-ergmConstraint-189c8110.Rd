@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.operator.R
 \name{Dyads-ergmConstraint}
 \alias{Dyads-ergmConstraint}
-\alias{InitErgmConstraint.Dyads}
 \title{Constrain fixed or varying dyad-independent terms}
 \usage{
 # Dyads(fix=NULL, vary=NULL)

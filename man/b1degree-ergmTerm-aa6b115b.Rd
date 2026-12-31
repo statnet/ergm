@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b1degree-ergmTerm}
 \alias{b1degree-ergmTerm}
-\alias{InitErgmTerm.b1degree}
 \title{Degree for the first mode in a bipartite network}
 \usage{
 # binary: b1degree(d, by=NULL, levels=NULL)

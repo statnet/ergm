@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{m2star-ergmTerm}
 \alias{m2star-ergmTerm}
-\alias{InitErgmTerm.m2star}
 \title{Mixed 2-stars, a.k.a 2-paths}
 \usage{
 # binary: m2star

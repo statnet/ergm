@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.diversity.R
 \name{nodeocovrange-ergmTerm}
 \alias{nodeocovrange-ergmTerm}
-\alias{InitErgmTerm.nodeocovrange}
 \title{Range of covariate values for out-neighbors of a node}
 \usage{
 # binary: nodeocovrange(attr)

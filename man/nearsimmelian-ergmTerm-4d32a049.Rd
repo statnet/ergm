@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{nearsimmelian-ergmTerm}
 \alias{nearsimmelian-ergmTerm}
-\alias{InitErgmTerm.nearsimmelian}
 \title{Near simmelian triads}
 \usage{
 # binary: nearsimmelian

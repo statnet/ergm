@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{observed-ergmConstraint}
 \alias{observed-ergmConstraint}
-\alias{InitErgmConstraint.observed}
 \title{Preserve the observed dyads of the given network}
 \usage{
 # observed

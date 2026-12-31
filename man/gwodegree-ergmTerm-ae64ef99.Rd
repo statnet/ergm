@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{gwodegree-ergmTerm}
 \alias{gwodegree-ergmTerm}
-\alias{InitErgmTerm.gwodegree}
 \title{Geometrically weighted out-degree distribution}
 \usage{
 # binary: gwodegree(decay, fixed=FALSE, attr=NULL, cutoff=30, levels=NULL)

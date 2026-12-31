@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodemix-ergmTerm}
 \alias{nodemix-ergmTerm}
-\alias{InitErgmTerm.nodemix}
-\alias{InitWtErgmTerm.nodemix}
 \title{Nodal attribute mixing}
 \usage{
 # binary: nodemix(attr, base=NULL, b1levels=NULL, b2levels=NULL, levels=NULL, levels2=-1)

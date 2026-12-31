@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Symmetrize-ergmTerm}
 \alias{Symmetrize-ergmTerm}
-\alias{InitErgmTerm.Symmetrize}
-\alias{InitWtErgmTerm.Symmetrize}
 \title{Evaluation on symmetrized (undirected) network}
 \usage{
 # binary: Symmetrize(formula, rule="weak")

@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.R
 \name{cyclicalties-ergmTerm}
 \alias{cyclicalties-ergmTerm}
-\alias{InitErgmTerm.cyclicalties}
-\alias{InitWtErgmTerm.cyclicalties}
 \title{Cyclical ties}
 \usage{
 # binary: cyclicalties(attr=NULL, levels=NULL)

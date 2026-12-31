@@ -10,6 +10,7 @@
 #' <% name <- if(startsWith(name, "'")) substr(name, 2, 1000) else name %>
 #' @name <%= name %>-ergmConstraint
 #' @rdname <%= ergm:::.term.rdname("ergmConstraint", name) %>
+#' @aliases NULL <%= name %>-ergmConstraint
 #' @seealso [`ergmConstraint`] for index of constraints and hints currently visible to the package.
 #'
 #' \Sexpr[results=rd,stage=render]{ergm:::.formatTermKeywords("ergmConstraint", "<%= name %>", "subsection")}

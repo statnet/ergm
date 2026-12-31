@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.blockop.R
 \name{NodematchFilter-ergmTerm}
 \alias{NodematchFilter-ergmTerm}
-\alias{InitErgmTerm.NodematchFilter}
 \title{Filtering on nodematch}
 \usage{
 # binary: NodematchFilter(formula, attrname)

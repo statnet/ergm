@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodeocov-ergmTerm}
 \alias{nodeocov-ergmTerm}
-\alias{InitErgmTerm.nodeocov}
-\alias{InitWtErgmTerm.nodeocov}
 \title{Main effect of a covariate for out-edges}
 \usage{
 # binary: nodeocov(attr)

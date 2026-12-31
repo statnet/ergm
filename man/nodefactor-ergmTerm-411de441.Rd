@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{nodefactor-ergmTerm}
 \alias{nodefactor-ergmTerm}
-\alias{InitErgmTerm.nodefactor}
-\alias{InitWtErgmTerm.nodefactor}
 \title{Factor attribute effect}
 \usage{
 # binary: nodefactor(attr, base=1, levels=-1)

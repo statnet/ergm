@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.operator.R
 \name{ChangeStats-ergmConstraint}
 \alias{ChangeStats-ergmConstraint}
-\alias{InitErgmConstraint.ChangeStats}
 \title{Specified statistics must remain constant}
 \usage{
 # ChangeStats(fix, check_dind = TRUE)

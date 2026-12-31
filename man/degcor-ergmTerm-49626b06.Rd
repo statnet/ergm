@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{degcor-ergmTerm}
 \alias{degcor-ergmTerm}
-\alias{InitErgmTerm.degcor}
 \title{Degree Correlation}
 \usage{
 # binary: degcor

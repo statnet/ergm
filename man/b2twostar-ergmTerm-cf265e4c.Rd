@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b2twostar-ergmTerm}
 \alias{b2twostar-ergmTerm}
-\alias{InitErgmTerm.b2twostar}
 \title{Two-star census for central nodes centered on the second mode of a bipartite network}
 \usage{
 # binary: b2twostar(b1attr, b2attr, base=NULL, b1levels=NULL, b2levels=NULL, levels2=NULL)

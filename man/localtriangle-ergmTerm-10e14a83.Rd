@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{localtriangle-ergmTerm}
 \alias{localtriangle-ergmTerm}
-\alias{InitErgmTerm.localtriangle}
 \title{Triangles within neighborhoods}
 \usage{
 # binary: localtriangle(x)

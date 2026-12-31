@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Label-ergmTerm}
 \alias{Label-ergmTerm}
-\alias{InitErgmTerm.Label}
-\alias{InitWtErgmTerm.Label}
 \title{Modify terms' coefficient names}
 \usage{
 # binary: Label(formula, label, pos)

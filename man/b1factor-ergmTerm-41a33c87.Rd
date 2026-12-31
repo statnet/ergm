@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{b1factor-ergmTerm}
 \alias{b1factor-ergmTerm}
-\alias{InitErgmTerm.b1factor}
-\alias{InitWtErgmTerm.b1factor}
 \title{Factor attribute effect for the first mode in a bipartite network}
 \usage{
 # binary: b1factor(attr, base=1, levels=-1)

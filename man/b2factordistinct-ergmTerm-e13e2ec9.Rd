@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.diversity.R
 \name{b2factordistinct-ergmTerm}
 \alias{b2factordistinct-ergmTerm}
-\alias{InitErgmTerm.b2factordistinct}
 \title{Number of distinct neighbor types for the second mode}
 \usage{
 # binary: b2factordistinct(attr, levels=TRUE)

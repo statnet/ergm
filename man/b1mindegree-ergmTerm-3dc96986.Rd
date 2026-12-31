@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.bipartite.degree.R
 \name{b1mindegree-ergmTerm}
 \alias{b1mindegree-ergmTerm}
-\alias{InitErgmTerm.b1mindegree}
 \title{Minimum degree for the first mode in a bipartite network}
 \usage{
 # binary: b1mindegree(d)

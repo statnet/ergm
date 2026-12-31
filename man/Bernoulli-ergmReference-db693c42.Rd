@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmReference.R
 \name{Bernoulli-ergmReference}
 \alias{Bernoulli-ergmReference}
-\alias{InitErgmReference.Bernoulli}
 \title{Bernoulli reference}
 \usage{
 # Bernoulli

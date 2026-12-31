@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{atmost-ergmTerm}
 \alias{atmost-ergmTerm}
-\alias{InitWtErgmTerm.atmost}
 \title{Number of dyads with values less than or equal to a threshold}
 \usage{
 # valued: atmost(threshold=0)

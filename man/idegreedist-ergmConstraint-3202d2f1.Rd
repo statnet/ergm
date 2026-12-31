@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{idegreedist-ergmConstraint}
 \alias{idegreedist-ergmConstraint}
-\alias{InitErgmConstraint.idegreedist}
 \title{Preserve the indegree distribution}
 \usage{
 # idegreedist

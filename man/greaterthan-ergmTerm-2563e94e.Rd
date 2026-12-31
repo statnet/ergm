@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{greaterthan-ergmTerm}
 \alias{greaterthan-ergmTerm}
-\alias{InitWtErgmTerm.greaterthan}
 \title{Number of dyads with values strictly greater than a threshold}
 \usage{
 # valued: greaterthan(threshold=0)

@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{attrcov-ergmTerm}
 \alias{attrcov-ergmTerm}
-\alias{InitErgmTerm.attrcov}
-\alias{InitWtErgmTerm.attrcov}
 \title{Edge covariate by attribute pairing}
 \usage{
 # binary: attrcov(attr, mat)

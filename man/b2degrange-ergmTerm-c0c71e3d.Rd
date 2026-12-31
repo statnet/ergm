@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b2degrange-ergmTerm}
 \alias{b2degrange-ergmTerm}
-\alias{InitErgmTerm.b2degrange}
 \title{Degree range for the second mode in a bipartite network}
 \usage{
 # binary: b2degrange(from, to=+Inf, by=NULL, homophily=FALSE, levels=NULL)

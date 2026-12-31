@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{mutual-ergmTerm}
 \alias{mutual-ergmTerm}
-\alias{InitErgmTerm.mutual}
-\alias{InitWtErgmTerm.mutual}
 \title{Mutuality}
 \usage{
 # binary: mutual(same=NULL, by=NULL, diff=FALSE, keep=NULL, levels=NULL)

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{meandeg-ergmTerm}
 \alias{meandeg-ergmTerm}
-\alias{InitErgmTerm.meandeg}
 \title{Mean vertex degree}
 \usage{
 # binary: meandeg

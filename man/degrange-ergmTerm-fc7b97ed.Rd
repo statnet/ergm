@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{degrange-ergmTerm}
 \alias{degrange-ergmTerm}
-\alias{InitErgmTerm.degrange}
 \title{Degree range}
 \usage{
 # binary: degrange(from, to=+Inf, by=NULL, homophily=FALSE, levels=NULL)

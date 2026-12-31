@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{receiver-ergmTerm}
 \alias{receiver-ergmTerm}
-\alias{InitErgmTerm.receiver}
-\alias{InitWtErgmTerm.receiver}
 \title{Receiver effect}
 \usage{
 # binary: receiver(base=1, nodes=-1)

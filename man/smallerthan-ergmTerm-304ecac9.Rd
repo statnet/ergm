@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitWtErgmTerm.R
 \name{smallerthan-ergmTerm}
 \alias{smallerthan-ergmTerm}
-\alias{InitWtErgmTerm.smallerthan}
 \title{Number of dyads with values strictly smaller than a threshold}
 \usage{
 # valued: smallerthan(threshold=0)

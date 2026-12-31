@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{egocentric-ergmConstraint}
 \alias{egocentric-ergmConstraint}
-\alias{InitErgmConstraint.egocentric}
 \title{Preserve values of dyads incident on vertices with given attribute}
 \usage{
 # egocentric(attr=NULL, direction="both")

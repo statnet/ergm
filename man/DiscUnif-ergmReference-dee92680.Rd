@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmReference.R
 \name{DiscUnif-ergmReference}
 \alias{DiscUnif-ergmReference}
-\alias{InitErgmReference.DiscUnif}
 \title{Discrete Uniform reference}
 \usage{
 # DiscUnif(a,b)

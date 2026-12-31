@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.operator.R
 \name{I-ergmConstraint}
 \alias{I-ergmConstraint}
-\alias{InitErgmConstraint.I}
 \title{Substitute a formula into the constraints formula}
 \usage{
 # I(formula)

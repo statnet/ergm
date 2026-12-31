@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b2starmix-ergmTerm}
 \alias{b2starmix-ergmTerm}
-\alias{InitErgmTerm.b2starmix}
 \title{Mixing matrix for \eqn{k}-stars centered on the second mode of a bipartite network}
 \usage{
 # binary: b2starmix(k, attr, base=NULL, diff=TRUE)

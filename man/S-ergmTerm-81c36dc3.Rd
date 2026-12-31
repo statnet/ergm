@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.operator.R
 \name{S-ergmTerm}
 \alias{S-ergmTerm}
-\alias{InitErgmTerm.S}
-\alias{InitWtErgmTerm.S}
 \title{Evaluation on an induced subgraph}
 \usage{
 # binary: S(formula, attrs)

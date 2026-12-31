@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{simmelianties-ergmTerm}
 \alias{simmelianties-ergmTerm}
-\alias{InitErgmTerm.simmelianties}
 \title{Ties in simmelian triads}
 \usage{
 # binary: simmelianties

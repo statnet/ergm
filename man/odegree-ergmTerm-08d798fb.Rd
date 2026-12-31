@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{odegree-ergmTerm}
 \alias{odegree-ergmTerm}
-\alias{InitErgmTerm.odegree}
 \title{Out-degree}
 \usage{
 # binary: odegree(d, by=NULL, homophily=FALSE, levels=NULL)

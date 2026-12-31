@@ -3,14 +3,8 @@
 %   R/InitWtErgmTerm.operator.R
 \name{Curve-ergmTerm}
 \alias{Curve-ergmTerm}
-\alias{InitErgmTerm.Curve}
-\alias{InitErgmTerm.Parametrise}
 \alias{Parametrise-ergmTerm}
-\alias{InitErgmTerm.Parametrize}
 \alias{Parametrize-ergmTerm}
-\alias{InitWtErgmTerm.Curve}
-\alias{InitWtErgmTerm.Parametrise}
-\alias{InitWtErgmTerm.Parametrize}
 \title{Impose a curved structure on term parameters}
 \usage{
 # binary: Curve(formula, params, map, gradient=NULL, minpar=-Inf, maxpar=+Inf, cov=NULL)

@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.operator.R
 \name{F-ergmTerm}
 \alias{F-ergmTerm}
-\alias{InitErgmTerm.F}
 \title{Filtering on arbitrary one-term model}
 \usage{
 # binary: F(formula, filter)

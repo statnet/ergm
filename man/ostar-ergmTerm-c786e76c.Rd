@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{ostar-ergmTerm}
 \alias{ostar-ergmTerm}
-\alias{InitErgmTerm.ostar}
 \title{k-Outstars}
 \usage{
 # binary: ostar(k, attr=NULL, levels=NULL)

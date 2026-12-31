@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmReference.R
 \name{StdNormal-ergmReference}
 \alias{StdNormal-ergmReference}
-\alias{InitErgmReference.StdNormal}
 \title{Standard Normal reference}
 \usage{
 # StdNormal

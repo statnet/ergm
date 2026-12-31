@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.operator.R
 \name{Offset-ergmTerm}
 \alias{Offset-ergmTerm}
-\alias{InitErgmTerm.Offset}
 \title{Terms with fixed coefficients}
 \usage{
 # binary: Offset(formula, coef, which)

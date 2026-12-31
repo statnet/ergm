@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{ttriple-ergmTerm}
 \alias{ttriple-ergmTerm}
-\alias{InitErgmTerm.ttriple}
-\alias{InitErgmTerm.ttriad}
 \alias{ttriad-ergmTerm}
 \title{Transitive triples}
 \usage{

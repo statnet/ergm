@@ -2,8 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R, R/InitWtErgmTerm.R
 \name{b2sociality-ergmTerm}
 \alias{b2sociality-ergmTerm}
-\alias{InitErgmTerm.b2sociality}
-\alias{InitWtErgmTerm.b2sociality}
 \title{Degree}
 \usage{
 # binary: b2sociality(nodes=-1)

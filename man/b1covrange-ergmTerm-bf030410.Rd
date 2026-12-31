@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.diversity.R
 \name{b1covrange-ergmTerm}
 \alias{b1covrange-ergmTerm}
-\alias{InitErgmTerm.b1covrange}
 \title{Range of covariate values for neighbors of a mode-1 node}
 \usage{
 # binary: nodecovrange(attr)

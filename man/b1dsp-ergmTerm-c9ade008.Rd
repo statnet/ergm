@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{b1dsp-ergmTerm}
 \alias{b1dsp-ergmTerm}
-\alias{InitErgmTerm.b1dsp}
 \title{Dyadwise shared partners for dyads in the first bipartition}
 \usage{
 # binary: b1dsp(d)

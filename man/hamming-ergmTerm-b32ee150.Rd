@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.R
 \name{hamming-ergmTerm}
 \alias{hamming-ergmTerm}
-\alias{InitErgmTerm.hamming}
 \title{Hamming distance}
 \usage{
 # binary: hamming(x, cov, attrname=NULL, defaultweight = NULL)
