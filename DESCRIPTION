@@ -1,6 +1,6 @@
 Package: ergm
-Version: 4.13.0-8274
-Date: 2026-12-29
+Version: 4.13.0-8275
+Date: 2026-12-31
 Title: Fit, Simulate and Diagnose Exponential-Family Models for Networks
 Authors@R: c(
              person(c("Mark", "S."), "Handcock", role=c("aut"), email="handcock@stat.ucla.edu"),
@@ -186,4 +186,4 @@ Collate:
     'zzz.R'
 Remotes: github::statnet/statnet.common@master,
     github::statnet/ergm.count@master
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

@@ -156,5 +156,5 @@ stopifnot(identical(s1,s2))
 }
 \seealso{
 \code{tergm.godfather()} in \CRANpkg{tergm}, \code{\link[=simulate.ergm]{simulate.ergm()}},
-\code{\link[=simulate.formula]{simulate.formula()}}
+\code{\link[statnet.common:simulate.formula]{simulate.formula()}}
 }
