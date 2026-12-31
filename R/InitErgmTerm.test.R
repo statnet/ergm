@@ -34,7 +34,7 @@ InitErgmTerm.sociomatrix<-function(nw, arglist, ...) {
   heads <- rep(1:n,each=n)
   list(name=name,
        coef.names=paste(tails,heads,sep="."), dependence=FALSE,
-       auxiliaries = trim_env(~.sociomatrix(mode),"mode"))
+       auxiliaries = term_list(call(".sociomatrix", mode), env = baseenv()))
 }
 
 InitErgmTerm.discord.sociomatrix<-function(nw, arglist, ...) {

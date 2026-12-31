@@ -35,14 +35,14 @@ For the purposes of this overview, the following information is relevant, and is
 * Each term has a a pointer `void *mtp->storage` to private storage
 * Each term has a pointer to an array of pointers to public storage `void **mtp->aux_storage`. (The pointer is to the same location for all terms of a model.)
 * Each term has some subset of five functions on the `C` side: initializers (`i_`), updaters (`u_`), change stats (`c_`), difference stats (`d_`), finalizers (`f_`), writers (`w_`), and "eXtended" functions (`x_`).
-* An `InitErgmTerm.` function's output list can have an additional element, `auxiliaries`, a one-sided formula.
+* An `InitErgmTerm.` function's output list can have an additional element, `auxiliaries`, a one-sided formula or a `statnet.common::term_list` object.
 
 1. The user passes a formula to the procedure (`ergm`, `summary`, etc.); this formula may only have statistics.
 1. `ergm_model()` is called.
-    1. It iterates through the formula terms, calling `InitErgmTerm.<NAME>()` functions in turn (or `InitWtErgmTerm.<NAME>()` for valued ERGMs), adding their output to the model term list. Some terms include `auxiliaries` formulas in their list.
+    1. It iterates through the formula terms, calling `InitErgmTerm.<NAME>()` functions in turn (or `InitWtErgmTerm.<NAME>()` for valued ERGMs), adding their output to the model term list. Some terms include `auxiliaries` formulas or `term_list`s in their list.
     1. `call.ErgmTerm()` when it finds that a term has requested auxiliaries, attaches an attribute `attr(., "aux.slots")` containing an integer vector for the model's own and/or requested auxiliaries' positions on the `aux_storage` vector.
     1. It calls `ergm.auxstorage()` with the complete model.
-        1. It iterates through initialized model terms, looking at their `auxiliaries` element for a one-sided formula listing their requested auxiliaries.
+        1. It iterates through initialized model terms, looking at their `auxiliaries` element for a one-sided formula or a `term_list` object listing their requested auxiliaries.
         1. It iterates through the auxiliary formulas, calling term initialization on them.
 		1. It iterates through the `auxiliaries` elements of auxiliary terms and initialises those, etc..
         1. It constructs a list of unique initialized auxilariy terms (that is, when two or more terms had requested an identical auxiliary).
@@ -259,7 +259,7 @@ Public storage is found at `void **mtp->aux_storage`. Each auxiliary term gets a
 
 A statistic that only references its private storage *or* is an auxiliary itself does not need to do anything special on the `R` side.
 
-To request an auxiliary, a term's `InitErgmTerm` call's output list must include an `auxiliaries` element containing a one-sided `ergm`-style formula listing the auxiliary terms it wishes to use separated by the `+` operator.
+To request an auxiliary, a term's `InitErgmTerm` call's output list must include an `auxiliaries` element containing a one-sided `ergm`-style formula or a `term_list` listing the auxiliary terms it wishes to use separated by the `+` operator.
 
 ### `C` side: Modifying Storage
 

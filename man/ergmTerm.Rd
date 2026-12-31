@@ -72,7 +72,7 @@ given two nodal covariates \code{"a"} and \code{"b"} (whose values for node
 \subsection{Binary and valued ERGM terms}{
 
 \code{\link[=ergm-package]{ergm}} functions such as \code{\link{ergm}} and
-\code{\link[=simulate.formula]{simulate}} (for ERGMs) may operate in two
+\code{\link[statnet.common:simulate.formula]{simulate}} (for ERGMs) may operate in two
 modes: binary and weighted/valued, with the latter activated by passing a
 non-NULL value as the \code{response} argument, giving the edge attribute
 name to be modeled/simulated.

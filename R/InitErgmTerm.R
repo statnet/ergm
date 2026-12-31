@@ -418,7 +418,7 @@ decay_vs_fixed <- function(a, name, no_curved_attrarg=TRUE){
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.absdiff <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.absdiff <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
@@ -476,21 +476,21 @@ InitErgmTerm.absdiff <- function(nw, arglist, ..., version=packageVersion("ergm"
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.absdiffcat <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.absdiffcat <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
                         varnames = c("attrname","base"),
                         vartypes = c("character","numeric"),
                         required = c(TRUE,FALSE),
-                        dep.inform = list(FALSE, "levels"))
+                        dep.warn = list(FALSE, "levels"))
     attrarg <- a$attrname
   }else{
     a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
                         varnames = c("attr","base","levels"),
                         vartypes = c(ERGM_VATTR_SPEC,"numeric",ERGM_LEVELS_SPEC),
                         required = c(TRUE,FALSE,FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attr
   }
   ### Process the arguments
@@ -616,7 +616,7 @@ InitErgmTerm.altkstar <- function(nw, arglist, ...) {
 #' @concept dyad-independent
 #' @concept triad-related
 
-InitErgmTerm.asymmetric <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.asymmetric <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
@@ -624,7 +624,7 @@ InitErgmTerm.asymmetric <- function(nw, arglist, ..., version=packageVersion("er
                         vartypes = c("character", "logical", "numeric"),
                         defaultvalues = list(NULL, FALSE, NULL),
                         required = c(FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, "levels"))
+                        dep.warn = list(FALSE, FALSE, "levels"))
     attrarg <- a$attrname
   }else{
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
@@ -632,7 +632,7 @@ InitErgmTerm.asymmetric <- function(nw, arglist, ..., version=packageVersion("er
                         vartypes = c(ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, FALSE, NULL, NULL),
                         required = c(FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, FALSE, "levels", FALSE))
     attrarg <- a$attr
   }
   ### Process the arguments
@@ -692,7 +692,7 @@ InitErgmTerm.asymmetric <- function(nw, arglist, ..., version=packageVersion("er
 #' @concept dyad-independent
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.attrcov <- function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.attrcov <- function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   a <- check.ErgmTerm(nw, arglist,
                       varnames = c("attr", "mat"),
                       vartypes = c(ERGM_VATTR_SPEC, "matrix"))
@@ -767,7 +767,7 @@ InitErgmTerm.attrcov <- function (nw, arglist, ..., version=packageVersion("ergm
 #' @concept undirected
 #' @concept categorical nodal attribute
 
-InitErgmTerm.b1concurrent<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1concurrent<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -838,7 +838,7 @@ InitErgmTerm.b1concurrent<-function(nw, arglist, ..., version=packageVersion("er
 #'
 #' @concept bipartite
 #' @concept undirected
-InitErgmTerm.b1degrange<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1degrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degrange_impl("b1", NULL, TRUE, nw, arglist, ..., version=version, degname="o")
 }
 
@@ -865,7 +865,7 @@ InitErgmTerm.b1degrange<-function(nw, arglist, ..., version=packageVersion("ergm
 #' @concept dyad-independent
 #' @concept quantitative nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b1cov<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1cov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE, 
@@ -918,7 +918,7 @@ InitErgmTerm.b1cov<-function (nw, arglist, ..., version=packageVersion("ergm")) 
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b1degree <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1degree <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degree_impl("b1", NULL, TRUE, nw, arglist, ..., version=version, degname="o")
 }
 
@@ -981,7 +981,7 @@ InitErgmTerm.b1dsp <- function(nw, arglist, cache.sp=TRUE, ...){
 #' @concept dyad-independent
 #' @concept frequently-used
 #' @concept categorical nodal attribute
-InitErgmTerm.b1factor<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1factor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -989,7 +989,7 @@ InitErgmTerm.b1factor<-function (nw, arglist, ..., version=packageVersion("ergm"
                         vartypes = c("character", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, 1, NULL),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attrname
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL
   }else{
@@ -999,7 +999,7 @@ InitErgmTerm.b1factor<-function (nw, arglist, ..., version=packageVersion("ergm"
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, 1, LEVELS_BASE1),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attr                        
     levels <- a$levels    
   }
@@ -1094,7 +1094,7 @@ InitErgmTerm.b1sociality<-function(nw, arglist, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b1star <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1star <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1173,7 +1173,7 @@ InitErgmTerm.b1star <- function(nw, arglist, ..., version=packageVersion("ergm")
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b1starmix <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1starmix <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1257,7 +1257,7 @@ InitErgmTerm.b1starmix <- function(nw, arglist, ..., version=packageVersion("erg
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b1twostar <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b1twostar <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1265,7 +1265,7 @@ InitErgmTerm.b1twostar <- function(nw, arglist, ..., version=packageVersion("erg
                          vartypes = c("character", "character", "numeric", "character,numeric,logical", "character,numeric,logical"),
                          defaultvalues = list(NULL, NULL, NULL, NULL, NULL),
                          required = c(TRUE, FALSE, FALSE, FALSE, FALSE),
-                         dep.inform = list(FALSE, FALSE, "levels2", FALSE, FALSE))
+                         dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE))
     b1attrarg <- a$b1attrname
     b2attrarg <- a$b2attrname
     b1levels <- if(!is.null(a$b1levels)) I(a$b1levels) else NULL
@@ -1277,7 +1277,7 @@ InitErgmTerm.b1twostar <- function(nw, arglist, ..., version=packageVersion("erg
                          vartypes = c(ERGM_VATTR_SPEC, ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
                          defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
                          required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                         dep.inform = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE))
+                         dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE))
     b1attrarg <- a$b1attr
     b2attrarg <- a$b2attr
     b1levels <- a$b1levels
@@ -1347,7 +1347,7 @@ InitErgmTerm.b1twostar <- function(nw, arglist, ..., version=packageVersion("erg
 #' @concept bipartite
 #' @concept undirected
 #' @concept frequently-used
-InitErgmTerm.b2concurrent<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2concurrent<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1416,7 +1416,7 @@ InitErgmTerm.b2concurrent<-function(nw, arglist, ..., version=packageVersion("er
 #' @concept dyad-independent
 #' @concept quantitative nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b2cov<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2cov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1470,7 +1470,7 @@ InitErgmTerm.b2cov<-function (nw, arglist, ..., version=packageVersion("ergm")) 
 #'
 #' @concept bipartite
 #' @concept undirected
-InitErgmTerm.b2degrange<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2degrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degrange_impl("b2", NULL, TRUE, nw, arglist, ..., version=version, degname="i")
 }
 
@@ -1503,7 +1503,7 @@ InitErgmTerm.b2degrange<-function(nw, arglist, ..., version=packageVersion("ergm
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b2degree <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2degree <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degree_impl("b2", NULL, TRUE, nw, arglist, ..., version=version, degname="i")
 }
 
@@ -1563,7 +1563,7 @@ InitErgmTerm.b2dsp <- function(nw, arglist, cache.sp=TRUE, ...){
 #' @concept dyad-independent
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.b2factor<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2factor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1571,7 +1571,7 @@ InitErgmTerm.b2factor<-function (nw, arglist, ..., version=packageVersion("ergm"
                         vartypes = c("character", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, 1, NULL),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attrname
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL
   }else{
@@ -1581,7 +1581,7 @@ InitErgmTerm.b2factor<-function (nw, arglist, ..., version=packageVersion("ergm"
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, 1, LEVELS_BASE1),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attr                        
     levels <- a$levels    
   }
@@ -1679,7 +1679,7 @@ InitErgmTerm.b2sociality<-function(nw, arglist, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b2star <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2star <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1747,7 +1747,7 @@ InitErgmTerm.b2star <- function(nw, arglist, ..., version=packageVersion("ergm")
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b2starmix <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2starmix <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1827,7 +1827,7 @@ InitErgmTerm.b2starmix <- function(nw, arglist, ..., version=packageVersion("erg
 #' @concept bipartite
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.b2twostar <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.b2twostar <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, directed=FALSE, bipartite=TRUE,
@@ -1835,7 +1835,7 @@ InitErgmTerm.b2twostar <- function(nw, arglist, ..., version=packageVersion("erg
                          vartypes = c("character", "character", "numeric", "character,numeric,logical", "character,numeric,logical"),
                          defaultvalues = list(NULL, NULL, NULL, NULL, NULL),
                          required = c(TRUE, FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, "levels2", FALSE, FALSE))
+                        dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE))
     b1attrarg <- a$b1attrname
     b2attrarg <- a$b2attrname
     b1levels <- if(!is.null(a$b1levels)) I(a$b1levels) else NULL
@@ -1847,7 +1847,7 @@ InitErgmTerm.b2twostar <- function(nw, arglist, ..., version=packageVersion("erg
                          vartypes = c(ERGM_VATTR_SPEC, ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
                          defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
                          required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE))
+                        dep.warn = list(FALSE, FALSE, "levels2", FALSE, FALSE, FALSE))
     b1attrarg <- a$b1attr
     b2attrarg <- a$b2attr
     b1levels <- a$b1levels
@@ -1942,7 +1942,7 @@ InitErgmTerm.balance<-function (nw, arglist, ...) {
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.concurrent<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.concurrent<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=FALSE,
                         varnames = c("by", "levels"),
@@ -2015,7 +2015,7 @@ InitErgmTerm.concurrent<-function(nw, arglist, ..., version=packageVersion("ergm
 #' @concept directed
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.ctriple<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.ctriple<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("attrname","diff", "levels"),
@@ -2145,29 +2145,29 @@ InitErgmTerm.cycle <- function(nw, arglist, ...) {
 
 #' @templateVar name degcor
 #' @title Degree Correlation
-#' @description This term adds one network statistic equal to the correlation
-#'   of the degrees of all pairs of nodes in the network which are tied.
-#'   Only coded for undirected networks.
+#' @description This term adds one network statistic equal to the
+#'   degree assortativity of the network: the Pearson correlation of
+#'   the degrees of all pairs of nodes in the network which are tied
+#'   \insertCite{Ne02a}{ergm}. At this time, it is only implemented
+#'   for undirected networks.
+#'
+#' @note For networks with 0 variance of degrees (regular graphs),
+#'   this statistic is (arbitrarily) defined to be 0.
 #'
 #' @usage
 #' # binary: degcor
 #'
 #' @template ergmTerm-general
 #'
+#' @references \insertAllCited{}
+#'
 #' @concept undirected
 InitErgmTerm.degcor<-function (nw, arglist, ...) {
   a <- check.ErgmTerm(nw, arglist, directed=FALSE) 
 
-  deg=summary(nw ~ sociality(nodes=TRUE))
-  el=as.edgelist(nw)
-  deg1<-deg[el[,1]]
-  deg2<-deg[el[,2]]
-  alldeg<-c(deg1,deg2)
-  sigma2<-(sum(alldeg*alldeg)-length(alldeg)*(mean(alldeg)^2))
   ### Construct the list to return
   list(name="degcor",                            #name: required
        coef.names = "degcor",                    #coef.names: required
-       inputs=sigma2,
        dependence = TRUE # So we don't use MCMC if not necessary
        )
 }
@@ -2225,7 +2225,7 @@ InitErgmTerm.degcrossprod<-function (nw, arglist, ...) {
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.degrange<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.degrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degrange_impl("", FALSE, NULL, nw, arglist, ..., version=version)
 }
 
@@ -2254,7 +2254,7 @@ InitErgmTerm.degrange<-function(nw, arglist, ..., version=packageVersion("ergm")
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.degree<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.degree<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degree_impl("", FALSE, NULL, nw, arglist, ..., version=version)
 }
 
@@ -2369,7 +2369,7 @@ InitErgmTerm.density<-function(nw, arglist, ...) {
 #' @concept undirected
 #' @concept bipartite
 #' @concept quantitative nodal attribute
-InitErgmTerm.diff <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.diff <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=NULL, bipartite=NULL,
@@ -2870,7 +2870,7 @@ InitErgmTerm.edges<-function(nw, arglist, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept curved
-InitErgmTerm.gwb1degree<-function(nw, arglist, gw.cutoff=30, ..., version=packageVersion("ergm")) {
+InitErgmTerm.gwb1degree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
   bip <- b1.size(nw)
   .gwdegree_impl("b1", FALSE, TRUE, network.size(nw)-bip, bip, "mode-1 ", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version, degname="o")
 }
@@ -2930,7 +2930,7 @@ InitErgmTerm.gwb1dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
 #' @concept bipartite
 #' @concept undirected
 #' @concept curved
-InitErgmTerm.gwb2degree<-function(nw, arglist, gw.cutoff=30, ..., version=packageVersion("ergm")) {
+InitErgmTerm.gwb2degree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
   .gwdegree_impl("b2", FALSE, TRUE, bip<-b1.size(nw), network.size(nw)-bip, "mode-2 ", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version, degname="i")
 }
 
@@ -2983,7 +2983,7 @@ InitErgmTerm.gwb2dsp<-function(nw, arglist, cache.sp=TRUE, gw.cutoff=30, ...) {
 #' @concept undirected
 #' @concept curved
 #' @concept frequently-used
-InitErgmTerm.gwdegree<-function(nw, arglist, gw.cutoff=30, ..., version=packageVersion("ergm")) {
+InitErgmTerm.gwdegree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
   .gwdegree_impl("", FALSE, FALSE, network.size(nw)-1, network.size(nw), "", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version)
 }
 
@@ -3011,7 +3011,7 @@ InitErgmTerm.gwdegree<-function(nw, arglist, gw.cutoff=30, ..., version=packageV
 #'
 #' @concept directed
 #' @concept curved
-InitErgmTerm.gwidegree<-function(nw, arglist, gw.cutoff=30, ..., version=packageVersion("ergm")) {
+InitErgmTerm.gwidegree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
   .gwdegree_impl("i", TRUE, FALSE, network.size(nw)-1, network.size(nw), "in-", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version)
 }
 
@@ -3039,7 +3039,7 @@ InitErgmTerm.gwidegree<-function(nw, arglist, gw.cutoff=30, ..., version=package
 #'
 #' @concept directed
 #' @concept curved
-InitErgmTerm.gwodegree<-function(nw, arglist, gw.cutoff=30, ..., version=packageVersion("ergm")) {
+InitErgmTerm.gwodegree<-function(nw, arglist, gw.cutoff=30, ..., version = namespaceVersion("ergm")) {
   .gwdegree_impl("o", TRUE, FALSE, network.size(nw)-1, network.size(nw), "out-", nw, arglist, ..., gw.cutoff=gw.cutoff, version=version)
 }
 
@@ -3195,7 +3195,7 @@ InitErgmTerm.hamming<-function (nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.idegrange<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.idegrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degrange_impl("i", TRUE, NULL, nw, arglist, ..., version=version)
 }
 
@@ -3221,7 +3221,7 @@ InitErgmTerm.idegrange<-function(nw, arglist, ..., version=packageVersion("ergm"
 #' @concept directed
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.idegree<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.idegree<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degree_impl("i", TRUE, NULL, nw, arglist, ..., version=version)
 }
 
@@ -3376,7 +3376,7 @@ InitErgmTerm.isolates <- function(nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.istar<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.istar<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("k", "attrname", "levels"),
@@ -3446,7 +3446,7 @@ InitErgmTerm.istar<-function(nw, arglist, ..., version=packageVersion("ergm")) {
 #'
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.kstar<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.kstar<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=FALSE,
                         varnames = c("k", "attrname", "levels"),
@@ -3636,7 +3636,7 @@ InitErgmTerm.meandeg<-function(nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.mm<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.mm<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.11.0")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("attrs", "levels", "levels2"),
@@ -3797,7 +3797,7 @@ InitErgmTerm.mm<-function (nw, arglist, ..., version=packageVersion("ergm")) {
 #'
 #' @concept directed
 #' @concept frequently-used
-InitErgmTerm.mutual<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.mutual<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
@@ -3805,14 +3805,14 @@ InitErgmTerm.mutual<-function (nw, arglist, ..., version=packageVersion("ergm"))
                         vartypes = c("character", "character", "logical", "numeric"),
                         defaultvalues = list(NULL, NULL, FALSE, NULL),
                         required = c(FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, FALSE, "levels"))
+                        dep.warn = list(FALSE, FALSE, FALSE, "levels"))
   }else{
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, bipartite=NULL,
                         varnames = c("same", "by", "diff", "keep", "levels"),
                         vartypes = c(ERGM_VATTR_SPEC, ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, NULL, FALSE, NULL, NULL),
                         required = c(FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, FALSE, FALSE, "levels", FALSE))
   }
   
   
@@ -3928,7 +3928,7 @@ InitErgmTerm.nearsimmelian<-function (nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodecov<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodecov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("attrname","transform","transformname"),
@@ -3956,7 +3956,7 @@ InitErgmTerm.nodecov<-function (nw, arglist, ..., version=packageVersion("ergm")
 #' @template ergmTerm-rdname
 #' @aliases nodemain-ergmTerm
 #' @usage
-#' # binary: nodemain
+#' # binary: nodemain(attr)
 InitErgmTerm.nodemain<-InitErgmTerm.nodecov
 
 ################################################################################
@@ -3989,14 +3989,14 @@ InitErgmTerm.nodemain<-InitErgmTerm.nodecov
 #' @concept undirected
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.nodefactor<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodefactor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("attrname", "base", "levels"),
                         vartypes = c("character", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, 1, NULL),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attrname
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL
   }else{
@@ -4005,7 +4005,7 @@ InitErgmTerm.nodefactor<-function (nw, arglist, ..., version=packageVersion("erg
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, 1, LEVELS_BASE1),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attr                        
     levels <- a$levels    
   }
@@ -4054,7 +4054,7 @@ InitErgmTerm.nodefactor<-function (nw, arglist, ..., version=packageVersion("erg
 #' @concept directed
 #' @concept quantitative nodal attribute
 #' @concept frequently-used
-InitErgmTerm.nodeicov<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodeicov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
@@ -4113,14 +4113,14 @@ InitErgmTerm.nodeicov<-function (nw, arglist, ..., version=packageVersion("ergm"
 #' @concept directed
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
                         varnames = c("attrname", "base", "levels"),
                         vartypes = c("character", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, 1, NULL),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attrname
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL
   }else{
@@ -4129,7 +4129,7 @@ InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version=packageVersion("er
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, 1, LEVELS_BASE1),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attr                        
     levels <- a$levels    
   }
@@ -4193,7 +4193,7 @@ InitErgmTerm.nodeifactor<-function (nw, arglist, ..., version=packageVersion("er
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, 
@@ -4201,7 +4201,7 @@ InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version=
                         vartypes = c("character", "logical", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, FALSE, NULL, NULL),
                         required = c(TRUE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, FALSE, "levels", FALSE))
     attrarg <- a$attrname
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL
   }else{
@@ -4210,7 +4210,7 @@ InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version=
                         vartypes = c(ERGM_VATTR_SPEC, "logical", "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, FALSE, NULL, NULL),
                         required = c(TRUE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, FALSE, "levels", FALSE))
     attrarg <- a$attr
     levels <- a$levels  
   }
@@ -4276,14 +4276,14 @@ InitErgmTerm.nodematch<-InitErgmTerm.match<-function (nw, arglist, ..., version=
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.nodemix<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodemix<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("attrname", "base", "b1levels", "b2levels"),
                         vartypes = c("character", "numeric", "character,numeric,logical", "character,numeric,logical"),
                         defaultvalues = list(NULL, NULL, NULL, NULL),
                         required = c(TRUE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels2", FALSE, FALSE))
+                        dep.warn = list(FALSE, "levels2", FALSE, FALSE))
     attrarg <- a$attrname
     b1levels <- if(!is.null(a$b1levels)) I(a$b1levels) else NULL
     b2levels <- if(!is.null(a$b2levels)) I(a$b2levels) else NULL
@@ -4293,7 +4293,7 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version=packageVersion("ergm")
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, NULL, NULL, NULL, NULL, NULL),
                         required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE))
+                        dep.warn = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE))
     attrarg <- a$attr
     b1levels <- a$b1levels
     b2levels <- a$b2levels
@@ -4303,7 +4303,7 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version=packageVersion("ergm")
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, NULL, NULL, NULL, NULL, -1),
                         required = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE))
+                        dep.warn = list(FALSE, "levels2", FALSE, FALSE, FALSE, FALSE))
     attrarg <- a$attr
     b1levels <- a$b1levels
     b2levels <- a$b2levels
@@ -4486,7 +4486,7 @@ InitErgmTerm.nodemix<-function (nw, arglist, ..., version=packageVersion("ergm")
 #' @concept directed
 #' @concept dyad-independent
 #' @concept quantitative nodal attribute
-InitErgmTerm.nodeocov<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodeocov<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
@@ -4544,14 +4544,14 @@ InitErgmTerm.nodeocov<-function (nw, arglist, ..., version=packageVersion("ergm"
 #' @concept dyad-independent
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE, 
                         varnames = c("attrname", "base", "levels"),
                         vartypes = c("character", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, 1, NULL),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attrname
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL
   }else{
@@ -4560,7 +4560,7 @@ InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version=packageVersion("er
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, 1, LEVELS_BASE1),
                         required = c(TRUE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "levels", FALSE))
+                        dep.warn = list(FALSE, "levels", FALSE))
     attrarg <- a$attr                        
     levels <- a$levels    
   }
@@ -4622,7 +4622,7 @@ InitErgmTerm.nodeofactor<-function (nw, arglist, ..., version=packageVersion("er
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.odegrange<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.odegrange<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degrange_impl("o", TRUE, NULL, nw, arglist, ..., version=version)
 }
 
@@ -4648,7 +4648,7 @@ InitErgmTerm.odegrange<-function(nw, arglist, ..., version=packageVersion("ergm"
 #' @concept directed
 #' @concept categorical nodal attribute
 #' @concept frequently-used
-InitErgmTerm.odegree<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.odegree<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   .degree_impl("o", TRUE, NULL, nw, arglist, ..., version=version)
 }
 
@@ -4732,7 +4732,7 @@ InitErgmTerm.opentriad<-function (nw, arglist, ...) {
 #'
 #' @concept directed
 #' @concept categorical nodal attribute
-InitErgmTerm.ostar<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.ostar<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("k", "attrname", "levels"),
@@ -4810,21 +4810,21 @@ InitErgmTerm.ostar<-function(nw, arglist, ..., version=packageVersion("ergm")) {
 #'
 #' @concept directed
 #' @concept dyad-independent
-InitErgmTerm.receiver<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.receiver<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("base"),
                         vartypes = c("numeric"),
                         defaultvalues = list(1),
                         required = c(FALSE),
-                        dep.inform = list("nodes"))
+                        dep.warn = list("nodes"))
   }else{
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("base", "nodes"),
                         vartypes = c("numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(1, LEVELS_BASE1),
                         required = c(FALSE, FALSE),
-                        dep.inform = list("nodes", FALSE))
+                        dep.warn = list("nodes", FALSE))
   }
   d <- ergm_attr_levels(a$nodes, 1:network.size(nw), nw, 1:network.size(nw))
   if((!hasName(attr(a,"missing"), "nodes") || attr(a,"missing")["nodes"]) && any(NVL(a$base,0)!=0)) d <- d[-a$base]
@@ -4867,21 +4867,21 @@ InitErgmTerm.receiver<-function(nw, arglist, ..., version=packageVersion("ergm")
 #'
 #' @concept directed
 #' @concept dyad-independent
-InitErgmTerm.sender<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.sender<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("base"),
                         vartypes = c("numeric"),
                         defaultvalues = list(1),
                         required = c(FALSE),
-                        dep.inform = list("nodes"))
+                        dep.warn = list("nodes"))
   }else{
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("base", "nodes"),
                         vartypes = c("numeric", ERGM_LEVELS_SPEC),
                         defaultvalues = list(1, LEVELS_BASE1),
                         required = c(FALSE, FALSE),
-                        dep.inform = list("nodes", FALSE))
+                        dep.warn = list("nodes", FALSE))
   }
   d <- ergm_attr_levels(a$nodes, 1:network.size(nw), nw, 1:network.size(nw))
   if((!hasName(attr(a,"missing"), "nodes") || attr(a,"missing")["nodes"]) && any(NVL(a$base,0)!=0)) d <- d[-a$base]
@@ -4975,7 +4975,7 @@ InitErgmTerm.simmelianties<-function (nw, arglist, ...) {
 #' @concept directed
 #' @concept undirected
 #' @concept quantitative nodal attribute
-InitErgmTerm.smalldiff<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.smalldiff<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("attrname", "cutoff"),
@@ -5034,15 +5034,14 @@ InitErgmTerm.smalldiff<-function (nw, arglist, ..., version=packageVersion("ergm
 #' @concept undirected
 #' @concept dyad-independent
 #' @concept categorical nodal attribute
-InitErgmTerm.sociality<-function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.sociality<-function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=FALSE,
                         varnames = c("attrname", "base", "levels"),
                         vartypes = c("character", "numeric", "character,numeric,logical"),
                         defaultvalues = list(NULL, 1, NULL),
                         required = c(FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "nodes", FALSE),
-                        dep.warn = list(TRUE, FALSE, TRUE))
+                        dep.warn = list(TRUE, "nodes", TRUE))
     attrarg <- a$attrname    
     levels <- if(!is.null(a$levels)) I(a$levels) else NULL        
   }else{
@@ -5051,8 +5050,7 @@ InitErgmTerm.sociality<-function(nw, arglist, ..., version=packageVersion("ergm"
                         vartypes = c(ERGM_VATTR_SPEC, "numeric", ERGM_LEVELS_SPEC, ERGM_LEVELS_SPEC),
                         defaultvalues = list(NULL, 1, NULL, LEVELS_BASE1),
                         required = c(FALSE, FALSE, FALSE, FALSE),
-                        dep.inform = list(FALSE, "nodes", FALSE, FALSE),
-                        dep.warn = list(TRUE, FALSE, TRUE, FALSE))
+                        dep.warn = list(TRUE, "nodes", TRUE, FALSE))
     attrarg <- a$attr
     levels <- a$levels
   }
@@ -5128,7 +5126,7 @@ InitErgmTerm.sociality<-function(nw, arglist, ..., version=packageVersion("ergm"
 #' @concept directed
 #' @concept undirected
 #' @concept triad-related
-InitErgmTerm.threetrail <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.threetrail <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     ### Check the network and arguments to make sure they are appropriate.
     a <- check.ErgmTerm (nw, arglist, 
@@ -5136,14 +5134,14 @@ InitErgmTerm.threetrail <- function(nw, arglist, ..., version=packageVersion("er
                          vartypes = c("numeric"),
                          defaultvalues = list(NULL),
                          required = c(FALSE),
-                         dep.inform = list("levels"))
+                         dep.warn = list("levels"))
   }else{
     a <- check.ErgmTerm (nw, arglist, 
                          varnames = c("keep", "levels"),
                          vartypes = c("numeric", ERGM_LEVELS_SPEC),
                          defaultvalues = list(NULL, NULL),
                          required = c(FALSE, FALSE),
-                         dep.inform = list("levels", FALSE))
+                         dep.warn = list("levels", FALSE))
   }  
   vals = c("RRR","RRL","LRR","LRL")
   types <- ergm_attr_levels(a$levels, vals, nw, levels = vals)
@@ -5164,7 +5162,7 @@ InitErgmTerm.threetrail <- function(nw, arglist, ..., version=packageVersion("er
 #' @aliases threepath-ergmTerm
 #' @usage
 #' # binary: threepath(keep=NULL, levels=NULL)
-InitErgmTerm.threepath <- function(nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.threepath <- function(nw, arglist, ..., version = namespaceVersion("ergm")) {
   ergm_Init_warning("This term is inaccurately named and actually refers to a '3-trail' in that it counts repeated vertices: i-j-k-i is a 3-trail but not a 3-path. See ", sQuote("ergmTerm?treepath"), " help for more information. This name has been deprecated and will be removed in a future version: if a 3-trail is what you want, use the term ", sQuote("threetrail"), ".")
 
   f <- InitErgmTerm.threetrail
@@ -5228,7 +5226,7 @@ InitErgmTerm.transitive<-function (nw, arglist, ...) {
 #' @concept triad-related
 #' @concept directed
 #' @concept undirected
-InitErgmTerm.triadcensus<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.triadcensus<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("d"),
@@ -5325,7 +5323,7 @@ InitErgmTerm.triadcensus<-function (nw, arglist, ..., version=packageVersion("er
 #' @concept directed
 #' @concept undirected
 #' @concept categorical nodal attribute
-InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist,
                         varnames = c("attrname", "diff", "levels"),
@@ -5344,6 +5342,8 @@ InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., versi
     levels <- a$levels      
   }
 
+  name <- "triangle"
+
   diff <- a$diff
   if(!is.null(attrarg)) {
     nodecov <- ergm_get_vattr(attrarg, nw)
@@ -5360,7 +5360,7 @@ InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., versi
     coef.names <- "triangle"
     inputs <- NULL
   }
-  list(name="triangle", coef.names=coef.names, iinputs=inputs, minval=0)
+  list(name=name, coef.names=coef.names, iinputs=inputs, minval=0)
 }
 
 
@@ -5395,7 +5395,7 @@ InitErgmTerm.triangle<-InitErgmTerm.triangles<-function (nw, arglist, ..., versi
 #' @concept undirected
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.tripercent<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.tripercent<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=FALSE,
                         varnames = c("attrname", "diff", "levels"),
@@ -5466,7 +5466,7 @@ InitErgmTerm.tripercent<-function (nw, arglist, ..., version=packageVersion("erg
 #' @concept directed
 #' @concept triad-related
 #' @concept categorical nodal attribute
-InitErgmTerm.ttriple<-function (nw, arglist, ..., version=packageVersion("ergm")) {
+InitErgmTerm.ttriple<-function (nw, arglist, ..., version = namespaceVersion("ergm")) {
   if(version <= as.package_version("3.9.4")){
     a <- check.ErgmTerm(nw, arglist, directed=TRUE,
                         varnames = c("attrname", "diff", "levels"),

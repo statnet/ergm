@@ -111,11 +111,14 @@ ergm.offsetmap <- function(etamap){
   thetas$zeroplus <- .constrain_init(etamap, thetas$zero + 1/4)
   thetas$zerominus <- .constrain_init(etamap, thetas$zero - 1/4)
 
-  # Matrix indicating which parameters affect which statistics.
-  nzgrad <- do.call(
-    pmax,
-    c(thetas %>% map(ergm.etagrad, etamap) %>% map(abs), na.rm=TRUE)
-  ) > 0
+  # Matrix indicating which parameters affect which statistics. Use a
+  # for loop here, because etagrad matrices can get very big very
+  # quickly.
+  nzgrad <- abs(ergm.etagrad(thetas[[1L]], etamap)) > 0
+  for (i in seq_along(thetas)[-1L])
+    nzgrad <- pmax(nzgrad,
+                   abs(ergm.etagrad(thetas[[i]], etamap)) > 0,
+                   na.rm = TRUE)
 
   # "non-offsetness" propagates through the matrix: if at least one
   # parameter affecting a given statistic is nonzero, then the

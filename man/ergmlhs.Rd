@@ -48,11 +48,11 @@ variable, constructed from the \verb{response=} argument of \code{\link[=ergm]{e
 
 \item{\code{constraints}}{Structural constraints of the network:
 inherited by the \verb{constraints=} argument of \code{\link[=ergm]{ergm()}},
-\code{\link[=simulate.formula]{simulate.formula()}}, etc..}
+\code{\link[statnet.common:simulate.formula]{simulate.formula()}}, etc..}
 
 \item{\code{obs.constraints}}{Structural constraints of the
 observation process: inherited by the \verb{obs.constraints=} argument
-of \code{\link[=ergm]{ergm()}}, \code{\link[=simulate.formula]{simulate.formula()}}, etc..}
+of \code{\link[=ergm]{ergm()}}, \code{\link[statnet.common:simulate.formula]{simulate.formula()}}, etc..}
 
 }
 }

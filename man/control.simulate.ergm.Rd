@@ -268,7 +268,7 @@ function.  See the Usage section in \code{\link[=simulate.ergm]{simulate.ergm()}
 details.
 }
 \seealso{
-\code{\link[=simulate.ergm]{simulate.ergm()}}, \code{\link[=simulate.formula]{simulate.formula()}}.
+\code{\link[=simulate.ergm]{simulate.ergm()}}, \code{\link[statnet.common:simulate.formula]{simulate.formula()}}.
 \code{\link[=control.ergm]{control.ergm()}} performs a similar function for
 \code{\link[=ergm]{ergm()}}; \code{\link[=control.gof]{control.gof()}} performs a similar function
 for \code{\link[=gof]{gof()}}.

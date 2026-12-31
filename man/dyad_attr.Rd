@@ -16,20 +16,43 @@ set.dyad.attribute(x, attrname, value, ...)
 
 `\%d\%`(x, attrname) <- value
 
-get.dyad.attribute(x, attrname)
+get.dyad.attribute(
+  x,
+  attrname,
+  nomatch = 0,
+  nomatch_inform = c("no", "message", "warning"),
+  ...
+)
 
-\method{get.dyad.attribute}{network}(x, attrname)
+\method{get.dyad.attribute}{network}(
+  x,
+  attrname,
+  nomatch = 0,
+  nomatch_inform = c("no", "message", "warning"),
+  ...
+)
 
 x \%d\% attrname
 }
 \arguments{
 \item{x}{an object capable of having vertex and network attributes.}
 
-\item{attrname}{name of an attribute; uses the "namespace" of network attributes.}
+\item{attrname}{name of the dyad attribute.}
 
-\item{value}{matrix of appropriate dimension.}
+\item{value}{matrix of appropriate dimension with unnamed rows and
+columns or a matrix with named rows and columns.}
 
 \item{...}{additional arguments to methods.}
+
+\item{nomatch}{how the extraction behaves when the network has
+vertices not found in the dyad attribute: \code{0} for the "zero"
+value appropriate for the storage mode of the matrix (i.e., \code{0},
+\code{0L}, \code{""}, \code{FALSE}), \code{NA} for appropriate \code{NA} value,
+\code{\link{I}(\var{VAL})} for \var{VAL}, and \code{NULL} to stop with
+an error.}
+
+\item{nomatch_inform}{whether to inform the user about the
+unmatched vertices, and how.}
 }
 \description{
 Terms such as \ergmTerm{ergm}{edgecov}{()} and
@@ -42,6 +65,22 @@ the network. Setting and querying the dyad covariate matrix using
 these functions will also set metadata that will automatically
 adjust or subset the matrix as needed.
 }
+\details{
+Dyad attributes can match vertices in one of two ways:
+\describe{
+
+\item{Unnamed:}{ \code{value} must have appropriate dimension (\eqn{n
+  \times n}{n * n} for unipartite networks, \eqn{n_1 \times n_2}{n1
+  * n2} for bipartite and must \emph{not} have row or column names. A
+special vertex attribute is set to keep track of subsetting.}
+
+\item{Named:}{The provided matrix must have both row and column names and may
+have any dimension. It is assumed that they correspond to vertex
+names (the \code{x \%v\% "vertex.names"}), and changing the vertex names
+after assigning the attribute will lead to undefined behaviour.}
+
+}
+}
 \section{Functions}{
 \itemize{
 \item \code{set.dyad.attribute()}: Set a dyad attribute.
@@ -53,3 +92,58 @@ adjust or subset the matrix as needed.
 \item \code{x \%d\% attrname}: Alias for \code{get.dyad.attribute(x, attrname)}.
 
 }}
+\note{
+Using \verb{\%d\%} to access an attribute set using \verb{\%n\%} will
+return that attribute as is. \verb{\%d\%} tags the attribute name it is
+given, so using \verb{\%n\%} to access an attribute set using \verb{\%d\%} will
+return \code{NULL}.
+}
+\examples{
+data(florentine)
+
+# Named dyad matrix
+flobusiness \%d\% "flom" <- as.matrix(flomarriage)
+# Notice the new network attribute prefixed with "\%d\%":
+flobusiness 
+flob4 <- get.inducedSubgraph(flobusiness, c(7:8, 1:2))
+# Attribute is 16*16 as before:
+flob4
+# Only the relevant actors are extracted:
+flob4 \%d\% "flom"
+
+# Now, add two more actors who did not have original dyad settings.
+add.vertices(flob4, 2, list(list(vertex.names = "Corleone"),
+                            list(vertex.names = "Barzini")))
+flob4
+# The default is to silently interpolate 0:
+flob4 \%d\% "flom"
+# Other options:
+get.dyad.attribute(flob4, "flom", nomatch = NA) # Leave as NA.
+get.dyad.attribute(flob4, "flom", nomatch = I(1)) # Interpolate 1.
+get.dyad.attribute(flob4, "flom", nomatch_inform = "message") # Interpolate 0 and inform.
+\dontrun{
+get.dyad.attribute(flob4, "flom", nomatch = NULL) # Stop.
+}
+
+# What if vertices are missing in the dyad matrix when we set the attribute?
+flob4 \%d\% "flom" <- -as.matrix(flomarriage)
+flob4 \%d\% "flom"
+
+# The matrix dimensions don't have to match the sociomatrix.
+flobb <- get.inducedSubgraph(flobusiness, 3:4, 5:7) # bipartite
+as.matrix(flobb)
+flobb \%d\% "flom" <- as.matrix(flomarriage) * 2
+flobb \%d\% "flom"
+
+# Unnamed dyad matrix
+flobusiness \%d\% "flom" <- unname(as.matrix(flomarriage))
+flobusiness # Now, there is a vertex attribute that keeps track of vertices.
+
+flob4 <- get.inducedSubgraph(flobusiness, c(7:8, 1:2))
+flob4 \%d\% "flom"
+
+\dontrun{
+# This is an error:
+flob4 \%d\% "flom" <- unname(as.matrix(flomarriage))
+}
+}
