@@ -516,6 +516,32 @@ ergm_get_vattr.AsIs <- function(object, nw, accept="character", bip=c("n","b1","
     map_chr(identity)) %>% .check_acceptable(accept=accept, xspec=object)
 }
 
+.get_vertex_attribute <- function(nw, name){
+  # Keep absent values distinct from explicitly stored scalar NAs.
+  values <- get.vertex.attribute(nw, name, unlist=FALSE, null.na=FALSE)
+  missing <- map_lgl(values, is.null)
+  present <- values[!missing]
+  if(!length(present)) return(simplify_simple(values))
+
+  width <- unique(lengths(present))
+  if(length(width)!=1L || !all(map_lgl(present, function(value){
+    is.null(dim(value)) && (is.atomic(value) || is.vector(value))
+  }))) return(values)
+
+  first <- present[[1L]]
+  if(any(missing)){
+    na <- if(is.factor(first)) first[NA_integer_] else if(is.raw(first)) NA_integer_ else NA
+    values[missing] <- list(rep(na, width))
+  }
+  if(width==1L && all(map_lgl(present, is.atomic)))
+    return(simplify_simple(values, toNA="keep"))
+
+  dimnames <- if(!is.null(names(values)) || !is.null(names(first)))
+    list(names(values), names(first))
+  matrix(unlist(values, recursive=FALSE, use.names=FALSE),
+         nrow=length(values), ncol=width, byrow=TRUE, dimnames=dimnames)
+}
+
 #' @rdname nodal_attributes-API
 #' @export
 ergm_get_vattr.character <- function(object, nw, accept="character", bip=c("n","b1","b2","a"), multiple=if(accept=="character") "paste" else "stop", ...){
@@ -527,8 +553,7 @@ ergm_get_vattr.character <- function(object, nw, accept="character", bip=c("n","
     ergm_Init_stop(paste.and(sQuote(missing_attr)), " is/are not valid nodal attribute(s).")
   }
 
-  object |> map(\(a) get.vertex.attribute(nw, a, unlist = FALSE)) |>
-    map(simplify2array) |> map_if(is.array, t) |>
+  object |> map(\(a) .get_vertex_attribute(nw, a)) |>
     setNames(object) |> .handle_multiple(multiple=multiple) |>
     .rightsize_vattr(nw, bip, accept) |> structure(name=paste(object, collapse=".")) |>
     .check_acceptable(accept=accept, xspec=object)
@@ -563,13 +588,18 @@ ergm_get_vattr.formula <- function(object, nw, accept="character", bip=c("n","b1
   bip <- match.arg(bip)
   multiple <- match.arg(multiple, ERGM_GET_VATTR_MULTIPLE_TYPES)
 
-  a <- list.vertex.attributes(nw)
-  vlist <- c(a |> map(\(a) get.vertex.attribute(nw, a, unlist = FALSE)) |> map(simplify2array) |> map_if(is.array, t) |> setNames(a),
-             lst(`.`=nw, .nw=nw, ...))
+  vlist <- lst(`.`=nw, .nw=nw, ...)
+  # Preserve first-match lookup for duplicate names, with vertex attributes first.
+  venv <- list2env(vlist[!duplicated(names(vlist))],
+                   parent=NVL(environment(object), baseenv()), hash=TRUE)
+  attrs <- list.vertex.attributes(nw)
+  lapply(attrs[nzchar(attrs)], function(name){
+    delayedAssign(name, .get_vertex_attribute(nw, name), assign.env=venv)
+  })
 
   e <- ult(object)
   ergm_Init_try({
-    a <- eval(e, envir=vlist, enclos=environment(object))
+    a <- eval(e, envir=venv)
     while(is(a,'formula')||is(a,'function')) a <- ergm_get_vattr(a, nw, accept=accept, bip=bip, multiple=multiple, ...)
     a %>% .rightsize_vattr(nw, bip, accept) %>% .handle_multiple(multiple=multiple) %>%
       structure(., name=NVL(attr(.,"name"), if(length(object)>2) eval_lhs.formula(object) else despace(paste(deparse(e),collapse="\n"))))
